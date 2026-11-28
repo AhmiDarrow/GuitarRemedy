@@ -3,4 +3,25 @@
 //! and checked against it by the parity tests in `core/tests`, whose fixtures are made by
 //! running the shipped code itself (`remedyui/tools/gen-*.ts`).
 
+pub mod app_store;
 pub mod data;
+pub mod guitarpro;
+mod js;
+pub mod lesson_store;
+pub mod metronome;
+pub mod midi;
+mod msg;
+pub mod musicxml;
+mod persist;
+pub mod practice_plan;
+pub mod practice_store;
+pub mod score;
+pub mod tab_edit;
+pub mod tab_phrase;
+pub mod tab_score;
+pub mod theory;
+pub mod user_tabs;
+pub mod user_tabs_store;
+pub mod wiki_markdown;
+
+pub use msg::Msg;
