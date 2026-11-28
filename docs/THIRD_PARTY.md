@@ -28,6 +28,7 @@ Notable:
 | Asset | License | Path |
 |-------|---------|------|
 | Spotify Basic Pitch TFJS weights | Apache-2.0 | `public/models/basic-pitch/` |
+| Basic Pitch windowing + note decoding, ported to Rust from `@spotify/basic-pitch` 1.0.1 (© 2022 Spotify AB); runs the same weights natively | Apache-2.0 | `remedyui/core/src/basic_pitch.rs` |
 
 When the model cannot load, the app **falls back** to the built-in autocorrelation pitch path (no network required).
 
