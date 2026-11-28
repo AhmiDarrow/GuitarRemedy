@@ -4,9 +4,11 @@
 //! running the shipped code itself (`remedyui/tools/gen-*.ts`).
 
 pub mod app_store;
+pub mod audio_to_midi;
+pub mod basic_pitch;
 pub mod data;
 pub mod guitarpro;
-mod js;
+pub mod js;
 pub mod lesson_store;
 pub mod metronome;
 pub mod midi;
@@ -16,10 +18,12 @@ mod persist;
 pub mod practice_plan;
 pub mod practice_store;
 pub mod score;
+pub mod synth_plan;
 pub mod tab_edit;
 pub mod tab_phrase;
 pub mod tab_score;
 pub mod theory;
+pub mod tuner;
 pub mod user_tabs;
 pub mod user_tabs_store;
 pub mod wiki_markdown;

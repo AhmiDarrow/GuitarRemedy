@@ -1,4 +1,4 @@
-//! Shared by the parity tests.
+//! Shared by the parity tests; `audio` holds the audio-specific helpers.
 
 #![allow(dead_code)]
 
@@ -57,3 +57,5 @@ pub fn num(v: &Value) -> f64 {
 pub fn text(v: &Value) -> &str {
     v.as_str().expect("a string")
 }
+
+pub mod audio;
