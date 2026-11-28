@@ -16,7 +16,7 @@ import {
 } from '../lib/audio'
 import { useAppStore } from '../store/appStore'
 import { Play, RotateCcw, Gauge, Square } from 'lucide-react'
-
+import { useI18n } from '../i18n/useI18n'
 import { tabPhrase } from '../lib/tabPhrase'
 
 type Props = {
@@ -43,6 +43,7 @@ function groupByTime(notes: TabScore['notes']) {
 }
 
 export function TabView({ score, className, title, stopToken, onPlayingChange }: Props) {
+  const { tx } = useI18n()
   const [rangeStart, setRangeStart] = useState(1)
   const [rangeEnd, setRangeEnd] = useState(0)
   const [repeat, setRepeat] = useState(false)
@@ -194,13 +195,13 @@ export function TabView({ score, className, title, stopToken, onPlayingChange }:
       const fail = (reason: unknown) => {
         if (runId !== runIdRef.current) return
         stop()
-        setError(reason instanceof Error ? reason.message : 'Playback could not start. Try again.')
+        setError(reason instanceof Error ? reason.message : tx('Playback could not start. Try again.'))
       }
       await scheduleCycle(t0 + 0.1 + leadBeats * secPerBeat, 1)
     } catch (reason) {
       if (runId !== runIdRef.current) return
       stop()
-      setError(reason instanceof Error ? reason.message : 'Playback could not start. Try again.')
+      setError(reason instanceof Error ? reason.message : tx('Playback could not start. Try again.'))
     }
   }
 
@@ -209,11 +210,19 @@ export function TabView({ score, className, title, stopToken, onPlayingChange }:
     else void play()
   }
 
+  const articulationName = (a?: string) => {
+    if (a === 'bend') return tx('bend')
+    if (a === 'slide') return tx('slide')
+    if (a === 'hammer') return tx('hammer')
+    if (a === 'pull') return tx('pull')
+    return a ?? ''
+  }
+
   return (
     <div className={clsx('card overflow-hidden', className)}>
       <div className="flex flex-wrap items-center gap-3 px-4 py-3 border-b border-[var(--border)] bg-[var(--bg-elevated)]/50">
-        <div className="font-display font-semibold text-sm flex-1 min-w-0 truncate">
-          {title || score.title || 'Tablature'}
+        <div className="font-display font-semibold text-sm flex-1 min-w-0 break-words">
+          {title || score.title || tx('Tablature')}
         </div>
         <div className="flex items-center gap-2">
           <Gauge className="w-3.5 h-3.5 text-[var(--text-muted)]" />
@@ -225,11 +234,11 @@ export function TabView({ score, className, title, stopToken, onPlayingChange }:
             value={speed}
             onChange={(e) => setSpeed(Number(e.target.value))}
             className="w-24 accent-mint"
-            aria-label="Playback speed"
+            aria-label={tx('Playback speed')}
             disabled={playing}
           />
           <span className="text-xs font-mono text-[var(--text-muted)] w-10">
-            {Math.round(speed * 100)}%
+            {tx('{pct}%', { pct: Math.round(speed * 100) })}
           </span>
         </div>
         <button
@@ -237,36 +246,36 @@ export function TabView({ score, className, title, stopToken, onPlayingChange }:
           className="btn-secondary !py-1.5 !px-3 text-xs"
           onClick={() => void toggle()}
           disabled={columns.length === 0}
-          aria-label={playing ? 'Stop playback' : 'Play tab'}
+          aria-label={playing ? tx('Stop playback') : tx('Play tab')}
         >
           {playing ? <Square className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-          {playing ? 'Stop' : 'Play'}
+          {playing ? tx('Stop') : tx('Play')}
         </button>
         <button
           type="button"
           className="btn-ghost !py-1.5 !px-2"
           onClick={stop}
-          aria-label="Reset"
+          aria-label={tx('Reset')}
         >
           <RotateCcw className="w-3.5 h-3.5" />
         </button>
       </div>
 
       <div className="px-4 py-3 border-b border-[var(--border)] space-y-3">
-        <p className="text-xs text-[var(--text-muted)]">Practice a phrase: choose its first and last hit. A hit is one note or chord attack.</p>
+        <p className="text-xs text-[var(--text-muted)]">{tx('Practice a phrase: choose its first and last hit. A hit is one note or chord attack.')}</p>
         <div className="flex flex-wrap items-end gap-3">
-          <label className="text-xs">First hit<input className="input mt-1 !w-20" type="number" min={1} max={rangeEnd || columns.length || 1} value={rangeStart} disabled={playing || !columns.length} onChange={e => setRangeStart(Math.max(1, Math.min(rangeEnd || columns.length, Math.floor(Number(e.target.value)) || 1)))} /></label>
-          <label className="text-xs">Last hit<input className="input mt-1 !w-20" type="number" min={rangeStart} max={columns.length || 1} value={rangeEnd || columns.length || 1} disabled={playing || !columns.length} onChange={e => setRangeEnd(Math.max(rangeStart, Math.min(columns.length, Math.floor(Number(e.target.value)) || columns.length)))} /></label>
-          <label className="flex items-center gap-2 text-sm min-h-11"><input type="checkbox" checked={repeat} disabled={playing} onChange={e => setRepeat(e.target.checked)} />Repeat phrase</label>
-          <label className="flex items-center gap-2 text-sm min-h-11"><input type="checkbox" checked={countIn} disabled={playing} onChange={e => setCountIn(e.target.checked)} />Count in</label>
-          <button className="btn-ghost text-xs" disabled={playing} onClick={() => { setRangeStart(1); setRangeEnd(0) }}>Whole tab</button>
+          <label className="text-xs">{tx('First hit')}<input className="input mt-1 !w-20" type="number" min={1} max={rangeEnd || columns.length || 1} value={rangeStart} disabled={playing || !columns.length} onChange={e => setRangeStart(Math.max(1, Math.min(rangeEnd || columns.length, Math.floor(Number(e.target.value)) || 1)))} /></label>
+          <label className="text-xs">{tx('Last hit')}<input className="input mt-1 !w-20" type="number" min={rangeStart} max={columns.length || 1} value={rangeEnd || columns.length || 1} disabled={playing || !columns.length} onChange={e => setRangeEnd(Math.max(rangeStart, Math.min(columns.length, Math.floor(Number(e.target.value)) || columns.length)))} /></label>
+          <label className="flex items-center gap-2 text-sm min-h-11"><input type="checkbox" checked={repeat} disabled={playing} onChange={e => setRepeat(e.target.checked)} />{tx('Repeat phrase')}</label>
+          <label className="flex items-center gap-2 text-sm min-h-11"><input type="checkbox" checked={countIn} disabled={playing} onChange={e => setCountIn(e.target.checked)} />{tx('Count in')}</label>
+          <button className="btn-ghost text-xs" disabled={playing} onClick={() => { setRangeStart(1); setRangeEnd(0) }}>{tx('Whole tab')}</button>
         </div>
-        <p className="text-xs text-mint">{Math.round(tempo * speed)} BPM · {playing ? `Pass ${lap || 1}` : 'Ready'}{repeat ? ' · repeats until stopped' : ''}</p>
+        <p className="text-xs text-mint">{tx('{bpm} BPM', { bpm: Math.round(tempo * speed) })} · {playing ? tx('Pass {n}', { n: lap || 1 }) : tx('Ready')}{repeat ? ` · ${tx('repeats until stopped')}` : ''}</p>
         {error && <p role="alert" className="text-sm text-[var(--danger)]">{error}</p>}
       </div>
       <div ref={tabScroll} className="overflow-x-auto p-4 font-mono text-sm leading-7 select-none">
         {columns.length === 0 ? (
-          <p className="text-[var(--text-muted)] text-sm">No notes to display.</p>
+          <p className="text-[var(--text-muted)] text-sm">{tx('No notes to display.')}</p>
         ) : (
           <div className="inline-block min-w-full">
             <div className="flex items-center whitespace-nowrap text-[10px] text-[var(--text-muted)]" aria-hidden="true"><span className="w-6 shrink-0" /><span> </span>{columns.map((_, i) => <span key={i} className={clsx('inline-block w-8 text-center shrink-0', i >= rangeStart - 1 && i < (rangeEnd || columns.length) && 'text-mint')}>{i + 1}</span>)}</div>
@@ -304,14 +313,18 @@ export function TabView({ score, className, title, stopToken, onPlayingChange }:
                         weak && !active && 'text-[var(--danger)]/90 opacity-80',
                       )}
                       title={
-                        note
-                          ? [
-                              typeof conf === 'number' ? `conf ${conf.toFixed(2)}` : null,
-                              art ? `art ${note.articulation}` : null,
-                            ]
-                              .filter(Boolean)
-                              .join(' · ') || undefined
-                          : undefined
+                        !note
+                          ? undefined
+                          : typeof conf === 'number' && art
+                            ? tx('conf {n} · art {name}', {
+                                n: conf.toFixed(2),
+                                name: articulationName(note.articulation),
+                              })
+                            : typeof conf === 'number'
+                              ? tx('conf {n}', { n: conf.toFixed(2) })
+                              : art
+                                ? tx('art {name}', { name: articulationName(note.articulation) })
+                                : undefined
                       }
                     >
                       {note ? `${note.fret}${art}` : '—'}
@@ -326,20 +339,21 @@ export function TabView({ score, className, title, stopToken, onPlayingChange }:
       </div>
 
       <div className="px-4 pb-3 flex flex-wrap gap-3 text-xs text-[var(--text-muted)]">
-        {score.tempo ? <span>♩ = {score.tempo}</span> : null}
+        {score.tempo ? <span>{tx('♩ = {bpm}', { bpm: score.tempo })}</span> : null}
         {score.timeSig ? (
           <span className="inline-flex items-center gap-1 rounded-md border border-mint/25 bg-mint/10 px-1.5 py-0.5 font-mono text-[11px] text-mint">
             {score.timeSig[0]}/{score.timeSig[1]}
           </span>
         ) : null}
-        {score.key ? <span>· Key hint: {score.key}</span> : null}
+        {score.key ? <span>{tx('· Key hint: {key}', { key: score.key })}</span> : null}
         <span>
-          · {columns.length} hits · ~
-          {Math.max(
-            1,
-            Math.round(tabPhrase(columns, 0, columns.length - 1).beats * beatDurationSec(tempo, speed)),
-          )}
-          s
+          {tx('· {hits} hits · ~{seconds}s', {
+            hits: columns.length,
+            seconds: Math.max(
+              1,
+              Math.round(tabPhrase(columns, 0, columns.length - 1).beats * beatDurationSec(tempo, speed)),
+            ),
+          })}
         </span>
       </div>
     </div>

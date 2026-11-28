@@ -32,12 +32,12 @@ export function elapsedSeconds(active: ActivePractice | null, since: number | nu
   return Math.floor((active?.seconds ?? 0) + (since == null ? 0 : Math.max(0, (now - since) / 1000)))
 }
 
-export function practiceWeek(entries: PracticeEntry[], now = new Date()) {
+export function practiceWeek(entries: PracticeEntry[], now = new Date(), locale?: string) {
   return Array.from({ length: 7 }, (_, i) => {
     const date = new Date(now)
     date.setDate(date.getDate() - 6 + i)
     const key = localDate(date)
-    return { date: key, label: date.toLocaleDateString(undefined, { weekday: 'short' }),
+    return { date: key, label: date.toLocaleDateString(locale, { weekday: 'short' }),
       seconds: entries.filter(e => e.date === key).reduce((sum, e) => sum + e.seconds, 0) }
   })
 }
