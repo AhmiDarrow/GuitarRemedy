@@ -17,6 +17,7 @@ import { CURRICULUM, getLesson } from '../data/curriculum'
 import { LIBRARY } from '../data/library'
 import { APP_NAME } from '../lib/brand'
 import { ReviewQueue } from '../components/LessonCoach'
+import { PracticePlan } from '../components/PracticePlan'
 
 const PHASE_LABEL: Record<string, string> = {
   basics: 'Basics',
@@ -123,6 +124,7 @@ export function HomePage() {
         </div>
       </section>
 
+      <PracticePlan />
       <ReviewQueue />
 
       {/* Stats + path bar */}

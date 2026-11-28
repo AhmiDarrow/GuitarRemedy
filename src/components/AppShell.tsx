@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import { useAppStore } from '../store/appStore'
 import { AppMenu } from './AppMenu'
+import { PracticeTimer } from './PracticeTimer'
 import clsx from 'clsx'
 
 /** Full rail on desktop. */
@@ -84,6 +85,7 @@ export function AppShell() {
 
         <main id="main-content" tabIndex={-1} className="flex-1 px-4 py-5 md:px-8 md:py-8 max-w-6xl w-full mx-auto">
           <Outlet />
+          <PracticeTimer />
         </main>
       </div>
 

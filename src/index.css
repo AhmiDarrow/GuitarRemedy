@@ -487,3 +487,10 @@ textarea {
 .rhythm-count { border-collapse: collapse; width: 100%; max-width: 28rem; text-align: center; font-size: 0.9rem; }
 .rhythm-count th, .rhythm-count td { border: 1px solid var(--border); padding: 0.5rem 0.25rem; }
 .rhythm-count td { color: var(--mint); }
+
+.practice-plan-item { display: flex; flex-direction: column; padding: 1.1rem; border: 1px solid var(--border); border-radius: 1rem; background: var(--bg-elevated); }
+.practice-day { display: flex; align-items: center; flex-direction: column; gap: 0.35rem; padding: 0.7rem 0.1rem; border: 1px solid var(--border); border-radius: 0.75rem; font-size: 0.7rem; color: var(--text-muted); }
+.practice-day strong { font-size: 1.15rem; color: var(--text); }
+.practice-day.is-complete { background: rgba(93,255,176,0.12); border-color: var(--mint); }
+.practice-timer { position: sticky; bottom: 5.5rem; z-index: 35; margin-top: 1.5rem; padding: 1rem; border: 1px solid var(--mint); border-radius: 1rem; background: var(--bg-elevated); box-shadow: 0 8px 35px #0009; }
+@media (min-width: 768px) { .practice-timer { bottom: 1rem; } }
