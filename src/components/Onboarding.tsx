@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Guitar, Hand, Music2, Sparkles } from 'lucide-react'
 import { useAppStore } from '../store/appStore'
+import { PracticePreferences } from './PracticePlan'
 
 export function Onboarding() {
   const completeOnboarding = useAppStore((s) => s.completeOnboarding)
@@ -14,7 +15,7 @@ export function Onboarding() {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/80 backdrop-blur-md">
-      <div className="card max-w-md w-full p-6 md:p-8 animate-fade-up shadow-2xl shadow-ink/60 ring-1 ring-mint/15">
+      <div role="dialog" aria-modal="true" aria-label="Welcome to GuitarRemedy" className="card max-w-xl max-h-[90dvh] overflow-y-auto w-full p-6 md:p-8 animate-fade-up shadow-2xl shadow-ink/60 ring-1 ring-mint/15">
         {step === 0 && (
           <>
             <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-mint to-teal flex items-center justify-center mb-5 shadow-lg shadow-mint/30">
@@ -51,8 +52,9 @@ export function Onboarding() {
           <>
             <h2 className="font-display text-xl font-bold">Quick setup</h2>
             <p className="text-sm text-[var(--text-muted)] mt-1 mb-5">Saved on this device only.</p>
-            <label className="block text-sm font-medium mb-1.5">Your name</label>
+            <label htmlFor="player-name" className="block text-sm font-medium mb-1.5">Your name</label>
             <input
+              id="player-name"
               className="input mb-4"
               placeholder="Player"
               value={name}
@@ -71,6 +73,7 @@ export function Onboarding() {
                 <span className="block text-xs text-[var(--text-muted)]">Mirrors the neck view</span>
               </span>
             </label>
+            <div className="mt-5 space-y-3"><h3 className="font-semibold text-sm">Make practice fit your day</h3><PracticePreferences /><p className="text-xs text-[var(--text-muted)]">You can change these anytime. Your plan follows your lesson progress.</p></div>
             <div className="flex gap-2 mt-6">
               <button type="button" className="btn-ghost flex-1" onClick={() => setStep(0)}>
                 Back
