@@ -20,6 +20,7 @@ import { useUserTabsStore } from '../store/userTabsStore'
 import { TUNINGS, type TuningName } from '../lib/theory'
 import { CURRICULUM, getLesson } from '../data/curriculum'
 import { ABOUT_HELLO, APP_NAME, APP_VERSION } from '../lib/brand'
+import { PracticeJournal } from '../components/PracticePlan'
 import { phaseLabel, presentLesson, presentTuningName } from '../i18n/present'
 import { useI18n } from '../i18n/useI18n'
 
@@ -107,6 +108,7 @@ export function ProfilePage() {
         ))}
       </div>
 
+      <PracticeJournal />
       {/* Path progress + today */}
       <div className="card p-5 space-y-4">
         <div className="flex items-start justify-between gap-3">

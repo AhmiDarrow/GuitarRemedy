@@ -17,6 +17,7 @@ import { CURRICULUM, getLesson } from '../data/curriculum'
 import { LIBRARY } from '../data/library'
 import { APP_NAME } from '../lib/brand'
 import { ReviewQueue } from '../components/LessonCoach'
+import { PracticePlan } from '../components/PracticePlan'
 import { useI18n } from '../i18n/useI18n'
 import { kindLabel, phaseLabel, presentLesson, presentLibraryItem, skillLabel } from '../i18n/present'
 
@@ -116,6 +117,7 @@ export function HomePage() {
         </div>
       </section>
 
+      <PracticePlan />
       <ReviewQueue />
 
       {/* Stats + path bar */}

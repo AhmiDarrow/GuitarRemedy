@@ -523,47 +523,25 @@ export function LibraryPage() {
                   })
                 : tx('{kind} · {skill}', { kind: kindLabel(item.kind), skill: skillLabel(item.skill) })
               return (
-                <li key={item.id}>
-                  <button
-                    type="button"
+                <li key={item.id} className={clsx(
+                  'flex items-center rounded-xl border transition-colors',
+                  active ? 'border-mint/40 bg-mint/10' : 'border-[var(--border)] bg-[var(--bg-card)] hover:border-mint/25',
+                )}>
+                  <button type="button" aria-pressed={active}
                     onClick={() => {
                       setSelectedId(item.id)
                       setActiveTabId(item.id.startsWith('user-') ? item.id : null)
                       setEditingMine(false)
                     }}
-                    className={clsx(
-                      'w-full text-left rounded-xl border px-3 py-2.5 transition-colors',
-                      active
-                        ? 'border-mint/40 bg-mint/10'
-                        : 'border-[var(--border)] bg-[var(--bg-card)] hover:border-mint/25',
-                    )}
+                    className="flex-1 min-w-0 text-left px-3 py-2.5 rounded-xl"
                   >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <div className="font-medium text-sm break-words">{item.title}</div>
-                        <div className="text-[11px] text-[var(--text-muted)] break-words">
-                          {meta}
-                        </div>
-                      </div>
-                      <span
-                        role="button"
-                        tabIndex={0}
-                        className={clsx('shrink-0 p-1', fav ? 'text-mint' : 'text-[var(--text-muted)]')}
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          toggleFavorite(item.id)
-                        }}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault()
-                            e.stopPropagation()
-                            toggleFavorite(item.id)
-                          }
-                        }}
-                      >
-                        <Heart className="w-3.5 h-3.5" fill={fav ? 'currentColor' : 'none'} />
-                      </span>
-                    </div>
+                    <span className="block font-medium text-sm break-words">{item.title}</span>
+                    <span className="block text-[11px] text-[var(--text-muted)] break-words">{meta}</span>
+                  </button>
+                  <button type="button" aria-label={fav ? tx('Remove {title} from favorites', { title: item.title }) : tx('Add {title} to favorites', { title: item.title })} aria-pressed={fav}
+                    className={clsx('shrink-0 p-3 rounded-xl', fav ? 'text-mint' : 'text-[var(--text-muted)]')}
+                    onClick={() => toggleFavorite(item.id)}>
+                    <Heart className="w-3.5 h-3.5" fill={fav ? 'currentColor' : 'none'} />
                   </button>
                 </li>
               )

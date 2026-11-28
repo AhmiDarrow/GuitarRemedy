@@ -7,6 +7,7 @@ import {
   cancelDraw,
   claimAudioSession,
   ensureAudio,
+  getPlayGeneration,
   onAudioSessionChange,
   playNote,
   releaseAudioSession,
@@ -14,8 +15,9 @@ import {
   stopAllNotes,
 } from '../lib/audio'
 import { useAppStore } from '../store/appStore'
+import { Play, RotateCcw, Gauge, Square } from 'lucide-react'
 import { useI18n } from '../i18n/useI18n'
-import { Pause, Play, RotateCcw, Gauge, Square } from 'lucide-react'
+import { tabPhrase } from '../lib/tabPhrase'
 
 type Props = {
   score: TabScore
@@ -42,6 +44,14 @@ function groupByTime(notes: TabScore['notes']) {
 
 export function TabView({ score, className, title, stopToken, onPlayingChange }: Props) {
   const { tx } = useI18n()
+  const [rangeStart, setRangeStart] = useState(1)
+  const [rangeEnd, setRangeEnd] = useState(0)
+  const [repeat, setRepeat] = useState(false)
+  const [countIn, setCountIn] = useState(true)
+  const [error, setError] = useState('')
+  const [lap, setLap] = useState(0)
+  const generationRef = useRef(-1)
+  const tabScroll = useRef<HTMLDivElement>(null)
   const [speed, setSpeed] = useState(1)
   const [playing, setPlaying] = useState(false)
   const [cursor, setCursor] = useState(-1)
@@ -81,9 +91,12 @@ export function TabView({ score, className, title, stopToken, onPlayingChange }:
     stopRef.current = true
     runIdRef.current += 1
     clearEndTimer()
-    void cancelDraw(0)
-    stopAllNotes()
-    releaseAudioSession('tabs')
+    if (generationRef.current === getPlayGeneration()) {
+      void cancelDraw(0)
+      stopAllNotes()
+      releaseAudioSession('tabs')
+    }
+    generationRef.current = -1
     setPlayingState(false)
     setCursor(-1)
   }
@@ -91,6 +104,10 @@ export function TabView({ score, className, title, stopToken, onPlayingChange }:
   // Stop if the score changes mid-play
   useEffect(() => {
     stop()
+    setRangeStart(1)
+    setRangeEnd(0)
+    setLap(0)
+    setError('')
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [score])
 
@@ -103,90 +120,89 @@ export function TabView({ score, className, title, stopToken, onPlayingChange }:
 
   useEffect(() => () => stop(), [])
 
-  // Metronome / scale playback took the audio session and silenced this tab:
-  // reset the transport UI (audio is already stopped by the new owner).
-  const playingRef = useRef(false)
-  playingRef.current = playing
-  useEffect(
-    () =>
-      onAudioSessionChange((owner) => {
-        if (owner === 'tabs' || !playingRef.current) return
-        stopRef.current = true
-        runIdRef.current += 1
-        clearEndTimer()
-        setPlayingState(false)
-        setCursor(-1)
-      }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [],
-  )
+  useEffect(() => {
+    const hide = () => { if (document.hidden) stop() }
+    document.addEventListener('visibilitychange', hide)
+    const unsubscribe = onAudioSessionChange(owner => {
+      if (owner !== 'tabs' && !stopRef.current) stop()
+    })
+    return () => { document.removeEventListener('visibilitychange', hide); unsubscribe() }
+  }, [])
+
+  useEffect(() => {
+    const cell = tabScroll.current?.querySelector<HTMLElement>(`[data-column="${cursor}"]`)
+    if (cell && tabScroll.current) {
+      const viewport = tabScroll.current
+      const left = cell.getBoundingClientRect().left - viewport.getBoundingClientRect().left
+      if (left < 35 || left > viewport.clientWidth - 50) viewport.scrollLeft += left - viewport.clientWidth / 3
+    }
+  }, [cursor])
 
   const play = async () => {
     if (playing || columns.length === 0) return
-    // Hard-stop anything already scheduled (other tabs / scale).
     stopAllNotes()
+    generationRef.current = getPlayGeneration()
     stopRef.current = false
     const runId = ++runIdRef.current
+    const valid = () => !stopRef.current && runId === runIdRef.current && generationRef.current === getPlayGeneration()
     clearEndTimer()
-    void cancelDraw(0)
+    setError('')
+    setLap(0)
     setPlayingState(true)
-    setCursor(0)
-
-    await claimAudioSession('tabs')
-    if (stopRef.current || runId !== runIdRef.current) return
-
-    // Fresh opens at play-start (Profile may have changed while stopped).
-    const opens = openMidiHighToLow(getTuning())
-    const secPerBeat = beatDurationSec(tempo, speed)
-    const base = columns[0]?.[0]?.time ?? 0
-    // Schedule notes + cursor on the audio clock (Tone.now / Tone.Draw).
-    // Recreate synth after hard-stop dispose, then take audio clock.
-    await ensureAudio()
-    const t0 = await audioNow()
-    if (stopRef.current || runId !== runIdRef.current) return
-
-    let lastOffset = 0
-    for (let i = 0; i < columns.length; i++) {
+    try {
+      await claimAudioSession('tabs')
       if (stopRef.current || runId !== runIdRef.current) return
-      const col = columns[i]
-      const offsetSec = (col[0].time - base) * secPerBeat
-      lastOffset = Math.max(lastOffset, offsetSec)
-      const when = t0 + 0.05 + offsetSec
-      const colIndex = i
-      // Cursor locked to audio schedule (Draw = rAF nearest to Tone time).
-      void scheduleDraw(() => {
-        if (stopRef.current || runId !== runIdRef.current) return
-        setCursor(colIndex)
-      }, when)
-
-      for (const n of col) {
-        // Prefer stored midi (correct absolute pitch). Fallback uses session tuning opens.
-        const midi =
-          typeof n.midi === 'number' && n.midi > 0
-            ? n.midi
-            : (opens[n.string] ?? 64) + n.fret
-        const durSec = Math.max(0.08, (n.duration || 1) * secPerBeat * 0.9)
-        void playNote(midi, durSec, when, { a4 })
+      generationRef.current = getPlayGeneration()
+      await ensureAudio()
+      const t0 = await audioNow()
+      if (!valid()) return
+      const opens = openMidiHighToLow(getTuning())
+      const secPerBeat = beatDurationSec(tempo, speed)
+      const phrase = tabPhrase(columns, rangeStart - 1, (rangeEnd || columns.length) - 1)
+      const base = phrase.columns[0][0].time
+      const leadBeats = countIn ? Math.max(1, Math.min(12, score.timeSig?.[0] || 4)) : 0
+      // Count-in tones share the tab synth, so Stop cancels them immediately too.
+      for (let beat = 0; beat < leadBeats; beat++) {
+        await playNote(beat === 0 ? 88 : 81, 0.04, t0 + 0.1 + beat * secPerBeat, { a4 })
+        if (!valid()) return
       }
+      const cycleSeconds = phrase.beats * secPerBeat
+      const scheduleCycle = async (at: number, pass: number) => {
+        if (!valid()) { if (runId === runIdRef.current) stop(); return }
+        setLap(pass)
+        for (let i = 0; i < phrase.columns.length; i++) {
+          const col = phrase.columns[i]
+          const offset = col[0].time - base
+          const when = at + offset * secPerBeat
+          await scheduleDraw(() => { if (valid()) setCursor(phrase.first + i) }, when)
+          for (const n of col) {
+            if (!valid()) return
+            const midi = typeof n.midi === 'number' && n.midi > 0 ? n.midi : (opens[n.string] ?? 64) + n.fret
+            const duration = Math.min(n.duration || 1, phrase.beats - offset) * secPerBeat * 0.9
+            await playNote(midi, Math.max(0.05, duration), when, { a4 })
+          }
+        }
+        if (!valid()) return
+        const endAt = at + cycleSeconds
+        const now = await audioNow()
+        if (!valid()) return
+        endTimerRef.current = window.setTimeout(() => {
+          if (!valid()) { if (runId === runIdRef.current) stop(); return }
+          if (repeat) void scheduleCycle(endAt, pass + 1).catch(fail)
+          else stop()
+        }, Math.max(0, (endAt - now - (repeat ? Math.min(0.1, cycleSeconds / 2) : 0)) * 1000))
+      }
+      const fail = (reason: unknown) => {
+        if (runId !== runIdRef.current) return
+        stop()
+        setError(reason instanceof Error ? reason.message : tx('Playback could not start. Try again.'))
+      }
+      await scheduleCycle(t0 + 0.1 + leadBeats * secPerBeat, 1)
+    } catch (reason) {
+      if (runId !== runIdRef.current) return
+      stop()
+      setError(reason instanceof Error ? reason.message : tx('Playback could not start. Try again.'))
     }
-
-    const endAt = t0 + 0.05 + lastOffset + secPerBeat
-    void scheduleDraw(() => {
-      if (runId !== runIdRef.current || stopRef.current) return
-      stopAllNotes()
-      releaseAudioSession('tabs')
-      setPlayingState(false)
-      setCursor(-1)
-    }, endAt)
-    // Safety net if Draw is delayed (tab blur / background).
-    const endDelay = Math.max(0, (0.05 + lastOffset + secPerBeat) * 1000 + 80)
-    endTimerRef.current = window.setTimeout(() => {
-      if (runId !== runIdRef.current || stopRef.current) return
-      stopAllNotes()
-      releaseAudioSession('tabs')
-      setPlayingState(false)
-      setCursor(-1)
-    }, endDelay)
   }
 
   const toggle = () => {
@@ -212,7 +228,7 @@ export function TabView({ score, className, title, stopToken, onPlayingChange }:
           <Gauge className="w-3.5 h-3.5 text-[var(--text-muted)]" />
           <input
             type="range"
-            min={0.5}
+            min={0.25}
             max={1.5}
             step={0.05}
             value={speed}
@@ -235,17 +251,6 @@ export function TabView({ score, className, title, stopToken, onPlayingChange }:
           {playing ? <Square className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
           {playing ? tx('Stop') : tx('Play')}
         </button>
-        {playing ? (
-          <button
-            type="button"
-            className="btn-ghost !py-1.5 !px-2"
-            onClick={stop}
-            aria-label={tx('Pause')}
-            title={tx('Stop')}
-          >
-            <Pause className="w-3.5 h-3.5" />
-          </button>
-        ) : null}
         <button
           type="button"
           className="btn-ghost !py-1.5 !px-2"
@@ -256,11 +261,24 @@ export function TabView({ score, className, title, stopToken, onPlayingChange }:
         </button>
       </div>
 
-      <div className="overflow-x-auto p-4 font-mono text-sm leading-7 select-none">
+      <div className="px-4 py-3 border-b border-[var(--border)] space-y-3">
+        <p className="text-xs text-[var(--text-muted)]">{tx('Practice a phrase: choose its first and last hit. A hit is one note or chord attack.')}</p>
+        <div className="flex flex-wrap items-end gap-3">
+          <label className="text-xs">{tx('First hit')}<input className="input mt-1 !w-20" type="number" min={1} max={rangeEnd || columns.length || 1} value={rangeStart} disabled={playing || !columns.length} onChange={e => setRangeStart(Math.max(1, Math.min(rangeEnd || columns.length, Math.floor(Number(e.target.value)) || 1)))} /></label>
+          <label className="text-xs">{tx('Last hit')}<input className="input mt-1 !w-20" type="number" min={rangeStart} max={columns.length || 1} value={rangeEnd || columns.length || 1} disabled={playing || !columns.length} onChange={e => setRangeEnd(Math.max(rangeStart, Math.min(columns.length, Math.floor(Number(e.target.value)) || columns.length)))} /></label>
+          <label className="flex items-center gap-2 text-sm min-h-11"><input type="checkbox" checked={repeat} disabled={playing} onChange={e => setRepeat(e.target.checked)} />{tx('Repeat phrase')}</label>
+          <label className="flex items-center gap-2 text-sm min-h-11"><input type="checkbox" checked={countIn} disabled={playing} onChange={e => setCountIn(e.target.checked)} />{tx('Count in')}</label>
+          <button className="btn-ghost text-xs" disabled={playing} onClick={() => { setRangeStart(1); setRangeEnd(0) }}>{tx('Whole tab')}</button>
+        </div>
+        <p className="text-xs text-mint">{tx('{bpm} BPM', { bpm: Math.round(tempo * speed) })} · {playing ? tx('Pass {n}', { n: lap || 1 }) : tx('Ready')}{repeat ? ` · ${tx('repeats until stopped')}` : ''}</p>
+        {error && <p role="alert" className="text-sm text-[var(--danger)]">{error}</p>}
+      </div>
+      <div ref={tabScroll} className="overflow-x-auto p-4 font-mono text-sm leading-7 select-none">
         {columns.length === 0 ? (
           <p className="text-[var(--text-muted)] text-sm">{tx('No notes to display.')}</p>
         ) : (
           <div className="inline-block min-w-full">
+            <div className="flex items-center whitespace-nowrap text-[10px] text-[var(--text-muted)]" aria-hidden="true"><span className="w-6 shrink-0" /><span> </span>{columns.map((_, i) => <span key={i} className={clsx('inline-block w-8 text-center shrink-0', i >= rangeStart - 1 && i < (rangeEnd || columns.length) && 'text-mint')}>{i + 1}</span>)}</div>
             {Array.from({ length: strings }, (_, s) => (
               <div key={s} className="flex items-center whitespace-nowrap">
                 <span className="w-6 text-[var(--text-muted)] text-xs shrink-0">
@@ -287,9 +305,11 @@ export function TabView({ score, className, title, stopToken, onPlayingChange }:
                   return (
                     <span
                       key={ci}
+                      data-column={s === 0 ? ci : undefined}
                       className={clsx(
                         'inline-block w-8 text-center border-b border-[rgba(93,255,176,0.18)]',
                         active && 'bg-mint/20 text-mint rounded',
+                        (ci < rangeStart - 1 || ci > (rangeEnd || columns.length) - 1) && 'opacity-30',
                         weak && !active && 'text-[var(--danger)]/90 opacity-80',
                       )}
                       title={
@@ -331,7 +351,7 @@ export function TabView({ score, className, title, stopToken, onPlayingChange }:
             hits: columns.length,
             seconds: Math.max(
               1,
-              Math.round(((columns[columns.length - 1]?.[0]?.time ?? 0) + 1) * (60 / tempo)),
+              Math.round(tabPhrase(columns, 0, columns.length - 1).beats * beatDurationSec(tempo, speed)),
             ),
           })}
         </span>

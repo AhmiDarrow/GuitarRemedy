@@ -38,6 +38,8 @@ GuitarRemedy is a local-first guitar school you can actually practice in — not
 
 ## Features
 
+**New practice workflow:** choose a 10-, 20-, or 30-minute daily plan, carry a timer between lessons and songs, and keep a local practice journal with weekly goals. In tabs, select a numbered phrase, slow it down, count in, and repeat it. See the [practice update notes](docs/PRACTICE-UPGRADE-2026-09-27.md).
+
 | Surface | What you get |
 |---------|----------------|
 | **Practice** | Interactive fretboard · scales & modes · degrees · lefty · Tone.js play-along |
