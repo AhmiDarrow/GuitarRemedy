@@ -1,7 +1,7 @@
 {
   "name": "guitar-remedy",
   "private": true,
-  "version": "0.2.1",
+  "version": "0.3.1",
   "description": "GuitarRemedy — scales, tabs, 365-day path, song upload breakdown. Hi I'm Ahmi, hope this helps!",
   "author": "Ahmi Darrow <https://github.com/AhmiDarrow>",
   "license": "MIT",
@@ -18,7 +18,7 @@
     "dev": "vite",
     "build": "tsc -p tsconfig.app.json --noEmit && vite build",
     "preview": "vite preview",
-    "test": "tsc -p tsconfig.app.json --noEmit && vitest run",
+    "test": "node scripts/check-locales.mjs && tsc -p tsconfig.app.json --noEmit && vitest run",
     "test:watch": "vitest",
     "test:rust": "cargo test --manifest-path src-tauri/Cargo.toml",
     "test:all": "npm test && npm run test:rust",
@@ -68,6 +68,6 @@
     "tailwindcss": "^4.0.0",
     "typescript": "~5.7.2",
     "vite": "^6.0.6",
-    "vitest": "^2.1.8"
+    "vitest": "^5.1.0"
   }
 }
