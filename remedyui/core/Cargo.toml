@@ -13,6 +13,8 @@ name = "guitar_core"
 [dependencies]
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["float_roundtrip", "preserve_order"] }
+roxmltree = "0.20"
+zip = { version = "2", default-features = false, features = ["deflate"] }
 
 [dev-dependencies]
 flate2 = "1"

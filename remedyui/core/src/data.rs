@@ -228,7 +228,8 @@ struct Curriculum {
 fn curriculum() -> &'static Curriculum {
     static C: OnceLock<Curriculum> = OnceLock::new();
     C.get_or_init(|| {
-        serde_json::from_str(include_str!("../data/curriculum.json")).expect("the built-in curriculum is valid")
+        serde_json::from_str(include_str!("../data/curriculum.json"))
+            .expect("the built-in curriculum is valid")
     })
 }
 
@@ -263,8 +264,13 @@ pub enum LibraryKind {
 
 impl LibraryKind {
     /// Every kind, in the order the Library's filter lists them.
-    pub const ALL: [LibraryKind; 5] =
-        [LibraryKind::Scale, LibraryKind::Chord, LibraryKind::Riff, LibraryKind::Song, LibraryKind::Progression];
+    pub const ALL: [LibraryKind; 5] = [
+        LibraryKind::Scale,
+        LibraryKind::Chord,
+        LibraryKind::Riff,
+        LibraryKind::Song,
+        LibraryKind::Progression,
+    ];
 
     /// The id the shipped app used and showed.
     pub fn id(self) -> &'static str {
@@ -337,7 +343,9 @@ pub struct LibraryItem {
 /// The built-in library (`LIBRARY`), in the shipped order.
 pub fn library() -> &'static [LibraryItem] {
     static L: OnceLock<Vec<LibraryItem>> = OnceLock::new();
-    L.get_or_init(|| serde_json::from_str(include_str!("../data/library.json")).expect("the built-in library is valid"))
+    L.get_or_init(|| {
+        serde_json::from_str(include_str!("../data/library.json")).expect("the built-in library is valid")
+    })
 }
 
 /// A library entry by id (`getLibraryItem`).
@@ -364,7 +372,7 @@ pub fn search_library(query: &str, filter: &LibraryFilter<'_>) -> Vec<&'static L
             if filter.kind.is_some_and(|k| k != item.kind) || filter.skill.is_some_and(|s| s != item.skill) {
                 return false;
             }
-            if filter.only.is_some_and(|ids| !ids.iter().any(|id| *id == item.id)) {
+            if filter.only.is_some_and(|ids| !ids.contains(&item.id)) {
                 return false;
             }
             if q.is_empty() {
@@ -406,7 +414,9 @@ struct Wiki {
 
 fn wiki() -> &'static Wiki {
     static W: OnceLock<Wiki> = OnceLock::new();
-    W.get_or_init(|| serde_json::from_str(include_str!("../data/wiki.json")).expect("the built-in wiki is valid"))
+    W.get_or_init(|| {
+        serde_json::from_str(include_str!("../data/wiki.json")).expect("the built-in wiki is valid")
+    })
 }
 
 /// The wiki's categories (`WIKI_CATEGORIES`).
@@ -468,7 +478,9 @@ pub fn search_wiki(query: &str) -> Vec<&'static WikiArticle> {
         .iter()
         .filter(|a| {
             q.is_empty()
-                || format!("{} {} {} {}", a.title, a.summary, a.tags.join(" "), a.body).to_lowercase().contains(&q)
+                || format!("{} {} {} {}", a.title, a.summary, a.tags.join(" "), a.body)
+                    .to_lowercase()
+                    .contains(&q)
         })
         .collect()
 }
