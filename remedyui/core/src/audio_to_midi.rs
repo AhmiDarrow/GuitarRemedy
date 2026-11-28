@@ -5,7 +5,7 @@
 //! Decoding files belongs to the interface: it hands this module PCM (per channel or mono).
 //! The arithmetic mirrors the TypeScript, including where it stores into a `Float32Array`
 //! (rounded to `f32`) and where it keeps a full `f64`, so results match the shipped code.
-//! Writing the MIDI file itself is `crate::midi`'s job: [`simple_midi_notes`] gives it the notes.
+//! The MIDI file is written by `crate::midi` ([`AudioToMidiResult::midi_bytes`]).
 
 // `!(x > 0.0)` spells out how the JavaScript comparisons treat NaN.
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
@@ -15,7 +15,7 @@ use std::cmp::Ordering;
 
 use serde::{Deserialize, Serialize};
 
-use crate::midi::{MidiNote, SimpleNote};
+use crate::midi::{BuildMidiOptions, MidiNote, SimpleNote, build_simple_midi};
 use crate::{Msg, basic_pitch, js};
 
 /// Ticks per quarter note of every converted draft.
@@ -44,16 +44,7 @@ pub struct PitchFrame {
 }
 
 /// Guitar articulation hint (assist — always editable).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
-#[serde(rename_all = "lowercase")]
-pub enum Articulation {
-    #[default]
-    None,
-    Bend,
-    Slide,
-    Hammer,
-    Pull,
-}
+pub use crate::score::Articulation;
 
 /// A detected note. `start`/`duration` are ticks at [`DEFAULT_TPQ`] (unless a caller chose
 /// another resolution); non-finite tick math saturates instead of becoming NaN.
@@ -1754,8 +1745,7 @@ pub fn detect_tempo_bpm(
     js::round(bpm)
 }
 
-/// What a conversion produced. The MIDI file is `crate::midi::build_simple_midi` of
-/// [`AudioToMidiResult::midi_notes`] at `tempo_bpm`, 480 TPQ, 4/4.
+/// What a conversion produced; [`AudioToMidiResult::midi_bytes`] is its MIDI file.
 #[derive(Debug, Clone, PartialEq)]
 pub struct AudioToMidiResult {
     pub notes: Vec<DetectedNote>,
@@ -1774,6 +1764,16 @@ impl AudioToMidiResult {
     /// The notes as `build_simple_midi` takes them.
     pub fn midi_notes(&self) -> Vec<SimpleNote> {
         simple_midi_notes(&self.notes)
+    }
+
+    /// The Standard MIDI File the shipped converter returned (`midiBytes`).
+    pub fn midi_bytes(&self) -> Vec<u8> {
+        let opts = BuildMidiOptions {
+            ticks_per_quarter: Some(DEFAULT_TPQ as u16),
+            tempo_bpm: Some(self.tempo_bpm),
+            time_sig: Some([4, 4]),
+        };
+        build_simple_midi(&self.midi_notes(), opts)
     }
 }
 
@@ -1857,9 +1857,15 @@ fn prepare<'a>(
         };
         let (stem, score) = (best_stem.as_str(), js::to_fixed(best_score, 1));
         warnings.push(if side_probe.is_some() {
-            Msg::new("Full-band auto-stem picked “{stem}” (score {score}) — HPSS lead / harmonic / mix / side.").with("stem", stem).with("score", &score)
+            Msg::new(
+                "Full-band auto-stem picked “{stem}” (score {score}) — HPSS lead / harmonic / mix / side.",
+            )
+            .with("stem", stem)
+            .with("score", &score)
         } else {
-            Msg::new("Full-band auto-stem picked “{stem}” (score {score}) — HPSS lead / harmonic / mix.").with("stem", stem).with("score", &score)
+            Msg::new("Full-band auto-stem picked “{stem}” (score {score}) — HPSS lead / harmonic / mix.")
+                .with("stem", stem)
+                .with("score", &score)
         });
     } else if !opts.skip_hpss && stem_kind != StemKind::Mix {
         stem_pcm = match work {
@@ -1869,7 +1875,10 @@ fn prepare<'a>(
             }
         };
         chosen = stem_kind;
-        warnings.push(Msg::new("Applied median HPSS → {stem} stem to reduce drums/bass before pitch track.").with("stem", stem_kind.as_str()));
+        warnings.push(
+            Msg::new("Applied median HPSS → {stem} stem to reduce drums/bass before pitch track.")
+                .with("stem", stem_kind.as_str()),
+        );
     } else {
         stem_pcm = work;
         chosen = StemKind::Mix;
@@ -1881,25 +1890,42 @@ fn prepare<'a>(
         Cow::Owned(emphasize_melody_band(&stem_pcm, sample_rate, MelodyBandOpts::default()))
     };
     if !opts.skip_melody_band {
-        warnings.push(Msg::new("Applied lead emphasis (harmonic envelope + melody-band filter) on “{stem}” stem.").with("stem", chosen.as_str()));
+        warnings.push(
+            Msg::new("Applied lead emphasis (harmonic envelope + melody-band filter) on “{stem}” stem.")
+                .with("stem", chosen.as_str()),
+        );
     }
     progress(26.0, Msg::new("Detecting tempo…"));
     let raw_tempo = detect_tempo_bpm(&prepared, sample_rate, 100.0, 60.0, 180.0);
     let detected_tempo = snap_tempo_bpm(raw_tempo, &prepared, sample_rate, 60.0, 180.0);
     if detected_tempo != raw_tempo {
-        warnings.push(Msg::new("Tempo snap {raw} → {bpm} BPM (½×/2× + onset grid check).").with("raw", js::num(raw_tempo)).with("bpm", js::num(detected_tempo)));
+        warnings.push(
+            Msg::new("Tempo snap {raw} → {bpm} BPM (½×/2× + onset grid check).")
+                .with("raw", js::num(raw_tempo))
+                .with("bpm", js::num(detected_tempo)),
+        );
     }
     let tempo_bpm = opts.tempo_bpm.unwrap_or(detected_tempo);
     match opts.tempo_bpm {
-        None => warnings.push(Msg::new("Estimated tempo ≈ {bpm} BPM from onset energy.").with("bpm", js::num(detected_tempo))),
-        Some(t) => warnings.push(Msg::new("Using your tempo override: {bpm} BPM (detected ≈ {detected}).").with("bpm", js::num(t)).with("detected", js::num(detected_tempo))),
+        None => warnings.push(
+            Msg::new("Estimated tempo ≈ {bpm} BPM from onset energy.").with("bpm", js::num(detected_tempo)),
+        ),
+        Some(t) => warnings.push(
+            Msg::new("Using your tempo override: {bpm} BPM (detected ≈ {detected}).")
+                .with("bpm", js::num(t))
+                .with("detected", js::num(detected_tempo)),
+        ),
     }
     Prepared { prepared, detected_tempo, tempo_bpm }
 }
 
 fn trim_warning(opts: &PcmToMidiOpts, analyzed_sec: f64, full_duration: f64, warnings: &mut Vec<Msg>) {
     if opts.max_sec.is_some_and(|m| m > 0.0) && analyzed_sec + 0.05 < full_duration {
-        warnings.push(Msg::new("Analyzed first {analyzed}s of {full}s (trim).").with("analyzed", js::to_fixed(analyzed_sec, 0)).with("full", js::to_fixed(full_duration, 0)));
+        warnings.push(
+            Msg::new("Analyzed first {analyzed}s of {full}s (trim).")
+                .with("analyzed", js::to_fixed(analyzed_sec, 0))
+                .with("full", js::to_fixed(full_duration, 0)),
+        );
     }
 }
 
@@ -1931,7 +1957,11 @@ fn tempo_refine(
             },
         );
         *notes = merge_adjacent_notes(notes, DEFAULT_TPQ, true);
-        warnings.push(Msg::new("Tempo refined {prev} → {bpm} BPM (energy onset × note spacing).").with("prev", js::num(prev)).with("bpm", js::num(blended)));
+        warnings.push(
+            Msg::new("Tempo refined {prev} → {bpm} BPM (energy onset × note spacing).")
+                .with("prev", js::num(prev))
+                .with("bpm", js::num(blended)),
+        );
     }
 }
 
@@ -1942,7 +1972,8 @@ fn cap_notes(notes: &mut Vec<DetectedNote>, note_cap: Option<usize>, warnings: &
     let cap = note_cap.unwrap_or(DEFAULT_NOTE_CAP);
     if notes.len() > cap {
         notes.truncate(cap);
-        warnings.push(Msg::new("Truncated to first {count} detected notes for performance.").with("count", cap));
+        warnings
+            .push(Msg::new("Truncated to first {count} detected notes for performance.").with("count", cap));
     }
 }
 
@@ -2121,7 +2152,10 @@ pub fn convert_pcm(
                     if basic_pitch::prefer_basic_pitch_notes(&bp_notes) {
                         race_pool.push((Engine::BasicPitch, bp_notes));
                         if a4 != 440.0 {
-                            warnings.push(Msg::new("Using Profile A4 = {hz} Hz for Basic Pitch pitch shift.").with("hz", js::num(a4)));
+                            warnings.push(
+                                Msg::new("Using Profile A4 = {hz} Hz for Basic Pitch pitch shift.")
+                                    .with("hz", js::num(a4)),
+                            );
                         }
                     } else {
                         warnings.push(Msg::new(
@@ -2129,7 +2163,9 @@ pub fn convert_pcm(
                         ));
                     }
                 }
-                Err(detail) => warnings.push(Msg::new("Basic Pitch failed ({detail}) — autocorrelation only.").with("detail", detail)),
+                Err(detail) => warnings.push(
+                    Msg::new("Basic Pitch failed ({detail}) — autocorrelation only.").with("detail", detail),
+                ),
             }
         }
         Err(_) => {
@@ -2211,7 +2247,9 @@ pub fn convert_pcm(
         });
     }
     if swing != SwingFeel::None {
-        warnings.push(Msg::new("Applied {swing} 8th-note swing feel on the beat grid.").with("swing", swing.as_str()));
+        warnings.push(
+            Msg::new("Applied {swing} 8th-note swing feel on the beat grid.").with("swing", swing.as_str()),
+        );
     }
     match voice_mode {
         VoiceMode::Mono => warnings.push(Msg::new("Lock lead (mono): forced single melody line.")),
@@ -2222,7 +2260,10 @@ pub fn convert_pcm(
     }
     let art_count = notes.iter().filter(|n| n.articulation.is_some_and(|a| a != Articulation::None)).count();
     if art_count > 0 {
-        warnings.push(Msg::new("Marked {count} bend/slide/hammer hints (assist — edit if wrong).").with("count", art_count));
+        warnings.push(
+            Msg::new("Marked {count} bend/slide/hammer hints (assist — edit if wrong).")
+                .with("count", art_count),
+        );
     }
     if base.tempo_bpm.is_none() {
         tempo_refine(&mut notes, &mut tempo_bpm, detected_tempo, swing, &mut warnings);

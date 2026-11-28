@@ -5,8 +5,8 @@ mod common;
 
 use common::audio::*;
 use guitar_core::audio_to_midi::*;
-use guitar_core::{Msg, js};
 use guitar_core::basic_pitch::{self as bp, BasicPitchNote};
+use guitar_core::{Msg, js};
 use serde_json::Value;
 
 const TOL: f64 = 1e-9;

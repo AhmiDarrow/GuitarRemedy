@@ -7,16 +7,24 @@
 pub struct Msg {
     pub key: &'static str,
     pub vars: Vec<(&'static str, String)>,
+    /// Placeholders whose value is itself translatable text (translate it, then fill it in).
+    pub nested: Vec<(&'static str, Msg)>,
 }
 
 impl Msg {
     pub fn new(key: &'static str) -> Self {
-        Msg { key, vars: Vec::new() }
+        Msg { key, vars: Vec::new(), nested: Vec::new() }
     }
 
     /// Adds the value of the `{name}` placeholder.
     pub fn with(mut self, name: &'static str, value: impl ToString) -> Self {
         self.vars.push((name, value.to_string()));
+        self
+    }
+
+    /// Adds the `{name}` placeholder as translatable text.
+    pub fn with_msg(mut self, name: &'static str, value: Msg) -> Self {
+        self.nested.push((name, value));
         self
     }
 
@@ -28,12 +36,16 @@ impl Msg {
             out.push_str(&rest[..open]);
             let tail = &rest[open..];
             let hit = tail.find('}').and_then(|close| {
-                let value = self.vars.iter().find(|(n, _)| *n == &tail[1..close])?;
-                Some((close, &value.1))
+                let name = &tail[1..close];
+                let value = match self.vars.iter().find(|(n, _)| *n == name) {
+                    Some((_, v)) => v.clone(),
+                    None => self.nested.iter().find(|(n, _)| *n == name)?.1.english(),
+                };
+                Some((close, value))
             });
             match hit {
                 Some((close, value)) => {
-                    out.push_str(value);
+                    out.push_str(&value);
                     rest = &tail[close + 1..];
                 }
                 None => {

@@ -6,6 +6,7 @@
 pub mod app_store;
 pub mod audio_to_midi;
 pub mod basic_pitch;
+pub mod breakdown;
 pub mod data;
 pub mod guitarpro;
 pub mod js;
