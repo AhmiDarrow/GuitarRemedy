@@ -13,6 +13,7 @@ import {
 import { useAppStore } from '../store/appStore'
 import { useI18n } from '../i18n/useI18n'
 import { AppMenu } from './AppMenu'
+import { PracticeTimer } from './PracticeTimer'
 import clsx from 'clsx'
 
 export function AppShell() {
@@ -82,6 +83,7 @@ export function AppShell() {
 
         <main id="main-content" tabIndex={-1} className="flex-1 px-4 py-5 md:px-8 md:py-8 max-w-6xl w-full mx-auto">
           <Outlet />
+          <PracticeTimer />
         </main>
       </div>
 
