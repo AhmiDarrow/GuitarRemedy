@@ -48,9 +48,10 @@ pub struct TabEvent {
     pub duration: Option<f64>,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Articulation {
+    #[default]
     None,
     Bend,
     Slide,
