@@ -180,7 +180,13 @@ fn scratch(name: &str) -> PathBuf {
 /// Whether the conversion started on a fresh page has ended: nothing held, and a status
 /// line or an error shown.
 fn ended(t: &TestApp, cx: &Cx) -> bool {
-    !cx.in_progress_untracked() && t.reader_view().iter().any(|n| matches!(n.role, Role::Status | Role::Alert))
+    if cx.in_progress_untracked() {
+        return false;
+    }
+    // The mobile header also has a Status, so only look inside the page.
+    let mut nodes = t.reader_view().into_iter();
+    let Some(main) = nodes.find(|n| n.role == Role::Main) else { return false };
+    nodes.take_while(|n| n.depth > main.depth).any(|n| matches!(n.role, Role::Status | Role::Alert))
 }
 
 /// A fresh Upload page (as after navigating there).
