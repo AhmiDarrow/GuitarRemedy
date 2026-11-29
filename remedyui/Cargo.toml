@@ -18,13 +18,23 @@ name = "guitar_remedy"
 crate-type = ["cdylib", "rlib"]
 
 [[bin]]
-name = "guitar-remedy"
+name = "GuitarRemedy"
 path = "src/main.rs"
 
 [dependencies]
 guitar-remedy-core = { path = "core" }
+remedy-ui = { path = "../../Projects/RemedyUI/crates/remedy-ui", features = ["playback", "music", "image", "update"] }
+miniz_oxide = "0.8"
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["float_roundtrip", "preserve_order"] }
+
+[build-dependencies]
+miniz_oxide = "0.8"
+
+[dev-dependencies]
+remedy-ui = { path = "../../Projects/RemedyUI/crates/remedy-ui", features = ["playback", "music", "image", "update", "headless", "devtools"] }
+base64 = "0.22"
+minisign = "=0.10.0"
 
 [profile.release]
 lto = "fat"

@@ -1000,5 +1000,9 @@
   "{n} days": "Dni: {n}",
   "{n} min": "{n} min",
   "{n} minutes": "Minuty: {n}",
-  "{n} minutes in the last 7 days": "Minuty z ostatnich 7 dni: {n}"
+  "{n} minutes in the last 7 days": "Minuty z ostatnich 7 dni: {n}",
+  "Install updates automatically": "Instaluj aktualizacje automatycznie",
+  "Updates download and install by themselves, never while you practise, play or edit.": "Aktualizacje pobierają się i instalują same, nigdy podczas ćwiczenia, grania ani edycji.",
+  "Update downloaded. It installs when you finish what you are doing.": "Aktualizacja pobrana. Zainstaluje się, gdy skończysz to, co robisz.",
+  "The update could not finish ({detail}). The download page is opening so you can install it yourself.": "Nie udało się dokończyć aktualizacji ({detail}). Otwiera się strona pobierania, abyś mógł zainstalować ją samodzielnie."
 }

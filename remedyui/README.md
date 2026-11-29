@@ -1,0 +1,84 @@
+# GuitarRemedy on RemedyUI
+
+The native GuitarRemedy: `core/` (crate `guitar_core`) is the app's logic, ported from the
+shipped TypeScript and checked against it; this crate is the interface. `PAGES.md` explains
+how pages are written, `PARITY.md` how the port compares with the web app.
+
+```text
+cargo test --release --workspace        # everything, headless
+cargo remedy run                        # the app
+```
+
+## Updates
+
+Built in (`src/update.rs`, engine feature `update`), the same way as the other Remedy apps:
+
+- A check 20 s after start and every 4 hours; after a failed check the next comes after 15
+  minutes, doubling up to 4 hours. `GUITARREMEDY_NO_UPDATE=1` turns the checks off;
+  `GUITARREMEDY_UPDATE_FEED=<url>` asks another feed (the release tests); `--install-update`
+  checks at once.
+- A release found is downloaded and verified with the minisign key GuitarRemedy 0.3.x already
+  trusts (the `pubkey` in `src-tauri/tauri.conf.json`; a test checks they match), then
+  installed silently, and the app reopens. On Android the system installer asks.
+- It never installs over work in progress: a running practice timer, sound playing (the audio
+  session), and whatever a page holds with `cx.hold(...)` (a microphone, a song conversion, an
+  unsaved tab). It installs as soon as that ends.
+- About shows "Install updates automatically" (on by default; off means updates are offered,
+  not installed), "Check for updates" and the state; a strip over the page shows progress.
+
+One `latest.json` serves both apps (`pack/latest_json.py`):
+
+| Reader | Reads |
+|---|---|
+| 0.3.x (Tauri 2 updater plugin 2.10) | `version` (semver, newer than its own), `pub_date` (RFC 3339), `platforms["windows-x86_64-nsis"]` then `platforms["windows-x86_64"]`: `url`, `signature` = base64 of the `.sig` text |
+| 1.x (this app) | `version`, its platform's `url`, `signature`, `sha256`, `size` (`windows-x86_64`, `linux-x86_64`, `android-aarch64`, `android-armv7`) |
+
+0.3.x runs the downloaded `.exe` as `<setup> /P /R /UPDATE /ARGS` (passive mode) and exits.
+The new Setup is an Inno Setup installer; `[windows.replaces]` in `remedy.toml` makes it take
+the Tauri NSIS install over: it waits for 0.3.x to close, removes its program files, shortcuts
+and `Software\ahmidarrow\GuitarRemedy` key (and a per-machine MSI install, if any), and
+installs to `%LOCALAPPDATA%\Programs\GuitarRemedy`. See "From 0.3.x" below for what this does
+not cover.
+
+## Releasing
+
+1. Set the version in `Cargo.toml` (and the CHANGELOG at the repo root).
+2. The update key: the key GuitarRemedy 0.3.x was released with (its Tauri key, kept
+   outside the repo). Tauri stores it base64-wrapped; `cargo remedy` reads plain minisign
+   key text, so make a decoded copy once, somewhere private, yourself:
+   `[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String((Get-Content <tauri key> -Raw))) | Set-Content <decoded key>`.
+   Then `REMEDY_UPDATE_KEY=<decoded key>` and `REMEDY_UPDATE_KEY_PASSWORD=<its password>`.
+   Never commit either, and never sign with any other key: 0.3.x accepts only this one.
+3. `cargo test --release --workspace` and `cargo clippy --workspace --all-targets -- -D warnings`.
+4. `cargo remedy package` (Windows Setup and portable zip), `cargo remedy package --target android`
+   (`REMEDY_ANDROID_KEYSTORE_PASSWORD`), and the Linux program in WSL (`pack/build-linux.sh`
+   pattern of the other apps; sign it in step 5).
+5. `python pack/latest_json.py`: gathers the signed files and writes
+   `target/release-upload/latest.json`.
+6. Before publishing: `python pack/e2e_update.py` (a test copy updates itself from a local
+   feed; a tampered download is refused; the real install is untouched) and, in WSL,
+   `python3 pack/e2e_update_linux.py <old> <new>`.
+7. Create the GitHub release `v<version>` with everything in `target/release-upload`,
+   `latest.json` included, and publish it (not a draft: `releases/latest/download/latest.json`
+   only serves published releases).
+
+## From 0.3.x: what to know
+
+- **Saved progress does not carry over.** 0.3.x keeps the profile, lesson progress, practice
+  journal and Your tabs in the WebView's localStorage (`%LOCALAPPDATA%\com.ahmidarrow.guitarremedy\EBWebView`);
+  1.x reads files in its data folder (same JSON, same keys). Nothing copies one into the
+  other yet, so an updated player starts at onboarding. Needs a migration (reading WebView2's
+  LevelDB, or a last 0.3.x release that exports the stores to files) before 1.0 ships.
+- **Not silent from 0.3.x.** Inno Setup does not know NSIS's `/P /R /UPDATE /ARGS`; the first
+  update from 0.3.x shows Setup's wizard (one confirmation) instead of a passive install,
+  and the app reopens from Setup's last page rather than by `/R`. Updates from 1.x on are
+  silent.
+- **Uninstall entry and folder change**: the new install lives in
+  `%LOCALAPPDATA%\Programs\GuitarRemedy`; pinned taskbar shortcuts to the old exe stop working.
+- The old program's file name: Tauri 2 names it after `productName` (`GuitarRemedy.exe`);
+  `guitar-remedy.exe` is listed too in case a build used the Cargo name. Check one real
+  0.3.x install before release.
+- **Android**: 0.3.x shipped debug-signed APKs and has no in-app updater there; the release
+  APK cannot install over a debug-signed one (uninstall first, which loses its data).
+- The 0.3.x → 1.0 path itself (a real Tauri client installing the new Setup) is not covered
+  by an automated test yet.

@@ -28,8 +28,7 @@ pub enum NoteSpelling {
 }
 
 /// The shipped UI languages (`i18n/locales.ts`).
-pub const LOCALE_IDS: [&str; 16] =
-    ["en", "es", "fr", "de", "it", "pt-BR", "nl", "pl", "sv", "tr", "ru", "uk", "ja", "ko", "zh-CN", "id"];
+pub const LOCALE_IDS: [&str; 11] = ["en", "es", "fr", "de", "pt-BR", "it", "ru", "pl", "ja", "ko", "zh-CN"];
 
 /// The storage key the shipped app used.
 pub const STORAGE_KEY: &str = "guitar-remedy-v1";

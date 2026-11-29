@@ -46,3 +46,6 @@ android/
 *.jks
 *.keystore
 local.properties
+
+# Native app build output
+remedyui/target/
