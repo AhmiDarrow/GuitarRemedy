@@ -462,7 +462,7 @@ fn navigation_routes_menu_and_languages() {
 
     let path = |r: &Run| r.cx.router.route_untracked().path().to_owned();
     for (tab, to, title) in [
-        ("Learn", "/learn", "Let’s play."),
+        ("Learn", "/learn/1", "Let’s play."),
         ("Library", "/library", "Library"),
         ("Practice", "/practice", "Practice room"),
         ("Upload", "/upload", "Song → tabs"),
