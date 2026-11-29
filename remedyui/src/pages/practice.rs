@@ -13,7 +13,7 @@ use guitar_core::synth_plan::midis_to_pitch_classes;
 use guitar_core::theory::{NOTE_NAMES, STANDARD_TUNING, ScaleCategory, get_scale, pitch_class};
 use remedy_ui::a11y::{Action, Role, Semantics};
 use remedy_ui::core::{Color, Point};
-use remedy_ui::layout::{Align, Display, Justify, Length, Track};
+use remedy_ui::layout::{Align, Display, Justify, Length};
 use remedy_ui::paint::{Brush, Item, Path};
 use remedy_ui::reactive::{Signal, untrack};
 use remedy_ui::router::Route;
@@ -158,7 +158,7 @@ pub fn build(cx: &Cx, _route: &Route) -> El {
         let both = tab.get() == 0;
         let n = if both && wui.window_size().width >= 1024.0 { 2 } else { 1 };
         let _ = grid.clone().layout(move |l| {
-            l.columns = vec![Track::Fr(1.0); n];
+            l.columns = vec![crate::view::share(); n];
             l.max_width = if both { Length::Auto } else { Length::Px(576.0) };
         });
     });

@@ -690,12 +690,13 @@ fn your_tabs_import_edit_export_and_delete() {
     // The editor: edit a fret, drop weak notes, save.
     press(&mut r.test, Role::Button, "Edit tab");
     assert!(shows(&r.test, "Edit tab · Test riff"));
-    assert!(r.cx.in_progress_untracked(), "an open editor holds updates back");
+    assert!(!r.cx.in_progress_untracked(), "an untouched editor holds nothing");
     resize(&mut r, 1280.0, 3000.0);
     picture(&mut r.test, "gr-practice-editor-en-1280.png");
     press(&mut r.test, Role::Button, "Weak notes");
     assert!(shows(&r.test, "Delete note 3") && !shows(&r.test, "Delete note 4"));
     press(&mut r.test, Role::Button, "Delete note 1");
+    assert!(r.cx.in_progress_untracked(), "unsaved edits hold updates back");
     assert!(!shows(&r.test, "Delete note 3"));
     press(&mut r.test, Role::Button, "Note");
     assert!(shows(&r.test, "Delete note 3"));

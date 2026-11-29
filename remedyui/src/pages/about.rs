@@ -203,7 +203,7 @@ pub fn build(cx: &Cx, _route: &Route) -> El {
     let grid = w::column(ui).fill_width().layout(move |l| {
         l.display = remedy_ui::layout::Display::Grid;
         l.gap = (u * 2.0, u * 2.0);
-        l.columns = vec![remedy_ui::layout::Track::Fr(1.0); 2];
+        l.columns = vec![crate::view::share(); 2];
     });
     let grid = places.into_iter().fold(grid, |g, (label, glyph, to)| {
         let c = cx.clone();

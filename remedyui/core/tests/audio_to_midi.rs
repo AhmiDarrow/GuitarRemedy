@@ -891,3 +891,42 @@ fn three_minute_song_converts_fast() {
     }
     assert!(elapsed < 60.0, "took {elapsed:.1} s");
 }
+
+/// A stopped conversion ends within moments: the stop check reaches the pitch frames and the
+/// Basic Pitch windows on every worker thread, and the stem drafts.
+#[test]
+fn a_stopped_conversion_ends_promptly() {
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::time::{Duration, Instant};
+    let sr = 44100.0;
+    let tones: Vec<Tone> = (0..160).map(|i| tone([196.0, 220.0, 247.0, 262.0][i % 4], i as f64 * 0.375, 0.34)).collect();
+    let pcm = synthesize_tone_pcm(&tones, sr, Some(60.0));
+    let run = |stop_after: Option<Duration>| {
+        let flag = Arc::new(AtomicBool::new(false));
+        let f = flag.clone();
+        let t0 = Instant::now();
+        let stopper = stop_after.map(|d| {
+            std::thread::spawn(move || {
+                std::thread::sleep(d);
+                f.store(true, Ordering::Relaxed);
+            })
+        });
+        let check = flag.clone();
+        let (r, drafts) = guitar_core::stop::with_stop(Arc::new(move || check.load(Ordering::Relaxed)), || {
+            let r = convert_decoded(&[&pcm], sr, &ConvertOpts::default(), &mut |_, _| {});
+            (r, convert_stem_drafts(&[&pcm], sr, &StemDraftOpts::default()))
+        });
+        if let Some(s) = stopper {
+            s.join().unwrap();
+        }
+        (t0.elapsed(), r.notes.len(), drafts.len())
+    };
+    let (full, notes, drafts) = run(None);
+    assert!(notes > 0 && drafts > 0, "the whole run converts");
+    let (stopped, _, stopped_drafts) = run(Some(Duration::from_millis(150)));
+    eprintln!("full {full:?}, stopped after 150 ms: {stopped:?}");
+    assert!(stopped_drafts < drafts, "no stem drafts after the stop");
+    assert!(stopped < Duration::from_millis(150) + full / 4, "stopped {stopped:?}, full {full:?}");
+    assert!(!guitar_core::stop::stopped(), "no check outside the scope");
+}

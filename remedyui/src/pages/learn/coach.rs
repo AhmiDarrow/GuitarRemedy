@@ -61,7 +61,8 @@ fn rhythm_table(cx: &Cx) -> El {
         ui.el("md_table")
             .layout(|l| {
                 l.display = Display::Grid;
-                l.columns = vec![Track::MinContent; 9];
+                // Max-content: the engine's min-content breaks a word letter by letter.
+                l.columns = vec![Track::MaxContent; 9];
             })
             .semantics(Semantics::new(Role::Table).label(tr.tx("Strum pattern: down, down up, down, down up"))),
         |t, (head, beats)| beats.iter().fold(t.child(cell(head, true)), |t, b| t.child(cell((*b).to_owned(), false))),

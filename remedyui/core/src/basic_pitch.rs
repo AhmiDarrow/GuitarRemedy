@@ -535,17 +535,18 @@ impl BasicPitchModel {
                 let tx = tx.clone();
                 let next = &next;
                 let starts = &starts;
+                let check = crate::stop::current();
                 s.spawn(move || {
-                    loop {
+                    crate::stop::inherit(check, || loop {
                         let w = next.fetch_add(1, AtomicOrdering::Relaxed);
-                        if w >= needed {
+                        if w >= needed || crate::stop::stopped() {
                             break;
                         }
                         let input: Vec<f32> = (0..AUDIO_N_SAMPLES).map(|k| sample(starts[w] + k)).collect();
                         if tx.send((w, self.graph.run(input))).is_err() {
                             break;
                         }
-                    }
+                    });
                 });
             }
             drop(tx);
@@ -572,6 +573,9 @@ impl BasicPitchModel {
         progress(1.0);
         if let Some(e) = error {
             return Err(e);
+        }
+        if crate::stop::stopped() {
+            return Err("stopped".into());
         }
         let mut act = Activations { n_frames: n_out, ..Default::default() };
         let mut calculated = 0;

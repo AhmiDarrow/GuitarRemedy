@@ -47,8 +47,3 @@ pub fn param(route: &Route, pattern: &str, name: &str) -> Option<String> {
 pub fn title(cx: &Cx, text: impl Into<String>) -> El {
     w::heading(&cx.ui, 1, text.into())
 }
-
-/// A page that shows only its title, for a module still to be filled.
-fn placeholder(cx: &Cx, text: String) -> El {
-    w::column(&cx.ui).gap(cx.ui.theme().spacing.unit * 4.0).fill_width().child(title(cx, text))
-}

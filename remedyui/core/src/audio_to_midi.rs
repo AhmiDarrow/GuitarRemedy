@@ -16,7 +16,7 @@ use std::cmp::Ordering;
 use serde::{Deserialize, Serialize};
 
 use crate::midi::{BuildMidiOptions, MidiNote, SimpleNote, build_simple_midi};
-use crate::{Msg, basic_pitch, js};
+use crate::{Msg, basic_pitch, js, stop};
 
 /// Ticks per quarter note of every converted draft.
 pub const DEFAULT_TPQ: f64 = 480.0;
@@ -155,7 +155,8 @@ fn valid_a4(a4: Option<f64>) -> f64 {
     }
 }
 
-/// Run `f(0..count)` across the CPU's cores, keeping the order.
+/// Run `f(0..count)` across the CPU's cores, keeping the order (workers keep the caller's
+/// [`crate::stop`] check).
 pub(crate) fn par_map<T: Send>(count: usize, f: impl Fn(usize) -> T + Sync) -> Vec<T> {
     let cores = std::thread::available_parallelism().map_or(1, |n| n.get());
     let threads = cores.min(count.div_ceil(8)).max(1);
@@ -167,8 +168,11 @@ pub(crate) fn par_map<T: Send>(count: usize, f: impl Fn(usize) -> T + Sync) -> V
         let f = &f;
         let handles: Vec<_> = (0..threads)
             .map(|t| {
+                let check = stop::current();
                 s.spawn(move || {
-                    ((t * chunk).min(count)..((t + 1) * chunk).min(count)).map(f).collect::<Vec<T>>()
+                    stop::inherit(check, || {
+                        ((t * chunk).min(count)..((t + 1) * chunk).min(count)).map(f).collect::<Vec<T>>()
+                    })
                 })
             })
             .collect();
@@ -451,6 +455,9 @@ pub fn track_pitch_frames(samples: &[f32], sample_rate: f64, o: TrackOpts) -> Ve
     let hop = hop.max(1);
     let count = if samples.len() > win { (samples.len() - win).div_ceil(hop) } else { 0 };
     par_map(count, |k| {
+        if stop::stopped() {
+            return None;
+        }
         let start = k * hop;
         let p = detect_pitch_hz(&samples[start..start + win], sample_rate, 80.0, 1200.0);
         if p.hz > 0.0 && p.confidence >= o.min_confidence {
@@ -2341,6 +2348,9 @@ pub fn convert_stem_drafts(channels: &[&[f32]], sample_rate: f64, opts: &StemDra
     let list = opts.stems.as_deref().unwrap_or(default_list);
     let mut out = Vec::new();
     for &stem in list {
+        if stop::stopped() {
+            break;
+        }
         let pcm = select_stem(work, sample_rate, stem, side_trimmed, Some(a4));
         let gated = if opts.drum_gate == Some(false) {
             pcm

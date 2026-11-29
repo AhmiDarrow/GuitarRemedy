@@ -2,8 +2,6 @@
 //!
 //! Routes: `/library`, `/library?item=<id>` (`route.query("item")`) and `/library?mine=1` (`route.query("mine")`).
 
-pub mod tab_editor;
-
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::rc::Rc;
@@ -40,7 +38,7 @@ use crate::shell::hero_picture;
 use crate::view::{card, muted, region, small, visible_when};
 use crate::widgets::fretboard::{FretboardProps, fretboard};
 use crate::widgets::tab_view::{TabViewProps, tab_view};
-use tab_editor::{EditorProps, tab_editor};
+use crate::widgets::tab_editor::{EditorProps, tab_editor};
 
 const KINDS: [Option<LibraryKind>; 6] = [
     None,
@@ -760,7 +758,7 @@ pub fn build(cx: &Cx, route: &Route) -> El {
         let _ = b.align(Align::Start);
     });
 
-    // Switching items stops what plays; the editor's unsaved work holds updates back.
+    // Switching items stops what plays (the editor holds its own unsaved work).
     let (l8, seen) = (lib.clone(), Cell::new(false));
     let page = w::column(ui).gap(u * 6.0).fill_width().child(header).child(alert).child(note).child(body);
     let page = page.bind(move || {
@@ -768,11 +766,6 @@ pub fn build(cx: &Cx, route: &Route) -> El {
         if seen.replace(true) {
             untrack(|| l8.stop_audio());
         }
-    });
-    let (l9, c9) = (lib.clone(), cx.clone());
-    let page = page.bind(move || {
-        let on = l9.editing.get();
-        untrack(|| c9.hold("unsaved-tab", on));
     });
     // Your tabs' active tab (a fresh import or save) becomes the item shown.
     let sel = lib.selected;
@@ -785,11 +778,7 @@ pub fn build(cx: &Cx, route: &Route) -> El {
             });
         }
     });
-    let (l10, c10) = (lib, cx.clone());
-    page.on_removed(move || {
-        l10.stop_audio();
-        c10.hold("unsaved-tab", false);
-    })
+    page.on_removed(move || lib.stop_audio())
 }
 
 /// The shown item's card, preview and player.
@@ -907,12 +896,14 @@ fn detail(lib: &Lib, entry: Option<Entry>, editing: bool, mine: bool) -> El {
         let editing_sig = lib.editing;
         let tuning = tab.tab.tuning.as_ref().filter(|t| t.len() == 6).map_or(STANDARD_TUNING, |t| std::array::from_fn(|i| t[i]));
         let props = EditorProps {
-            title: Some(tab.title.clone()),
+            score: tab.score.clone(),
+            title: tab.title.clone(),
             tuning,
+            source: None,
             on_save: save,
-            on_cancel: Some(Rc::new(move || editing_sig.set(false))),
+            on_cancel: Rc::new(move || editing_sig.set(false)),
         };
-        out = out.child(tab_editor(cx, &tab.score, props));
+        out = out.child(tab_editor(cx, props));
     } else if let Some(tab) = user.as_ref().filter(|t| !t.score.notes.is_empty()) {
         out = out.child(tab_view(cx, &tab.score, TabViewProps { title: Some(tab.title.clone()), stop_token, ..Default::default() }));
     } else if let (Some(song), Some(shown_tab)) = (&entry.item.tab, &shown.tab) {

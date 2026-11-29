@@ -1,6 +1,6 @@
-//! The tab editor (`components/TabEditor.tsx`): fix strings, frets, timing and articulation
-//! after a convert, clean the draft up in one click, compare with the source recording, and
-//! save the edits back.
+//! The tab editor (`components/TabEditor.tsx`), shared by Upload and Library: fix strings,
+//! frets, timing and articulation after a convert, clean the draft up in one click, compare
+//! with the source recording (when there is one), and save the edits back.
 
 use std::rc::Rc;
 use std::sync::Arc;
@@ -22,7 +22,7 @@ use remedy_ui::style::{ColorRole, Style};
 use remedy_ui::view::RichText;
 use remedy_ui::widgets::{self as w, Icon};
 
-use super::{icon_button_with_label, mono, rich_label, strong_accent, two_columns};
+use crate::pages::upload::{icon_button_with_label, mono, rich_label, strong_accent, two_columns};
 use crate::cx::Cx;
 use crate::view::{choice, eyebrow, linked, small, visible_when};
 use crate::widgets::tab_view::{TabViewProps, tab_view};
@@ -40,6 +40,8 @@ type CellText = Rc<dyn Fn(&(usize, TabNote)) -> String>;
 pub struct EditorProps {
     pub score: TabScore,
     pub title: String,
+    /// The open strings, low E first, the notes are fretted on.
+    pub tuning: [i32; 6],
     /// The uploaded recording, for A/B listening under the tab.
     pub source: Option<(String, Arc<[u8]>)>,
     pub on_save: Rc<dyn Fn(TabScore)>,
@@ -75,9 +77,9 @@ fn fixed(x: f64) -> String {
 
 /// The editor. `cx.hold("unsaved-tab")` while the draft differs from what it was given.
 pub fn tab_editor(cx: &Cx, props: EditorProps) -> El {
-    let (ui, tr, s) = (&cx.ui, cx.tr, cx.s);
+    let (ui, tr) = (&cx.ui, cx.tr);
     let u = ui.theme().spacing.unit;
-    let tuning = s.app.with_untracked(|a| a.tuning()).unwrap_or_default();
+    let tuning = props.tuning;
     let initial = props.score.clone();
     let start_pos = POSITIONS.iter().position(|p| Some(*p) == initial.prefer_position).unwrap_or(0);
     let draft = Signal::new(initial.clone());

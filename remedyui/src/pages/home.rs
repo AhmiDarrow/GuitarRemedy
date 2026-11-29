@@ -44,7 +44,7 @@ pub fn tiles(cx: &Cx, wide: usize, items: Vec<El>) -> El {
         } else {
             2
         };
-        let _ = g.clone().layout(move |l| l.columns = vec![remedy_ui::layout::Track::Fr(1.0); n]);
+        let _ = g.clone().layout(move |l| l.columns = vec![crate::view::share(); n]);
     })
 }
 
@@ -254,7 +254,11 @@ pub fn build(cx: &Cx, _route: &Route) -> El {
                         .child(w::heading(ui, 2, tr.tx("From the library")))
                         .child(small(ui, lib_sub)),
                 )
-                .child(w::link(ui, tr.tx("See all"), move || c6.go("/library"))),
+                // At least a 24 px target where the word is short (Russian "Все").
+                .child(
+                    w::link(ui, tr.tx("See all"), move || c6.go("/library"))
+                        .layout(|l| l.min_width = Length::Px(24.0)),
+                ),
         )
         .child(picks)
         .child(

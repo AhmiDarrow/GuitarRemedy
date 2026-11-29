@@ -7,7 +7,7 @@ use std::rc::Rc;
 use remedy_ui::a11y::{Action, Role, Semantics};
 use remedy_ui::core::Insets;
 use remedy_ui::forms::{Decimal, NumberOptions, number_input};
-use remedy_ui::layout::Align;
+use remedy_ui::layout::{Align, Track};
 use remedy_ui::reactive::{Signal, untrack};
 use remedy_ui::view::IntoProp;
 use remedy_ui::widgets::{self as w, Icon};
@@ -266,4 +266,10 @@ pub fn checkbox(
     let holder = w::column(ui);
     let on = linked(&holder, read, write);
     holder.child(w::check(ui, label, on))
+}
+
+/// A grid column's share of the width that never grows past it (`minmax(0, 1fr)`): wide
+/// content (a neck, a row of fields) scrolls or wraps inside instead of widening the grid.
+pub fn share() -> Track {
+    Track::MinMax(Box::new(Track::Px(0.0)), Box::new(Track::Fr(1.0)))
 }

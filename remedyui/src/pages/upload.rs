@@ -12,7 +12,6 @@
 //! compressed MusicXML score, through the core's `parse_mxl`) and `.grtab.json` (a Your tabs
 //! export). The shipped app showed "Unknown format" for both.
 
-mod editor;
 
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -48,6 +47,7 @@ use remedy_ui::{BackgroundJob, El, Ui};
 use crate::cx::Cx;
 use crate::view::{card, choice, eyebrow, flex_cell, muted, region, small, visible_when, whole_number};
 use crate::widgets::fretboard::{FretboardProps, fretboard};
+use crate::widgets::tab_editor as editor;
 use crate::widgets::tab_view::{TabViewProps, tab_view};
 
 /// The picture behind the heading (`public/assets/practice-grove.png`).
@@ -659,7 +659,11 @@ fn run_file(up: &Upload, name: String, bytes: Vec<u8>) {
                 });
             };
             let stop = || cancelled.is_cancelled();
-            convert(name, &bytes, host, settings, &now, &stop, &mut report)
+            // Cancel (the button, leaving the page) reaches the core's pitch loops too.
+            let check = cancelled.clone();
+            guitar_core::stop::with_stop(Arc::new(move || check.is_cancelled()), || {
+                convert(name, &bytes, host, settings, &now, &stop, &mut report)
+            })
         },
         move |out| finish(&up2, out),
     );
@@ -1086,6 +1090,7 @@ fn results(up: &Upload, b: &RemedyBreakdown, on: bool) -> El {
             editor::EditorProps {
                 score,
                 title: b.title.clone(),
+                tuning: cx.s.app.with_untracked(|a| a.tuning()).unwrap_or(guitar_core::theory::STANDARD_TUNING),
                 source: up.source.borrow().clone(),
                 on_save: Rc::new(move |s| save_edits(&u6, s)),
                 on_cancel: Rc::new(move || u7.p.editing.set(false)),
