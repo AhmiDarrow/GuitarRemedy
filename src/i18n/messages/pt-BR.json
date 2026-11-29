@@ -1001,8 +1001,6 @@
   "{n} min": "{n} min",
   "{n} minutes": "{n} minutos",
   "{n} minutes in the last 7 days": "{n} minutos nos últimos 7 dias",
-  "Install updates automatically": "Instalar atualizações automaticamente",
-  "Updates download and install by themselves, never while you practise, play or edit.": "As atualizações são baixadas e instaladas sozinhas, nunca enquanto você pratica, toca ou edita.",
   "Update downloaded. It installs when you finish what you are doing.": "Atualização baixada. Ela será instalada quando você terminar o que está fazendo.",
   "The update could not finish ({detail}). The download page is opening so you can install it yourself.": "A atualização não pôde ser concluída ({detail}). A página de download está abrindo para você instalar manualmente."
 }

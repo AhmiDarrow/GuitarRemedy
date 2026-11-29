@@ -1001,8 +1001,6 @@
   "{n} min": "{n}分",
   "{n} minutes": "{n}分",
   "{n} minutes in the last 7 days": "直近7日間で{n}分",
-  "Install updates automatically": "アップデートを自動でインストール",
-  "Updates download and install by themselves, never while you practise, play or edit.": "アップデートは自動でダウンロード・インストールされます。練習中、演奏中、編集中には行われません。",
   "Update downloaded. It installs when you finish what you are doing.": "アップデートをダウンロードしました。今の作業が終わるとインストールされます。",
   "The update could not finish ({detail}). The download page is opening so you can install it yourself.": "アップデートを完了できませんでした（{detail}）。手動でインストールできるようダウンロードページを開きます。"
 }

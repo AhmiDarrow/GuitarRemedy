@@ -1001,8 +1001,6 @@
   "{n} min": "{n} мин",
   "{n} minutes": "Минут: {n}",
   "{n} minutes in the last 7 days": "Минут за последние 7 дней: {n}",
-  "Install updates automatically": "Устанавливать обновления автоматически",
-  "Updates download and install by themselves, never while you practise, play or edit.": "Обновления скачиваются и устанавливаются сами — никогда во время занятий, игры или правки.",
   "Update downloaded. It installs when you finish what you are doing.": "Обновление загружено. Оно установится, когда ты закончишь то, что делаешь.",
   "The update could not finish ({detail}). The download page is opening so you can install it yourself.": "Не удалось завершить обновление ({detail}). Открывается страница загрузки, чтобы установить его вручную."
 }

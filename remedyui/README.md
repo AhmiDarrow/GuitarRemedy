@@ -16,15 +16,18 @@ Built in (`src/update.rs`, engine feature `update`), the same way as the other R
 - A check 20 s after start and every 4 hours; after a failed check the next comes after 15
   minutes, doubling up to 4 hours. `GUITARREMEDY_NO_UPDATE=1` turns the checks off;
   `GUITARREMEDY_UPDATE_FEED=<url>` asks another feed (the release tests); `--install-update`
-  checks at once.
-- A release found is downloaded and verified with the minisign key GuitarRemedy 0.3.x already
-  trusts (the `pubkey` in `src-tauri/tauri.conf.json`; a test checks they match), then
-  installed silently, and the app reopens. On Android the system installer asks.
-- It never installs over work in progress: a running practice timer, sound playing (the audio
-  session), and whatever a page holds with `cx.hold(...)` (a microphone, a song conversion, an
-  unsaved tab). It installs as soon as that ends.
-- About shows "Install updates automatically" (on by default; off means updates are offered,
-  not installed), "Check for updates" and the state; a strip over the page shows progress.
+  checks at once and presses Install itself (the release tests).
+- A release found is only offered: the strip over the page and About show "Install <version> &
+  restart", and nothing is downloaded or installed until it is pressed. That one press
+  downloads the release, verifies it with the minisign key GuitarRemedy 0.3.x already trusts
+  (the `pubkey` in `src-tauri/tauri.conf.json`; a test checks they match), installs it
+  silently (no wizard) and the new app reopens (`[windows] relaunch_after_update`). On Android
+  the system installer asks (Android always does).
+- Pressed over work in progress (a running practice timer, sound playing in the audio session,
+  and whatever a page holds with `cx.hold(...)`: a microphone, a song conversion, an unsaved
+  tab), it says so and installs as soon as that ends; Cancel drops it.
+- A failed update says why and opens the download page; About offers Install again to retry.
+  About also has "Check for updates" and the state; the strip shows progress.
 
 One `latest.json` serves both apps (`pack/latest_json.py`):
 
@@ -33,9 +36,13 @@ One `latest.json` serves both apps (`pack/latest_json.py`):
 | 0.3.x (Tauri 2 updater plugin 2.10) | `version` (semver, newer than its own), `pub_date` (RFC 3339), `platforms["windows-x86_64-nsis"]` then `platforms["windows-x86_64"]`: `url`, `signature` = base64 of the `.sig` text |
 | 1.x (this app) | `version`, its platform's `url`, `signature`, `sha256`, `size` (`windows-x86_64`, `linux-x86_64`, `android-aarch64`, `android-armv7`) |
 
-0.3.x runs the downloaded `.exe` as `<setup> /P /R /UPDATE /ARGS` (passive mode) and exits.
-The new Setup is an Inno Setup installer; `[windows.replaces]` in `remedy.toml` makes it take
-the Tauri NSIS install over: it waits for 0.3.x to close, removes its program files, shortcuts
+0.3.x asks first too (its About page's update button), then runs the downloaded `.exe` as
+`<setup> /P /R /UPDATE /ARGS` (passive mode) and exits. The new Setup is an Inno Setup
+installer, which knows none of those switches; `tauri_updater = true` under
+`[windows.replaces]` (cargo-remedy from RemedyUI's `tauri_updater` change) makes a launch like
+that end at once and start Setup again with `/VERYSILENT` once it has exited, so there is no
+wizard and the new app starts afterwards. `[windows.replaces]` also makes it take the Tauri
+NSIS install over: it waits for 0.3.x to close, removes its program files, shortcuts
 and `Software\ahmidarrow\GuitarRemedy` key (and a per-machine MSI install, if any), and
 installs to `%LOCALAPPDATA%\Programs\GuitarRemedy`. See "From 0.3.x" below for what this does
 not cover.
@@ -72,10 +79,11 @@ not cover.
   files and writes them to its data folder (same JSON, same keys). A damaged database is
   skipped; startup never fails. Tested on a real profile written by headless Edge
   (`tests/fixtures/legacy`).
-- **Not silent from 0.3.x.** Inno Setup does not know NSIS's `/P /R /UPDATE /ARGS`; the first
-  update from 0.3.x shows Setup's wizard (one confirmation) instead of a passive install,
-  and the app reopens from Setup's last page rather than by `/R`. Updates from 1.x on are
-  silent.
+- **Silent from 0.3.x needs a cargo-remedy with `tauri_updater`.** Package the release with
+  one built from RemedyUI's `tauri_updater` change (or a release that has it); an older
+  cargo-remedy ignores the key, and the first update from 0.3.x shows Setup's wizard. The
+  silent restart is checked with a throwaway Inno Setup installer built from the same
+  `[Code]`, not with a real 0.3.x install.
 - **Uninstall entry and folder change**: the new install lives in
   `%LOCALAPPDATA%\Programs\GuitarRemedy`; pinned taskbar shortcuts to the old exe stop working.
 - The old program's file name: Tauri 2 names it after `productName` (`GuitarRemedy.exe`);

@@ -185,7 +185,7 @@ pub fn open(app: &App, options: Options, ready: impl FnOnce(&Cx) + 'static) {
         let tr = Tr::new(locale);
         let audio = Audio::new(host);
         let router = Router::for_window(window, "/");
-        let updater = update::Updater::new(update_options, &files);
+        let updater = update::Updater::new(update_options);
         let cx = Cx::new(ui.clone(), handle.clone(), router, tr, s, audio, files, clock, updater);
         persist(&cx);
         follow_settings(&cx);

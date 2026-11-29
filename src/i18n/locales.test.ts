@@ -7,6 +7,6 @@ describe('locale catalogs', () => {
       cwd: process.cwd(),
       encoding: 'utf8',
     })
-    expect(out).toContain('ok locales=10 contentKeys=4185 messageKeys=1006')
+    expect(out).toContain('ok locales=10 contentKeys=4185 messageKeys=1004')
   })
 })

@@ -19,6 +19,8 @@ uninstall_key = "GuitarRemedy"
 files = ["GuitarRemedy.exe", "guitar-remedy.exe", "uninstall.exe"]
 registry = ['Software\ahmidarrow\GuitarRemedy']
 msi_name = "GuitarRemedy"
+# 0.3.x's Tauri updater runs Setup as `/P /R /UPDATE /ARGS`: install silently, then reopen.
+tauri_updater = true
 
 [android]
 # One APK for 64-bit and 32-bit ARM phones.

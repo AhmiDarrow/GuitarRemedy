@@ -1001,8 +1001,6 @@
   "{n} min": "{n} min",
   "{n} minutes": "{n} minutes",
   "{n} minutes in the last 7 days": "{n} minutes in the last 7 days",
-  "Install updates automatically": "Install updates automatically",
-  "Updates download and install by themselves, never while you practise, play or edit.": "Updates download and install by themselves, never while you practise, play or edit.",
   "Update downloaded. It installs when you finish what you are doing.": "Update downloaded. It installs when you finish what you are doing.",
   "The update could not finish ({detail}). The download page is opening so you can install it yourself.": "The update could not finish ({detail}). The download page is opening so you can install it yourself."
 }
