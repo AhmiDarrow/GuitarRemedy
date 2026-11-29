@@ -377,6 +377,32 @@ fn score() -> TabScore {
 }
 
 #[test]
+fn a_tab_view_removed_while_playing_stops_cleanly() {
+    // Its `on_removed` stop runs after the view's signals are gone: it must not panic.
+    let shown = remedy_ui::reactive::Signal::new(0u32);
+    let extra: Extra = Box::new(move |cx: &Cx| {
+        let c = cx.clone();
+        let view = guitar_remedy::view::region(&cx.ui, move || shown.get(), move |k| {
+            if *k == 0 { tab_view(&c, &score(), TabViewProps::default()) } else { remedy_ui::widgets::column(&c.ui) }
+        });
+        cx.ui.root().child(view);
+    });
+    let mut r = start_with(None, Some(extra));
+    finish_onboarding(&mut r);
+    press(&mut r.test, Role::Button, "Play tab");
+    assert_eq!(r.cx.audio.owner_untracked(), Owner::Tabs);
+    shown.set(1);
+    r.test.frames(2);
+    assert_eq!(r.cx.audio.owner_untracked(), Owner::Idle, "removal gave the session back");
+    assert!(!shows(&r.test, "Stop playback"));
+    // And a stopped view removed after being shown again.
+    shown.set(0);
+    r.test.frames(2);
+    shown.set(1);
+    r.test.frames(2);
+}
+
+#[test]
 fn the_audio_session_has_one_owner() {
     let extra: Extra = Box::new(|cx: &Cx| {
         let view = tab_view(cx, &score(), TabViewProps::default());
@@ -672,6 +698,199 @@ fn every_page_passes_the_audit_wide_and_narrow() {
     press(&mut r.test, Role::Button, "App-Menü öffnen");
     clean(&r.test, "menu");
     picture(&mut r.test, "gr-menu-de-360.png");
+}
+
+// ---- the whole app ------------------------------------------------------------------------
+
+/// `score()` in Your tabs as `user-test-riff`, for the routes that show a saved tab.
+fn seed_tab(r: &Run) {
+    let file = serde_json::json!({
+        "format": "guitar-remedy-tab",
+        "version": 1,
+        "tab": {
+            "id": "user-test-riff", "title": "Test riff",
+            "createdAt": "2026-11-27T10:00:00.000Z", "updatedAt": "2026-11-27T10:00:00.000Z",
+            "sourceKind": "midi", "tempoBpm": 120,
+            "tab": { "title": "Test riff", "tempo": 120, "timeSig": [4, 4], "measures": [] },
+            "score": serde_json::to_value(score()).unwrap(), "tags": ["riff"],
+        },
+    });
+    let now = r.cx.iso_now();
+    r.cx.s.tabs.update(|t| {
+        assert!(t.import_gr_tab_json(&file.to_string(), &now).is_some());
+        t.active_tab_id = None;
+    });
+}
+
+/// Every route and its main states, in all languages, wide and on a phone, with a long name
+/// and an open practice timer: nothing off the window, overlapping, unnamed or unreadable.
+#[test]
+fn every_route_in_every_language_passes_the_audit() {
+    let mut r = start();
+    finish_onboarding(&mut r);
+    seed_tab(&r);
+    r.cx.s.app.update(|a| a.set_display_name("Maximiliane Wolfeschlegelsteinhausenberger-Rodríguez"));
+    r.cx.start_practice("Tune up & settle in", 2.0);
+    let routes: [(&str, Option<&str>); 20] = [
+        ("/", None),
+        ("/learn", None),
+        ("/learn/1", None),
+        ("/learn/9", None),
+        ("/learn/11", None),
+        ("/learn/365", None),
+        ("/library", None),
+        ("/library?mine=1", None),
+        ("/library?item=user-test-riff", None),
+        ("/practice", Some("tools")),
+        ("/practice", Some("metronome")),
+        ("/practice", Some("tuner")),
+        ("/practice", Some("fretboard")),
+        ("/upload", None),
+        ("/wiki", None),
+        ("/wiki/major-scale", None),
+        ("/wiki/no-such-article", None),
+        ("/profile", None),
+        ("/about", None),
+        ("/no-such-page", None),
+    ];
+    let id = r.test.host().window_ids()[0];
+    for (locale, _, _) in LOCALES {
+        r.cx.s.app.update(|a| {
+            a.set_locale(locale);
+        });
+        for (w, h) in [(1280.0, 900.0), (360.0, 760.0)] {
+            r.test.host().user_resize(id, Size::new(w, h));
+            r.test.frames(3);
+            for (route, tool) in routes {
+                match tool {
+                    Some(t) => r.cx.go_tool(t),
+                    None => r.cx.go(route),
+                }
+                r.test.frames(3);
+                clean(&r.test, &format!("{locale} {w} {route} {tool:?}"));
+            }
+            assert_eq!(r.cx.router.route_untracked().path(), "/", "an unknown route goes home");
+            // The open editor.
+            r.cx.go("/library?item=user-test-riff");
+            r.test.frames(3);
+            press(&mut r.test, Role::Button, &r.cx.tr.tx("Edit tab"));
+            clean(&r.test, &format!("{locale} {w} editor"));
+        }
+    }
+    // Onboarding (the welcome, then the setup step) in every language, on a phone.
+    for (locale, _, _) in LOCALES {
+        r.cx.s.app.update(|a| {
+            a.set_locale(locale);
+            a.onboarded = false;
+        });
+        r.test.frames(3);
+        clean(&r.test, &format!("{locale} onboarding"));
+        // The dialog keeps its step while open: the first pass shows the welcome.
+        let start = r.cx.tr.tx("Get started");
+        if shows(&r.test, &start) {
+            press(&mut r.test, Role::Button, &start);
+            clean(&r.test, &format!("{locale} setup"));
+        }
+        press(&mut r.test, Role::Button, &r.cx.tr.tx("Start learning"));
+    }
+}
+
+/// What crosses pages, as in the web app: Home's links carry their route state, leaving a
+/// page stops its sound and microphone and lets go of what it held, and the next page takes
+/// the audio session from nothing.
+#[test]
+fn pages_hand_over_sound_microphone_and_route_state() {
+    let mut r = start();
+    finish_onboarding(&mut r);
+    seed_tab(&r);
+    let audio = r.cx.audio.clone();
+    let path = |r: &Run| r.cx.router.route_untracked().path().to_owned();
+    let home = |r: &mut Run| {
+        r.cx.go("/");
+        r.test.frames(3);
+    };
+    let discard = |r: &mut Run| {
+        press(&mut r.test, Role::Button, "Finish & save practice");
+        press(&mut r.test, Role::Button, "Discard timer");
+        assert!(!r.cx.in_progress_untracked());
+    };
+
+    // Home → tuner, upload, library, Your tabs, the lesson.
+    press(&mut r.test, Role::Button, "Tune up first");
+    assert_eq!((path(&r), r.cx.route_tool().as_deref()), ("/practice".to_owned(), Some("tuner")));
+    assert!(shows(&r.test, "Start mic to tune"), "the tuner is the tool shown");
+    home(&mut r);
+    press(&mut r.test, Role::Button, "Song → tabs");
+    assert_eq!(path(&r), "/upload");
+    home(&mut r);
+    press(&mut r.test, Role::Link, "See all");
+    assert_eq!(path(&r), "/library");
+    home(&mut r);
+    press(&mut r.test, Role::Button, "Your tabs (1)");
+    assert_eq!(r.cx.router.route_untracked().query("mine").as_deref(), Some("1"));
+    home(&mut r);
+    press(&mut r.test, Role::Button, "Open lesson");
+    assert_eq!(path(&r), "/learn/1");
+    // The plan's steps start the timer and open their pages.
+    home(&mut r);
+    press(&mut r.test, Role::Button, "Start warm-up");
+    assert_eq!((path(&r), r.cx.route_tool().as_deref()), ("/practice".to_owned(), Some("tuner")));
+    discard(&mut r);
+    home(&mut r);
+    press(&mut r.test, Role::Button, "Start lesson");
+    assert_eq!(path(&r), "/learn/1");
+    discard(&mut r);
+    home(&mut r);
+    press(&mut r.test, Role::Button, "Start music");
+    assert_eq!(path(&r), "/library");
+    let item = r.cx.router.route_untracked().query("item").expect("the plan's library item");
+    assert!(guitar_core::data::library().iter().any(|i| i.id == item));
+    discard(&mut r);
+
+    // The metronome stops when its page is left; the tab on the next page takes the session.
+    r.cx.go_tool("metronome");
+    r.test.frames(3);
+    press(&mut r.test, Role::Button, "Start");
+    assert!(audio.metronome_running());
+    r.cx.go("/library?item=user-test-riff");
+    r.test.frames(3);
+    assert!(!audio.metronome_running(), "leaving Practice stopped the click");
+    assert_eq!(audio.owner_untracked(), Owner::Idle);
+    press(&mut r.test, Role::Button, "Play tab");
+    assert_eq!(audio.owner_untracked(), Owner::Tabs);
+    wait(&mut r.test, "a sounding hit", |_| audio.voices() > 0);
+
+    // The tab stops when Library is left; the lab's scale takes over, and stops on leaving.
+    r.cx.go_tool("fretboard");
+    r.test.frames(3);
+    assert_eq!(audio.owner_untracked(), Owner::Idle, "leaving Library stopped the tab");
+    press(&mut r.test, Role::Button, "Play scale");
+    assert_eq!(audio.owner_untracked(), Owner::Scale);
+    r.cx.go("/learn/1");
+    r.test.frames(3);
+    assert_eq!(audio.owner_untracked(), Owner::Idle, "leaving the lab stopped the scale");
+    wait(&mut r.test, "silence", |_| audio.voices() == 0);
+
+    // The tuner's microphone closes when Practice is left, and its hold goes with it.
+    r.cx.go_tool("tuner");
+    r.test.frames(3);
+    press(&mut r.test, Role::Button, "Listen");
+    wait(&mut r.test, "the microphone", |t| t.node(Role::Button, "Stop").is_some());
+    assert!(r.cx.in_progress_untracked(), "a live microphone holds updates");
+    r.cx.go("/wiki");
+    r.test.frames(3);
+    assert!(!r.cx.in_progress_untracked(), "leaving the tuner let go of the microphone");
+
+    // Unsaved edits hold updates until the editor's page is left.
+    r.cx.go("/library?item=user-test-riff");
+    r.test.frames(3);
+    press(&mut r.test, Role::Button, "Edit tab");
+    press(&mut r.test, Role::Button, "Delete note 1");
+    assert!(r.cx.in_progress_untracked());
+    r.cx.go("/upload");
+    r.test.frames(3);
+    assert!(!r.cx.in_progress_untracked(), "leaving the editor let go of its hold");
+    assert_eq!(r.cx.s.tabs.with_untracked(|t| t.tabs[0].score.notes.len()).unwrap(), 5, "nothing saved");
 }
 
 // ---- updates --------------------------------------------------------------------------------

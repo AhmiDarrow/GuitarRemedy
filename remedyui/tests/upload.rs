@@ -461,7 +461,7 @@ fn about_links_and_shortcuts() {
     press(&mut r.test, Role::Link, "https://github.com/AhmiDarrow/GuitarRemedy");
     assert_eq!(r.test.host().opened_urls().last().map(String::as_str), Some("https://github.com/AhmiDarrow/GuitarRemedy"));
     let path = |r: &Run| r.cx.router.route_untracked().path().to_owned();
-    for (button, to) in [("Upload a song", "/upload"), ("Your tabs", "/library"), ("Lessons", "/learn"), ("Wiki", "/wiki"), ("You", "/profile")] {
+    for (button, to) in [("Upload a song", "/upload"), ("Your tabs", "/library"), ("Lessons", "/learn/1"), ("Wiki", "/wiki"), ("You", "/profile")] {
         r.cx.go("/about");
         r.test.frames(3);
         let found = r.test.press(Role::Button, button);

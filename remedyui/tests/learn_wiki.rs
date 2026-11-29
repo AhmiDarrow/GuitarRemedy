@@ -164,7 +164,7 @@ fn open_all(test: &mut TestApp) {
             .into_iter()
             .filter(|n| n.role == Role::Button && n.expanded == Some(false))
             .filter_map(|n| n.name)
-            .filter(|n| !n.starts_with("Stuck?") && !n.starts_with("Reveal") && !n.contains("menu"))
+            .filter(|n| !n.starts_with("Stuck?") && !n.starts_with("Reveal") && !n.contains("menu") && !n.contains("Menü"))
             .collect();
         if closed.is_empty() {
             return;

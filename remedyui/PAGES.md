@@ -88,6 +88,9 @@ hard-stops scheduled notes when leaving tabs or a scale; `release(owner)` frees 
 
 - `tab_view::tab_view(cx, &score, TabViewProps { title, stop_token, on_playing_change })`:
   the complete `TabView` with phrase practice.
+- `tab_editor::tab_editor(cx, EditorProps { score, title, tuning, source, on_save, on_cancel })`:
+  the complete `TabEditor` (A/B strip when `source` holds the recording); it holds
+  `"unsaved-tab"` itself while the draft differs.
 - `fretboard::fretboard(cx, FretboardProps::new(get_scale(id), root_pc))` with `position`,
   `show_degrees`, `interactive`, `active_pcs` (a `Signal<Vec<u8>>` you set from
   highlights) and `dim_inactive_while_playing`.

@@ -3,6 +3,7 @@
 pub mod fretboard;
 pub mod practice_plan;
 pub mod scale_picker;
+pub mod tab_editor;
 pub mod tab_view;
 
 use guitar_core::app_store::NoteSpelling;

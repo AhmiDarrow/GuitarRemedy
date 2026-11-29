@@ -19,6 +19,7 @@ mod persist;
 pub mod practice_plan;
 pub mod practice_store;
 pub mod score;
+pub mod stop;
 pub mod synth_plan;
 pub mod tab_edit;
 pub mod tab_phrase;

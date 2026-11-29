@@ -26,6 +26,7 @@ Engine limits that show on every screen are listed once at the end.
 | `main` landmark, `Main navigation` / `Mobile navigation` labels | match | labels follow a language switch live (fixed) |
 | Page area max 1152 px, padding 20/16 (32 on md) | differs | one padding for both sizes |
 | Language switch re-renders everything | match | pages rebuild, frame text is reactive |
+| Across pages: leaving one stops its sound and microphone and lets go of what it held; the next takes the audio session; Home's links carry their route state | match | tests `pages_hand_over_sound_microphone_and_route_state` and `every_route_in_every_language_passes_the_audit` (every route and the editor, 11 languages, 1280 and 360 px, long name, open timer) |
 | `<html lang>` follows the locale | match | `App::set_locale` (also picks CJK fonts and number formats) |
 | A4 from Profile applied to playback | match | |
 | Audio unlock on first gesture | n/a | native output needs none |
@@ -250,7 +251,7 @@ Pictures `gr-learn-wiki-*` and `gr-learn-wiki-article-*` (major-scale) beside `w
 | Element / behaviour | Status | Notes |
 |---|---|---|
 | Own settings store (`guitar-remedy-tuner-v1`: A4, tuning, custom strings, steel strings, noise gate), clamped as the store clamps | match | `TunerPrefs` in the page, saved to the data folder under the same key |
-| Eyebrow "Tuner", "Chromatic tuner", "{tuning} · A4={a4}" (custom: "Custom · {notes}" spelled), buttons beside the title, stacked on phones | fixed | first build wrapped the buttons under the title |
+| Eyebrow "Tuner", "Chromatic tuner", "{tuning} · A4={a4}" (custom: "Custom · {notes}" spelled), buttons beside the title, stacked on phones | differs | beside the title on wide windows; on phones (< 640 px) the buttons go in a row under it, since beside it a long title broke inside a word (German "Chromatisches") |
 | Settings toggle (tooltip "Tuner-only settings (not Profile)") | match | |
 | Quiet room / Sampling… (only while live, tooltip) | match | |
 | Listen / Stop / Cancel request (tooltips) | match | Cancel request keeps the mic icon (text only on the web) |
@@ -304,21 +305,7 @@ Pictures `gr-learn-wiki-*` and `gr-learn-wiki-article-*` (major-scale) beside `w
 | "Use Play to hear this … Switching items stops audio automatically." | match | |
 | Empty: "No saved converts yet." + "Drop an MP3 to convert", or "Select an item" | match | |
 | Saved convert description "… · {when}" | differs | the date as the app writes days, with the UTC hour and minute (the web's `toLocaleString`) |
-| Open editor holds updates back | match | `cx.hold("unsaved-tab")` |
-
-## Tab editor (`TabEditor.tsx`, in Library)
-
-| Element / behaviour | Status | Notes |
-|---|---|---|
-| "Edit tab · {title}", Tempo 30–300, Position Auto / Open (0–5) / Mid (5–7) re-frets | match | |
-| Note (adds after the last, selects it), Clean up, Lock lead, Weak notes, Best bars (disabled without notes, tooltips), Cancel, Save edits | match | icons: nearest engine glyphs |
-| Help text with marks b / h / p and slide | differs | one text run: the marks are not mono and the two lead words not bold |
-| Note table #, Str, Fret, Art, Beat, Dur, MIDI, Conf; rows tinted by confidence; selected row mint; Delete note {n} | match | rows are buttons named by their values |
-| Selected note: String (e (high) … E (low)), Fret 0–24, Start beat (step 0.25), Duration (beats) (from 0.05), Articulation | match | re-sorting keeps the edited note selected |
-| "No notes — add one to start editing.", "Select or add a note." | match | |
-| Preview TabView of the draft | match | |
-| Fretting on the tab's own tuning | fixed | the web used whatever tuning the Upload page last set (standard otherwise) |
-| A/B source-audio strip | n/a | Library never passes source audio; it belongs to song import |
+| Edit tab opens the shared tab editor (below) on the tab's own tuning; unsaved edits hold updates back | match | `widgets::tab_editor`, `cx.hold("unsaved-tab")` while the draft differs |
 
 Pictures: `gr-practice-*` / `web-practice-*` (tools, lab, metronome, tuner, library, mine; en and
 de; 1280 and 360; editor en 1280), from `tests/practice_library.rs` and `capture-web.mjs`.
@@ -341,7 +328,7 @@ beside `web-upload-*.png` (the result and editor shots convert `tests/fixtures/u
 | Drag a file onto the zone | match | engine drop target (desktop); test drops a real file |
 | While converting: "Converting…" with spinner, status line (mono, mint, `role=status`, polite) | match | |
 | Progress bar while converting | fixed | the web tracked `progressPct` but never drew it; the port shows it |
-| Cancel while converting | fixed | new (the web had none): decoding stops at once, the result is dropped; the core's pitch pass has no stop point, so its thread finishes in the background (see engine gaps) |
+| Cancel while converting | fixed | new (the web had none): decoding and the core's pitch work (pitch frames, Basic Pitch windows, stem drafts, `guitar_core::stop`) stop within moments, the result is dropped; leaving the page cancels the same way; test `a_stopped_conversion_ends_promptly` |
 | Conversion off the UI thread, `"conversion"` held so an update never restarts over it, released when done, cancelled or the page is left | match | `cx.hold`; test `audio_converts_through_the_platform_decoder_and_cancels` |
 | Routing: `.mid/.midi`, `.xml/.musicxml`, Guitar Pro (`.gp*`, `.gpif`), audio by extension, else a MIDI try, else "Unknown format" | match | `guitar_core::breakdown::breakdown_file` with the audio service's decoder |
 | `.mxl` | fixed | the web advertised it but routed it to "Unknown format"; now the core's `parse_mxl` → MusicXML path |
@@ -359,7 +346,9 @@ beside `web-upload-*.png` (the result and editor shots convert `tests/fixtures/u
 | Scale map — {root} {scale}, fretboard | match | scale name as the web shows it (untranslated) |
 | Errors: alert card with icon | match | `role=alert` |
 
-## Tab editor (`TabEditor.tsx`)
+## Tab editor (`TabEditor.tsx`: Upload and Library)
+
+One editor (`src/widgets/tab_editor.rs`) for both pages, as on the web.
 
 | Element / behaviour | Status | Notes |
 |---|---|---|
@@ -371,7 +360,9 @@ beside `web-upload-*.png` (the result and editor shots convert `tests/fixtures/u
 | Selected note: String (e/B/G/D/A/E with high/mid/low), Fret 0–24, Start beat ≥ 0 step 0.25, Duration ≥ 0.05 step 0.25, Articulation; "Select or add a note." | match | fields keep focus while typing; a re-sort keeps the note selected |
 | Side panel 220 px on `lg`, under the table otherwise | match | |
 | Preview TabView of the draft | match | |
-| Unsaved draft holds updates (`"unsaved-tab"`); released on save, cancel, or leaving | match | test `the_tab_editor_edits_holds_and_saves` |
+| Fretting tuning: Profile's on Upload, the saved tab's own in Library | fixed | the web used whatever tuning the Upload page last set (standard otherwise) |
+| A/B strip only with a source recording (audio uploads) | match | Library has none to pass, as on the web |
+| Unsaved draft holds updates (`"unsaved-tab"`); released on save, cancel, or leaving | match | tests `the_tab_editor_edits_holds_and_saves`, `your_tabs_import_edit_export_and_delete`, `pages_hand_over_sound_microphone_and_route_state` |
 
 ## About (`AboutPage.tsx`)
 
@@ -409,3 +400,7 @@ Once, on a first launch with none of these files; Windows WebView2 profile and A
 - No sticky element inside a scroll view by CSS: the practice timer sits outside the scroller
   (same effect).
 - Date formatting comes from CLDR medium dates, not `Intl` with `month: 'short'`.
+- A grid track's min-content breaks a word letter by letter, so equal-width grids use
+  `minmax(0, 1fr)` columns (`view::share`; with plain `1fr` a wide neck or a row of fields
+  widened its column past a phone's window) and the lesson's count/strum grid uses
+  max-content columns (it showed "Count" one letter per line).

@@ -15,7 +15,7 @@ use guitar_core::tuner::{
 use remedy_ui::a11y::{Action, Role, Semantics};
 use remedy_ui::core::{Color, CornerRadii, Insets, Point, Rect};
 use remedy_ui::host::Permission;
-use remedy_ui::layout::{Align, Display, Justify, Length, Track};
+use remedy_ui::layout::{Align, Display, Justify, Length};
 use remedy_ui::paint::{Brush, Item, Path, Stop, Stroke, StrokeCap, StrokeJoin};
 use remedy_ui::reactive::{Signal, untrack};
 use remedy_ui::style::{ColorRole, Dp, States, Style, TextTransform};
@@ -484,13 +484,9 @@ pub fn panel(cx: &Cx) -> El {
             tr.tx("Start tuner — your device will ask for microphone permission if needed")
         }
     });
-    // Title and buttons side by side; the buttons stack on a phone (`flex-col sm:flex-row`).
-    let buttons = w::row(ui).gap(u * 2.0).layout(|l| l.shrink = 0.0).child(settings).child(quiet).child(listen);
-    let (bt, wui) = (buttons.clone(), ui.clone());
-    let buttons = buttons.bind(move || {
-        let narrow = wui.window_size().width < 640.0;
-        let _ = if narrow { bt.clone().column() } else { bt.clone().row() };
-    });
+    // Title and buttons side by side; on a phone the buttons go under the title, since beside
+    // it (the web's `flex-col sm:flex-row`) the title had to break inside a word ("Chromatische|s").
+    let buttons = w::wrap(ui).gap(u * 2.0).layout(|l| l.shrink = 0.0).child(settings).child(quiet).child(listen);
     let head = w::row(ui)
         .gap(u * 3.0)
         .fill_width()
@@ -506,6 +502,11 @@ pub fn panel(cx: &Cx) -> El {
                 .child(small(ui, move || tr.fx("{tuning} · A4={a4}", &[("tuning", tuning_label()), ("a4", a4_text())]))),
         )
         .child(buttons);
+    let (hd, wui) = (head.clone(), ui.clone());
+    let head = head.bind(move || {
+        let narrow = wui.window_size().width < 640.0;
+        let _ = if narrow { hd.clone().column() } else { hd.clone().row() };
+    });
 
     // Settings of the tuner's own.
     let tuning_names: Vec<String> = TUNINGS.iter().map(|t| present::tuning_name(tr, t.id, t.name)).collect();
@@ -546,7 +547,7 @@ pub fn panel(cx: &Cx) -> El {
         let (g, wui) = (grid.clone(), ui.clone());
         grid.bind(move || {
             let n = if wui.window_size().width >= 640.0 { 6 } else { 3 };
-            let _ = g.clone().layout(move |l| l.columns = vec![Track::Fr(1.0); n]);
+            let _ = g.clone().layout(move |l| l.columns = vec![crate::view::share(); n]);
         })
     });
     let settings_box = w::column(ui)
@@ -748,7 +749,7 @@ pub fn panel(cx: &Cx) -> El {
         .fill_width()
         .layout(move |l| {
             l.display = Display::Grid;
-            l.columns = vec![Track::Fr(1.0); 3];
+            l.columns = vec![crate::view::share(); 3];
             l.gap = (u * 2.0, u * 2.0);
             l.max_width = Length::Px(448.0);
         })
@@ -807,7 +808,7 @@ pub fn panel(cx: &Cx) -> El {
     let chromatic = toggle(ui, move || tr.tx("Chromatic"), move || focus.get().is_none(), move || focus.set(None));
     let grid = w::column(ui).fill_width().layout(move |l| {
         l.display = Display::Grid;
-        l.columns = vec![Track::Fr(1.0); 6];
+        l.columns = vec![crate::view::share(); 6];
         l.gap = (u * 1.5, u * 1.5);
     });
     let strings = (0..6).fold(grid, |g, i| {

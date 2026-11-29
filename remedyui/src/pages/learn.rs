@@ -13,7 +13,7 @@ use guitar_core::lesson_store::{LessonPatch, LessonSession};
 use remedy_ui::El;
 use remedy_ui::a11y::{Action, Current, Role, Semantics};
 use remedy_ui::core::Insets;
-use remedy_ui::layout::{Align, Display, Justify, Track};
+use remedy_ui::layout::{Align, Display, Justify};
 use remedy_ui::reactive::Signal;
 use remedy_ui::router::Route;
 use remedy_ui::style::{ColorRole, Style};
@@ -49,7 +49,7 @@ pub fn grid(cx: &Cx, items: Vec<El>, columns: impl Fn(f32) -> usize + 'static) -
     let (g, ui) = (el.clone(), cx.ui.clone());
     el.children(items).bind(move || {
         let n = columns(ui.window_size().width).max(1);
-        let _ = g.clone().layout(move |l| l.columns = vec![Track::Fr(1.0); n]);
+        let _ = g.clone().layout(move |l| l.columns = vec![crate::view::share(); n]);
     })
 }
 

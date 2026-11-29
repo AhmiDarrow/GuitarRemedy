@@ -10,7 +10,7 @@ use guitar_core::practice_store::{PracticeFocus, practice_week};
 use remedy_ui::El;
 use remedy_ui::a11y::{Action, Role, Semantics};
 use remedy_ui::core::Insets;
-use remedy_ui::layout::{Align, Display, Track};
+use remedy_ui::layout::{Align, Display};
 use remedy_ui::reactive::Signal;
 use remedy_ui::widgets::{self as w, Icon};
 
@@ -188,7 +188,7 @@ pub fn journal(cx: &Cx) -> El {
                 .fill_width()
                 .layout(|l| {
                     l.display = Display::Grid;
-                    l.columns = vec![Track::Fr(1.0); 7];
+                    l.columns = vec![crate::view::share(); 7];
                     l.gap = (4.0, 4.0);
                 })
                 .semantics(Semantics::new(Role::Group).label(tr.tx("Last seven days of timed practice")));
