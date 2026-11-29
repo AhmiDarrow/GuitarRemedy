@@ -1000,5 +1000,9 @@
   "{n} days": "{n}일",
   "{n} min": "{n}분",
   "{n} minutes": "{n}분",
-  "{n} minutes in the last 7 days": "최근 7일간 {n}분"
+  "{n} minutes in the last 7 days": "최근 7일간 {n}분",
+  "Install updates automatically": "업데이트 자동 설치",
+  "Updates download and install by themselves, never while you practise, play or edit.": "업데이트는 알아서 다운로드되고 설치됩니다. 연습, 연주, 편집 중에는 설치하지 않습니다.",
+  "Update downloaded. It installs when you finish what you are doing.": "업데이트를 다운로드했습니다. 지금 하는 일을 마치면 설치됩니다.",
+  "The update could not finish ({detail}). The download page is opening so you can install it yourself.": "업데이트를 완료하지 못했습니다({detail}). 직접 설치할 수 있도록 다운로드 페이지를 엽니다."
 }

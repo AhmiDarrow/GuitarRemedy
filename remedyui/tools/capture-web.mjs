@@ -1,0 +1,97 @@
+// Screenshots of the shipped web app, for side-by-side checks against the port.
+//
+//   node remedyui/tools/capture-web.mjs <base-url> <out-dir> [shot ...]
+//
+// Needs playwright-core somewhere outside the repo: PW_DIR names the folder whose
+// node_modules holds it (`npm i playwright-core` there), and Edge is used through
+// channel "msedge". Each shot is a name, a route, a width, a locale and the stores to
+// seed into localStorage before the page loads; add your page's shots to SHOTS (or pass
+// their names to take only some). Pictures are named `web-<name>.png`, to sit beside the
+// port's `gr-<name>.png` from tests/app.rs.
+
+import { createRequire } from 'node:module'
+import { mkdirSync } from 'node:fs'
+import { join } from 'node:path'
+
+const [base, out, ...only] = process.argv.slice(2)
+if (!base || !out) {
+  console.error('usage: capture-web.mjs <base-url> <out-dir> [shot ...]')
+  process.exit(2)
+}
+const require = createRequire(join(process.env.PW_DIR ?? process.cwd(), 'noop.js'))
+const { chromium } = require('playwright-core')
+
+const day = (offset = 0) => {
+  const d = new Date()
+  d.setDate(d.getDate() + offset)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+/** The stores as the zustand persist middleware writes them. */
+const saved = (state) => JSON.stringify({ state, version: 0 })
+const app = (locale, extra = {}) => ({
+  'guitar-remedy-v1': saved({ onboarded: true, displayName: 'Player', locale, ...extra }),
+})
+const timer = {
+  'guitar-remedy-practice-v1': saved({
+    minutes: 20, days: 4, focus: 'balanced', entries: [],
+    active: { title: 'Tune up & settle in', seconds: 0, targetMinutes: 2 },
+  }),
+}
+
+const SHOTS = []
+for (const locale of ['en', 'de']) {
+  for (const width of [1280, 360]) {
+    SHOTS.push({ name: `home-${locale}-${width}`, route: '/', width, store: { ...app(locale), ...timer } })
+    SHOTS.push({ name: `profile-${locale}-${width}`, route: '/profile', width, store: { ...app(locale), ...timer } })
+  }
+}
+SHOTS.push({ name: 'onboarding', route: '/', width: 1280, store: { 'guitar-remedy-v1': saved({ locale: 'en' }) } })
+SHOTS.push({
+  name: 'setup', route: '/', width: 1280, store: { 'guitar-remedy-v1': saved({ locale: 'en' }) },
+  act: (p) => p.getByRole('button', { name: 'Get started' }).click(),
+})
+SHOTS.push({
+  name: 'menu-de-360', route: '/', width: 360, store: app('de'),
+  act: (p) => p.getByRole('button', { name: 'App-Menü öffnen' }).first().click(),
+})
+SHOTS.push({
+  name: 'journal-en-1280', route: '/profile', width: 1280,
+  store: {
+    ...app('en', { streak: 1, lastPracticeDate: day() }),
+    'guitar-remedy-practice-v1': saved({
+      minutes: 20, days: 4, focus: 'balanced', active: null,
+      entries: [{ id: 'a', date: day(), title: 'Tune up & settle in', seconds: 95, note: 'Cleaner G string' }],
+    }),
+  },
+})
+
+mkdirSync(out, { recursive: true })
+const browser = await chromium.launch({ channel: 'msedge', headless: true })
+try {
+  for (const shot of SHOTS.filter((s) => only.length === 0 || only.includes(s.name))) {
+    const context = await browser.newContext({
+      viewport: { width: shot.width, height: shot.width < 768 ? 760 : 900 },
+      colorScheme: 'dark',
+      reducedMotion: 'reduce',
+    })
+    await context.addInitScript((store) => {
+      if (sessionStorage.getItem('seeded')) return
+      localStorage.clear()
+      for (const [k, v] of Object.entries(store)) localStorage.setItem(k, v)
+      sessionStorage.setItem('seeded', '1')
+    }, shot.store)
+    const page = await context.newPage()
+    await page.goto(new URL(shot.route, base).href, { waitUntil: 'networkidle' })
+    await page.waitForTimeout(600)
+    if (shot.act) {
+      await shot.act(page)
+      await page.waitForTimeout(400)
+    }
+    await page.screenshot({ path: join(out, `web-${shot.name}.png`), fullPage: true })
+    console.log(`web-${shot.name}.png`)
+    await context.close()
+  }
+} finally {
+  await browser.close()
+}

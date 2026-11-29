@@ -1,0 +1,34 @@
+# Packaging (`cargo remedy package`). See README.md for the release steps.
+
+[app]
+name = "GuitarRemedy"
+id = "com.ahmidarrow.guitarremedy"
+publisher = "Ahmi Darrow"
+description = "Local-first guitar school: lessons, tuner, metronome, tabs and song import"
+icon = "../public/icon-512.png"
+
+[windows]
+# In-app updates run Setup silently; it reopens the app.
+relaunch_after_update = true
+
+# GuitarRemedy 0.3.x: the Tauri NSIS build (per user, under %LOCALAPPDATA%\GuitarRemedy) and
+# its optional per-machine MSI. Setup waits for it to close (its updater starts Setup, then
+# quits), removes only its program files, shortcuts and keys, and installs this one.
+[windows.replaces]
+uninstall_key = "GuitarRemedy"
+files = ["GuitarRemedy.exe", "guitar-remedy.exe", "uninstall.exe"]
+registry = ['Software\ahmidarrow\GuitarRemedy']
+msi_name = "GuitarRemedy"
+
+[android]
+# One APK for 64-bit and 32-bit ARM phones.
+targets = ["aarch64-linux-android", "armv7-linux-androideabi"]
+min_api = 26
+target_api = 35
+# The microphone for the tuner; fetching updates, and handing a verified one to Android's
+# installer.
+permissions = ["microphone", "internet", "android.permission.REQUEST_INSTALL_PACKAGES"]
+# The release key (password in REMEDY_ANDROID_KEYSTORE_PASSWORD). 0.3.x shipped debug-signed
+# APKs only, so the first release APK installs beside nothing: see README.md.
+keystore = "../../Keys/GuitarRemedy/android-release.keystore"
+key_alias = "guitarremedy"

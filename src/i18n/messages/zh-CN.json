@@ -1000,5 +1000,9 @@
   "{n} days": "{n} 天",
   "{n} min": "{n} 分钟",
   "{n} minutes": "{n} 分钟",
-  "{n} minutes in the last 7 days": "最近 7 天共 {n} 分钟"
+  "{n} minutes in the last 7 days": "最近 7 天共 {n} 分钟",
+  "Install updates automatically": "自动安装更新",
+  "Updates download and install by themselves, never while you practise, play or edit.": "更新会自行下载并安装，绝不会在你练习、演奏或编辑时进行。",
+  "Update downloaded. It installs when you finish what you are doing.": "更新已下载。你完成当前操作后就会安装。",
+  "The update could not finish ({detail}). The download page is opening so you can install it yourself.": "更新未能完成（{detail}）。正在打开下载页面，方便你手动安装。"
 }
