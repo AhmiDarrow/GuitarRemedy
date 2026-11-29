@@ -1036,7 +1036,7 @@ fn results(up: &Upload, b: &RemedyBreakdown, on: bool) -> El {
         .align(Align::Start)
         .child(
             flex_cell(
-                w::column(ui).gap(u * 0.5).child(w::heading(ui, 2, b.title.clone())).child(summary),
+                w::column(ui).gap(u * 0.5).child(crate::view::type_role(w::heading(ui, 2, b.title.clone()), true, 18.0, 700.0)).child(summary),
                 220.0,
             ),
         )

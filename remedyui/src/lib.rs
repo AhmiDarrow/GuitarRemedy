@@ -3,6 +3,7 @@
 
 pub mod audio;
 pub mod cx;
+pub mod fonts;
 pub mod i18n;
 pub mod legacy;
 pub mod pages;
@@ -61,16 +62,59 @@ pub fn theme() -> remedy_ui::style::Theme {
     t.radii.small = 8.0;
     t.radii.medium = 14.0;
     t.radii.large = 20.0;
+    // The web's roles: text-sm body, text-xs help, text-xl card titles.
+    t.type_scale.small = 12.0;
     t.type_scale.body = 14.0;
-    t.type_scale.title = 22.0;
-    t
+    t.type_scale.title = 20.0;
+    // Remedy's own faces (`fonts`): Remedy Sans UI until Profile picks another.
+    fonts::with_font(t, "")
+}
+
+/// The engine's style sheet with the web's type sizes, section labels and gradient buttons.
+pub fn sheet(t: &remedy_ui::style::Theme) -> remedy_ui::style::StyleSheet {
+    use remedy_ui::core::Color;
+    use remedy_ui::style::{Gradient, GradientStop, States, StylePatch};
+    let mut s = themes::sheet(t);
+    // h1 `text-3xl font-bold`, h2 `text-xl font-bold`, h3 / h4 `font-semibold`.
+    for (level, size, weight) in [("1", 30.0, 700.0), ("2", t.type_scale.title, 700.0), ("3", 16.0, 600.0), ("4", 16.0, 600.0)] {
+        s.rule("heading", Some(level), States::NONE, StylePatch::default().text_size(size).weight(weight));
+    }
+    // `.lesson-disclosure > summary`: 0.9rem, medium, text colour.
+    s.rule(
+        "disclosure_head",
+        None,
+        States::NONE,
+        StylePatch::default().text_size(14.4).weight(500.0).foreground(t.colors.text),
+    );
+    // `.btn-secondary` / `.btn-primary`: 0.65rem 1rem, 0.9rem, 0.9rem corners, semibold.
+    s.rule(
+        "button",
+        None,
+        States::NONE,
+        StylePatch::default().padding(remedy_ui::core::Insets::symmetric(10.0, 16.0)).radius(14.0),
+    );
+    s.rule("button_label", None, States::NONE, StylePatch::default().weight(600.0).text_size(14.4));
+    // `.btn-primary`: linear-gradient(135deg, #8affc8, #5dffb0 55%, #2dd4a8).
+    let hex = |h: &str| Color::from_hex(h).unwrap_or(Color::BLACK);
+    let mint = Gradient::linear(
+        135.0,
+        [
+            GradientStop::new(hex("#8affc8")).at(0.0),
+            GradientStop::new(hex("#5dffb0")).at(0.55),
+            GradientStop::new(hex("#2dd4a8")).at(1.0),
+        ],
+    );
+    for w in ["button", "icon_button"] {
+        s.rule(w, Some("primary"), States::NONE, StylePatch::default().background_layers([mint.clone()]));
+    }
+    s
 }
 
 /// The app's settings for `remedy_ui::run`.
 pub fn config() -> AppConfig {
     AppConfig::new(APP_NAME)
         .app_id("com.ahmidarrow.guitarremedy")
-        .theme(theme(), themes::sheet)
+        .theme(theme(), sheet)
         .single_instance()
 }
 
@@ -116,6 +160,10 @@ pub fn open(app: &App, options: Options, ready: impl FnOnce(&Cx) + 'static) {
             return;
         };
         let files = Files(handle.data_dir());
+        let font = fonts::saved(&files);
+        if !font.is_empty() {
+            fonts::apply(&handle, &font);
+        }
         let saved = files.read(store::APP).unwrap_or_default();
         let mut state = AppState::from_saved(&saved);
         // First run: the system's language, kept as the choice from then on.

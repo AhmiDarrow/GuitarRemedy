@@ -1561,6 +1561,7 @@ dependencies = [
  "minisign",
  "miniz_oxide 0.8.9",
  "remedy-ui",
+ "remedy-ui-fonts",
  "serde",
  "serde_json",
 ]

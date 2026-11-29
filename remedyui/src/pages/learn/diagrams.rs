@@ -126,7 +126,7 @@ pub fn view(cx: &Cx, d: &LessonDiagram) -> El {
         .gap(u * 2.0)
         .justify(Justify::SpaceBetween)
         .align(Align::End)
-        .child(w::text(ui, spec.title.clone()).style(Style::new().weight(600.0)));
+        .child(crate::view::type_role(w::text(ui, spec.title.clone()), true, 14.0, 600.0));
     let head = match &spec.caption {
         Some(c) => head.child(
             small(ui, c.clone())

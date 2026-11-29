@@ -75,11 +75,14 @@ pub fn build(cx: &Cx, _route: &Route) -> El {
     );
     let c2 = c.clone();
     let c3 = c.clone();
+    let size = ui.clone();
+    let wide = move || size.window_size().width >= crate::shell::WIDE;
+    let w1 = wide.clone();
     let welcome = w::column(ui)
         .gap(u * 2.0)
         .padding(Insets::all(u * 7.0))
         .justify(remedy_ui::layout::Justify::End)
-        .layout(|l| l.min_height = Length::Px(220.0))
+        .layout(|l| l.min_height = Length::Px(250.0))
         .child(eyebrow(ui, crate::APP_NAME))
         .child(muted(ui, move || tr.fx("Welcome back, {name}", &[("name", name())])))
         .child(
@@ -90,12 +93,19 @@ pub fn build(cx: &Cx, _route: &Route) -> El {
                     "Your next song starts here."
                 })
             })
-            .style(Style::new().text_size(remedy_ui::style::Dp::Px(32.0))),
+            // `text-3xl md:text-4xl`, `max-w-xl`.
+            .style(move || Style::new().text_size(remedy_ui::style::Dp::Px(if w1() { 36.0 } else { 30.0 })))
+            .layout(|l| l.max_width = Length::Px(576.0)),
         )
-        .child(muted(
-            ui,
-            tr.tx("Tune up, find your rhythm, and learn something you can play today. Your next lesson is ready when you are."),
-        ))
+        .child(
+            muted(
+                ui,
+                tr.tx("Tune up, find your rhythm, and learn something you can play today. Your next lesson is ready when you are."),
+            )
+            // `max-w-lg text-sm md:text-base`.
+            .style(move || Style::new().text_size(remedy_ui::style::Dp::Px(if wide() { 16.0 } else { 14.0 })))
+            .layout(|l| l.max_width = Length::Px(512.0)),
+        )
         .child(
             w::wrap(ui)
                 .gap(u * 2.5)
@@ -110,12 +120,31 @@ pub fn build(cx: &Cx, _route: &Route) -> El {
         l.width = Length::Percent(1.0);
         l.height = Length::Percent(1.0);
     });
+    // `bg-gradient-to-r from-[#030705] via-[#030705]/88 to-[#030705]/35`: the words stay
+    // on ink, the art shows on the right.
+    let ink = remedy_ui::core::Color::rgb8(0x03, 0x07, 0x05);
+    let veil = w::column(ui)
+        .style(Style::new().background_layers([remedy_ui::style::Gradient::linear(
+            90.0,
+            [
+                remedy_ui::style::GradientStop::new(ink).at(0.0),
+                remedy_ui::style::GradientStop::new(ink).alpha(0.88).at(0.5),
+                remedy_ui::style::GradientStop::new(ink).alpha(0.35).at(1.0),
+            ],
+        )]))
+        .layout(|l| {
+            l.position = remedy_ui::layout::Position::Absolute;
+            l.inset = Insets::all(0.0);
+            l.width = Length::Percent(1.0);
+            l.height = Length::Percent(1.0);
+        });
     let hero = w::card(ui)
         .padding(Insets::all(0.0))
         .clip()
         .fill_width()
         .semantics(Semantics::new(Role::Region).label(tr.tx("Welcome")))
         .child(picture)
+        .child(veil)
         .child(welcome.fill_width());
 
     // Stats and the path bar.
@@ -148,7 +177,11 @@ pub fn build(cx: &Cx, _route: &Route) -> El {
                 .fill_width()
                 .gap(u * 3.0)
                 .child(small(ui, path_line).grow(1.0))
-                .child(small(ui, move || tr.fx("{n}%", &[("n", progress().to_string())]))),
+                // `font-display font-bold text-mint`.
+                .child(
+                    crate::view::type_role(w::text(ui, move || tr.fx("{n}%", &[("n", progress().to_string())])), true, 14.0, 700.0)
+                        .style(Style::new().foreground(remedy_ui::style::ColorRole::Accent)),
+                ),
         )
         .child(w::progress(ui, tr.tx("Lesson path progress"), bar_value));
     let path_bar = path_bar.bind(move || bar_value.set(Some(progress() as f32 / 100.0)));
@@ -159,7 +192,7 @@ pub fn build(cx: &Cx, _route: &Route) -> El {
         move |&day| {
             let (ui, tr) = (&c.ui, c.tr);
             let Some(source) = lesson(day).or_else(|| lesson(1)) else {
-                return card(ui).child(w::heading(ui, 2, tr.tx("Open your path")));
+                return card(ui).child(crate::view::type_role(w::heading(ui, 2, tr.tx("Open your path")), true, 18.0, 600.0));
             };
             let l = present::lesson(tr, source);
             let goals = l.goals.iter().take(3).fold(w::column(ui).gap(u * 1.5), |col, g| {
@@ -172,7 +205,7 @@ pub fn build(cx: &Cx, _route: &Route) -> El {
             card(ui)
                 .grow(1.0)
                 .child(eyebrow(ui, tr.fx("Up next · Day {day}", &[("day", l.day.to_string())])))
-                .child(w::heading(ui, 2, l.title.clone()))
+                .child(crate::view::type_role(w::heading(ui, 2, l.title.clone()), true, 18.0, 600.0))
                 .child(small(
                     ui,
                     format!(
@@ -251,7 +284,7 @@ pub fn build(cx: &Cx, _route: &Route) -> El {
                         .gap(u * 0.5)
                         .grow(1.0)
                         .layout(|l| l.min_width = Length::Px(0.0))
-                        .child(w::heading(ui, 2, tr.tx("From the library")))
+                        .child(crate::view::type_role(w::heading(ui, 2, tr.tx("From the library")), true, 18.0, 600.0))
                         .child(small(ui, lib_sub)),
                 )
                 // At least a 24 px target where the word is short (Russian "Все").
@@ -300,7 +333,7 @@ pub fn build(cx: &Cx, _route: &Route) -> El {
         })
         .collect();
     let jump = card(ui)
-        .child(w::heading(ui, 2, tr.tx("Jump in")))
+        .child(crate::view::type_role(w::heading(ui, 2, tr.tx("Jump in")), true, 16.0, 600.0))
         .child(small(ui, tr.tx("Everything you need for a good practice, one click away.")))
         .child(tiles(cx, 4, launch));
 

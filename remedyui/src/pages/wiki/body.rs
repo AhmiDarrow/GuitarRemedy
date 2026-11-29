@@ -148,7 +148,8 @@ pub fn body(ui: &Ui, text: &str) -> (El, HashMap<String, El>) {
                 h
             }
             WikiNode::H3 { text, id } => {
-                let h = w::heading(ui, 3, text);
+                // `font-display text-base font-semibold`.
+                let h = crate::view::type_role(w::heading(ui, 3, text), true, 16.0, 600.0);
                 headings.insert(id, h.clone());
                 h
             }

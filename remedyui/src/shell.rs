@@ -362,11 +362,12 @@ fn app_menu(cx: &Cx, full: bool) -> El {
                         .child(
                             w::text(ui, "Guitar")
                                 .data_text()
-                                .style(Style::new().weight(700.0).text_size(remedy_ui::style::Dp::Px(18.0))),
+                                .style(Style::new().heading(true).weight(700.0).text_size(remedy_ui::style::Dp::Px(18.0))),
                         )
                         .child(
                             w::text(ui, "Remedy").data_text().style(
                                 Style::new()
+                                    .heading(true)
                                     .weight(700.0)
                                     .text_size(remedy_ui::style::Dp::Px(18.0))
                                     .foreground(ColorRole::Accent),
@@ -708,7 +709,7 @@ fn onboarding_content(cx: &Cx, step: Signal<usize>, name: Rc<RefCell<String>>, l
                         .child(w::check(ui, tr.tx("Left-handed fretboard"), lefty))
                         .child(small(ui, tr.tx("Mirrors the neck view"))),
                 )
-                .child(w::heading(ui, 3, tr.tx("Make practice fit your day")))
+                .child(crate::view::type_role(w::heading(ui, 3, tr.tx("Make practice fit your day")), false, 14.0, 600.0))
                 .child(practice_plan::preferences(&c))
                 .child(small(
                     ui,

@@ -265,6 +265,9 @@ fn the_room_switches_tools_and_the_lab_plays_along() {
     assert!(shows(&r.test, "Degrees: 1 · b3 · 4 · 5 · b7"));
     assert!(shows(&r.test, "Open (high→low): E B G D A E"));
     assert!(shows(&r.test, "A Minor Pentatonic fretboard"));
+    // Each fret is a button named as the web names it; scale notes play, others are off.
+    assert!(r.test.node(Role::Button, "Empty fret 1").is_some_and(|n| n.states.contains(&"disabled")));
+    press(&mut r.test, Role::Button, "A fret 5");
     press(&mut r.test, Role::Button, "5");
     assert!(checked(&r.test, Role::Button, "5"));
     assert!(shows_part(&r.test, "box 5–9"));

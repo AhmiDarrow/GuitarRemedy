@@ -123,9 +123,19 @@ pub fn plan(cx: &Cx) -> El {
                         .child(
                             w::row(ui)
                                 .fill_width()
-                                .child(small(ui, format!("{}. {}", i + 1, tr.tx(step.kind))))
+                                .child(small(ui, format!("{}. {}", i + 1, tr.tx(step.kind))).style(remedy_ui::style::Style::new().foreground(remedy_ui::style::ColorRole::Accent)))
                                 .child(w::spacer(ui))
-                                .child(small(ui, tr.fx("{n} min", &[("n", step.minutes.to_string())]))),
+                                .child(
+                                    // A clock before the minutes (`Clock3`), all in mint.
+                                    w::row(ui)
+                                        .gap(4.0)
+                                        .align(remedy_ui::layout::Align::Center)
+                                        .style(remedy_ui::style::Style::new().foreground(remedy_ui::style::ColorRole::Accent))
+                                        .child(w::icon(ui, Icon::Clock, 12.0))
+                                        .child(small(ui, tr.fx("{n} min", &[("n", step.minutes.to_string())])).style(
+                                            remedy_ui::style::Style::new().foreground(remedy_ui::style::ColorRole::Accent),
+                                        )),
+                                ),
                         )
                         .child(w::heading(ui, 3, title))
                         .child(muted(ui, tr.msg(&step.detail)).grow(1.0))
@@ -143,7 +153,7 @@ pub fn plan(cx: &Cx) -> El {
             Semantics::new(Role::Region).label(tr.fx("Your {n}-minute practice", &[("n", n)]))
         })
         .child(eyebrow(ui, tr.tx("A little structure. Room to explore.")))
-        .child(w::heading(ui, 2, move || tr.fx("Your {n}-minute practice", &[("n", s.practice.with(|p| p.minutes).to_string())])))
+        .child(crate::view::type_role(w::heading(ui, 2, move || tr.fx("Your {n}-minute practice", &[("n", s.practice.with(|p| p.minutes).to_string())])), true, 24.0, 600.0))
         .child(muted(
             ui,
             tr.tx("Start with recall, build one skill, then make music. The timer follows you between pages and pauses when the app is hidden."),
@@ -151,7 +161,7 @@ pub fn plan(cx: &Cx) -> El {
         .child(w::disclosure(ui, tr.tx("Adjust my practice plan"), preferences(cx), open))
         .child(steps)
         .child(visible_when(
-            w::text(ui, tr.tx("A practice timer is already open. Save or discard it before starting another.")),
+            w::text(ui, tr.tx("A practice timer is already open. Save or discard it before starting another.")).style(remedy_ui::style::Style::new().foreground(remedy_ui::style::ColorRole::Accent)),
             has_timer,
         ))
         .child(w::row(ui).child(w::link(ui, tr.tx("See your practice journal"), move || {
@@ -260,7 +270,7 @@ pub fn journal(cx: &Cx) -> El {
     let open = Signal::new(false);
     coach_card(ui)
         .child(eyebrow(ui, tr.tx("Your practice journal")))
-        .child(w::heading(ui, 2, move || tr.fx("{n} minutes in the last 7 days", &[("n", s1().0.to_string())])))
+        .child(crate::view::type_role(w::heading(ui, 2, move || tr.fx("{n} minutes in the last 7 days", &[("n", s1().0.to_string())])), false, 20.0, 600.0))
         .child(muted(ui, move || {
             let (_, done, minutes, days) = s2();
             tr.fx(
@@ -305,7 +315,7 @@ pub fn review_queue(cx: &Cx) -> El {
             coach_card(ui)
                 .semantics(Semantics::new(Role::Region).label(tr.tx("Practice reviews")))
                 .child(eyebrow(ui, tr.fx("Keep what you learned · {n} due for review", &[("n", due.len().to_string())])))
-                .child(w::heading(ui, 2, tr.tx("A little recall before something new.")))
+                .child(crate::view::type_role(w::heading(ui, 2, tr.tx("A little recall before something new.")), true, 20.0, 600.0))
                 .child(muted(
                     ui,
                     tr.tx("Try a previous target from memory, then save a fresh self-check to plan its next review."),

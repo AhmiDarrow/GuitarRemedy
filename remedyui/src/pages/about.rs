@@ -156,7 +156,7 @@ pub fn build(cx: &Cx, _route: &Route) -> El {
         .child(
             w::column(ui)
                 .gap(u * 0.5)
-                .child(w::heading(ui, 2, tr.tx("Connect")))
+                .child(crate::view::type_role(w::heading(ui, 2, tr.tx("Connect")), true, 16.0, 600.0))
                 .child(small(ui, tr.tx("Source, releases, support — opens in your browser."))),
         )
         .child(buttons)
@@ -172,7 +172,7 @@ pub fn build(cx: &Cx, _route: &Route) -> El {
     };
     let (c1, c2) = (cx.clone(), cx.clone());
     let how = card(ui)
-        .child(w::heading(ui, 2, tr.tx("How song → tabs works")))
+        .child(crate::view::type_role(w::heading(ui, 2, tr.tx("How song → tabs works")), true, 16.0, 600.0))
         .child(lead(
             ui,
             "Solid path:",
@@ -213,7 +213,7 @@ pub fn build(cx: &Cx, _route: &Route) -> El {
         .child(
             w::column(ui)
                 .gap(u * 0.5)
-                .child(w::heading(ui, 2, tr.tx("In the app")))
+                .child(crate::view::type_role(w::heading(ui, 2, tr.tx("In the app")), true, 16.0, 600.0))
                 .child(small(ui, tr.tx("Jump to practice surfaces — this page stays About only."))),
         )
         .child(grid);

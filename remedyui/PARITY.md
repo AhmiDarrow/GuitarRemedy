@@ -101,7 +101,7 @@ Engine limits that show on every screen are listed once at the end.
 |---|---|---|
 | Hero: forest picture, app name eyebrow, "Welcome back, {name}", streak-dependent heading, text | fixed | the picture collapsed the hero in the first build; now behind the words |
 | Hero buttons "Day {day}: {title}" → lesson, "Tune up first" → tuner, "Song → tabs" | match | the long one wraps on phones |
-| Hero gradient over the picture, glow blobs | differs | picture at 40 % opacity; no gradient overlay |
+| Hero gradient over the picture (ink → 88 % → 35 %), heading `text-3xl md:text-4xl` within `max-w-xl`, text `max-w-lg`, 250 px tall | fixed | the first build laid the words over the brightest part of the art; now the web's left-to-right shade and widths. The two glow blobs are left out |
 | Plan, review queue | match | |
 | Stats Streak "{n}d", Path day, Completed, Progress "{n}%" (uppercase captions) | match | icons in the stat corners omitted |
 | Path bar "365-day path · {phase}", " · last practice {date}", %, progress bar named "Lesson path progress" | match | dates: engine's medium date ("Nov 28, 2026"; `de`: "28.11.2026" where the web writes "28. Nov. 2026") |
@@ -188,7 +188,19 @@ Pictures `gr-learn-wiki-*` and `gr-learn-wiki-article-*` (major-scale) beside `w
 | "Keep reading": six related by chapter / tags / title score | match | `wiki::related` (the core's `related_wiki` is the other, plainer function) |
 | Previous / next in the chapter; next stays right with no previous | match | |
 | Footer with Learn / Practice / Library links | match | inline links |
-| Display font, bigger heading sizes | differs | engine limit (Remedy Sans) |
+| Display font, bigger heading sizes | differs | the web's heading sizes; the face is the Font setting's (see Type) |
+
+## Type (`index.html`, `src/index.css`)
+
+| Element | Status | Notes |
+|---|---|---|
+| Typefaces: the web loads Space Grotesk, Orbitron and JetBrains Mono from Google Fonts | differs | by the owner's decision the port draws in Remedy's own faces, as Remedy's other apps do: a Font setting on Profile (beside the language) offers Remedy Sans UI (default, headings included), Remedy Sans, Ahmi Print and Ahmi Pixel, all bundled by the engine; fixed-width text (tab grid, timers, fret numbers) is Ahmi Print; letters a face lacks come from Remedy Sans UI. The choice applies to every window at once, is kept in the data folder (`guitarremedy-font.json`), survives a language switch; its label and hint are the port's own (`src/fonts.rs`, 11 languages), not in the web catalogs. Tests: `every_font_choice_resolves_to_the_bundled_faces` (the face and weight actually drawn), `the_font_setting_applies_live_and_is_kept`, `every_route_in_every_font_passes_the_audit` (en, de, ja, ru at 1280 and 360) |
+| Heading roles: h1, card titles and figure captions bold or semibold at the web's sizes; h3 / h4 such as plan step titles, "One step at a time.", "Try it on your own.", "Nearby lessons" and the journal heading semibold at the body's size class | fixed | sheet rules per level; `view::type_role` gives each heading the web's size and weight |
+| Plan step kind and minutes ("1. Prepare", "4 min") and the open-timer notice in mint; disclosure summaries 0.9rem medium | fixed | |
+| Sizes: body `text-sm` 14, help `text-xs` 12, h1 `text-3xl` 30 (Home 36 from `md`), card titles `text-xl` 20 bold, h3 16 semibold, section labels `0.7rem` 600 with 0.14em tracking | fixed | `lib.rs` `theme()` and `sheet()`, `view::eyebrow` |
+| Primary buttons: `linear-gradient(135deg, #8affc8, #5dffb0 55%, #2dd4a8)` | fixed | gradient layer over the accent; no drop shadow |
+| Buttons `.btn-secondary` / `.btn-primary`: 0.65rem 1rem padding, 0.9rem semibold labels, 0.9rem corners | fixed | `sheet()` rules for `button` and `button_label` |
+| Scale picker "Root", "Scale / mode" and its group names as mint section labels (`section-title`) | fixed | were headings in the first build |
 
 ## Shared widgets
 
@@ -196,12 +208,13 @@ Pictures `gr-learn-wiki-*` and `gr-learn-wiki-article-*` (major-scale) beside `w
 |---|---|---|---|
 | TabView | title, speed 25–150 % (disabled while playing), Play/Stop (named Play tab / Stop playback), Reset | match | |
 | | phrase: first / last hit (bounded by each other), Repeat phrase, Count in, Whole tab, "{bpm} BPM · Pass n / Ready · repeats until stopped", error alert | match | |
-| | hits grouped by onset, numbered; outside the phrase faint; lit hit follows the audio clock and scrolls into view; low-confidence notes in the danger colour; tooltips "conf … · art …" | match | engine tab staff (`tab_staff_view`) |
+| | six-row monospace grid: string names, "—" where a string rests, hit numbers above (mint inside the phrase), the phrase bright and the rest at 30 %, the sounding hit lit in mint and scrolled to a third when it nears an edge, low-confidence notes in the danger colour, tooltips "conf … · art …" | fixed | first build used the engine's tab staff (a drawn staff, technique arcs, half the height); now the web's grid drawn in elements. The grid is one focusable `Grid` named by the title: Left / Right / Home / End move along the hits and the value says the hit's notes (engine wording); the focused hit is outlined |
 | | count-in clicks on the tab synth, phrase scheduling, repeat with 0.1 s lead, stop on: another owner, app hidden, parent token, removal | match | test `the_audio_session_has_one_owner` |
-| | string names e B G D A E | differs | the engine names strings from the tuning (Drop D shows D) |
-| | articulation letters b / h / p / `/` | differs | engine draws technique marks (arcs, slides, bends) |
+| | string names e B G D A E | match | fixed names whatever the tuning, as the web |
+| | articulation letters b / h / p / `/` after the fret | match | |
+| | header band (title, speed with gauge, %, Play, Reset) and phrase band (inline "First hit" / "Last hit" fields, checks, Whole tab, mint status line) over the grid; footer with the mint time-signature chip | fixed | first build stacked the fields with labels above; now inline as the web's `<label>` rows |
 | Fretboard | 15 frets, scale notes as degrees or names in the chosen spelling, roots apart, lefty mirror, tuning from Profile, box shading and dimming, play-along rings and dimming, tap plays (in-scale only), label "{note} {scale} fretboard", caption | match | engine `fretboard` |
-| | dot glow, 125 % scale-up of the sounding notes | differs | rings instead (engine) |
+| | rows in the tuning's order as the web draws them (low E on top, heaviest; turned over for a left hand), 36 px (44 px from `md`), dots 28 / 32 px with glow (lime roots, mint notes), 125 % lime dot with white edge for sounding notes, wires, nut, inlays (3 5 7 9 15, double 12), box wash, `min-w-[720px]` scrolling sideways, open-string names on the left, fret numbers (marked frets mint, box lime), caption in mono | fixed | first build used the engine neck (fixed 20 px string gap, 16 px dots: half the web's height); now drawn as the web's rows in elements. Each fret is a button named as the web names it ("A fret 5", "… playing", "Empty fret 1"), in-scale ones focusable and played with Enter / Space or a tap |
 | ScalePicker | 12 roots in the chosen spelling, scales by Pentatonic / Diatonic / Modes / Other, current marked | match | |
 | LanguagePicker, NoteSpellingPicker | match | |
 
@@ -224,7 +237,7 @@ Pictures `gr-learn-wiki-*` and `gr-learn-wiki-article-*` (major-scale) beside `w
 | A change of root, scale, box or octaves mid-play hard-stops it; leaving stops it | match | |
 | Lab stop gives the audio session back | fixed | the web kept the scale session until something else claimed it |
 | Legend Root / Scale tone / Sounding swatches, "A4={a4} · Profile tuning · click any lit fret" | match | |
-| Fretboard below the card, taps play in-scale notes | differs | shared widget; the engine neck has a fixed 20 px string gap, so it is about half the web's height (no size option) |
+| Fretboard below the card, taps play in-scale notes | match | shared widget at the web's proportions |
 | A playback error (no output device) | fixed | shown under the controls; the web let the promise reject silently |
 
 ## Metronome (`MetronomePanel.tsx`, `lib/metronome.ts`)
@@ -393,8 +406,7 @@ Once, on a first launch with none of these files; Windows WebView2 profile and A
 
 ## Engine limits (not changed here)
 
-- No display font (Orbitron / Space Grotesk): the engine's Remedy Sans is used throughout.
-- No gradients or glows on buttons and cards; the web's mint gradient primary buttons are flat mint.
+- No glows on buttons and cards (the primary buttons have the web's mint gradient, without its shadow).
 - Native selects are the engine's centred dropdown, not left-aligned like the web's.
 - Icon set lacks guitar, book, library, flame, gauge and scroll glyphs; nearest ones are used.
 - No sticky element inside a scroll view by CSS: the practice timer sits outside the scroller
