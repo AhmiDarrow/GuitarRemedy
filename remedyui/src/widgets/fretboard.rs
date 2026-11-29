@@ -3,7 +3,7 @@
 //! sounding now ringed, and a tap that plays the note.
 
 use guitar_core::app_store::NoteSpelling;
-use guitar_core::theory::{ScaleDef, degree_of, pitch_class, scale_pitch_classes};
+use guitar_core::theory::{ScaleDef, degree_of, pitch_class};
 use remedy_ui::El;
 use remedy_ui::music::{FretMark, FretPos, FretboardOptions, Inlays, MarkKind, fretboard as neck};
 use remedy_ui::reactive::Signal;
@@ -48,8 +48,13 @@ impl FretboardProps {
     }
 }
 
+/// The pitch classes of `p`'s scale from its own intervals (a chord preview's tones, too).
+fn scale_pcs(p: &FretboardProps) -> Vec<i32> {
+    p.scale.intervals.iter().map(|i| pitch_class(p.root + i)).collect()
+}
+
 fn marks(p: &FretboardProps, tuning: &[i32], spelling: NoteSpelling, active: &[u8]) -> Vec<FretMark> {
-    let pcs = scale_pitch_classes(p.root, p.scale.id);
+    let pcs = scale_pcs(p);
     let playing = !active.is_empty();
     let mut out = Vec::new();
     for (string, &open) in tuning.iter().enumerate() {
@@ -101,7 +106,7 @@ pub fn fretboard(cx: &Cx, props: FretboardProps) -> El {
             .shaded(Signal::new(p.position.map(|b| (b, b + 4))))
             .read_only(!p.interactive);
         if p.interactive {
-            let (c2, pcs) = (c.clone(), scale_pitch_classes(p.root, p.scale.id));
+            let (c2, pcs) = (c.clone(), scale_pcs(&p));
             options = options.on_pick(move |pos: FretPos| {
                 let midi = tuning.get(pos.string).copied().unwrap_or(40) + pos.fret as i32;
                 if pcs.contains(&pitch_class(midi)) {

@@ -10,7 +10,7 @@
 // port's `gr-<name>.png` from tests/app.rs.
 
 import { createRequire } from 'node:module'
-import { mkdirSync } from 'node:fs'
+import { mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const [base, out, ...only] = process.argv.slice(2)
@@ -64,6 +64,37 @@ SHOTS.push({
       entries: [{ id: 'a', date: day(), title: 'Tune up & settle in', seconds: 95, note: 'Cleaner G string' }],
     }),
   },
+})
+
+// Practice and Library (tests/practice_library.rs takes the same states): each Practice tool,
+// the built-in list, and Your tabs holding one imported riff.
+const de = JSON.parse(readFileSync('src/i18n/messages/de.json', 'utf8'))
+const say = (locale, english) => (locale === 'de' ? de[english] ?? english : english)
+const riffNote = (string, fret, time, confidence) => ({ string, fret, time, duration: 1, confidence })
+const riff = {
+  id: 'user-test-riff', title: 'Test riff', createdAt: '2026-11-27T10:00:00.000Z',
+  updatedAt: '2026-11-27T10:00:00.000Z', sourceKind: 'midi', tempoBpm: 120, tags: ['riff', 'imported', 'user'],
+  tab: { title: 'Test riff', tempo: 120, timeSig: [4, 4], measures: [] },
+  score: {
+    title: 'Test riff', tempo: 120, timeSig: [4, 4],
+    notes: [riffNote(5, 0, 0, 0.9), riffNote(5, 3, 1, 0.5), riffNote(4, 2, 2, 0.2), riffNote(3, 0, 3, 0.8)],
+  },
+}
+const tabs = { 'guitarremedy.userTabs.v1': JSON.stringify([riff]) }
+for (const locale of ['en', 'de']) {
+  for (const width of [1280, 360]) {
+    const tool = (name, label) => ({
+      name: `practice-${name}-${locale}-${width}`, route: '/practice', width, store: app(locale),
+      act: label ? (p) => p.getByRole('button', { name: say(locale, label), exact: true }).first().click() : undefined,
+    })
+    SHOTS.push(tool('tools'), tool('lab', 'Fretboard lab'), tool('metronome', 'Metronome'), tool('tuner', 'Tuner'))
+    SHOTS.push({ name: `practice-library-${locale}-${width}`, route: '/library', width, store: { ...app(locale), ...tabs } })
+    SHOTS.push({ name: `practice-mine-${locale}-${width}`, route: '/library?mine=1', width, store: { ...app(locale), ...tabs } })
+  }
+}
+SHOTS.push({
+  name: 'practice-editor-en-1280', route: '/library?item=user-test-riff', width: 1280, store: { ...app('en'), ...tabs },
+  act: (p) => p.getByRole('button', { name: 'Edit tab' }).click(),
 })
 
 mkdirSync(out, { recursive: true })
