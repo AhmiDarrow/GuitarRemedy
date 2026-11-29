@@ -98,7 +98,7 @@ pub fn coach(cx: &Cx, source: &'static Lesson, to_check: impl Fn() + Clone + 'st
             w::column(ui)
                 .gap(u)
                 .child(eyebrow(ui, tr.tx("Start here")))
-                .child(w::heading(ui, 3, tr.tx("One step at a time."))),
+                .child(crate::view::type_role(w::heading(ui, 3, tr.tx("One step at a time.")), false, 20.0, 600.0)),
         )
         .child(tune);
 
@@ -121,7 +121,7 @@ pub fn coach(cx: &Cx, source: &'static Lesson, to_check: impl Fn() + Clone + 'st
         });
         let dots = dots.semantics(Semantics::new(Role::Navigation).label(tr.tx("Practice steps")));
         let Some(current) = steps.get(at) else { return w::column(ui) };
-        let heading = w::heading(ui, 4, current.title.clone()).focus_target();
+        let heading = crate::view::type_role(w::heading(ui, 4, current.title.clone()), false, 18.0, 600.0).focus_target();
         if shown_step.replace(Some(at)).is_some_and(|before| before != at) {
             let h = heading.clone();
             ui.after(Duration::ZERO, move || {

@@ -24,6 +24,8 @@ path = "src/main.rs"
 [dependencies]
 guitar-remedy-core = { path = "core" }
 remedy-ui = { path = "../../Projects/RemedyUI/crates/remedy-ui", features = ["playback", "music", "image", "update", "data"] }
+# Remedy's own four families, which the Font setting offers (`src/fonts.rs`).
+remedy-ui-fonts = { path = "../../Projects/RemedyUI/crates/remedy-ui-fonts", features = ["remedy-sans", "ahmi-print", "ahmi-pixel"] }
 leveldb-core = "0.1"
 miniz_oxide = "0.8"
 serde = { version = "1", features = ["derive"] }

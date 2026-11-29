@@ -99,7 +99,7 @@ pub fn bullets(cx: &Cx, items: &[String]) -> El {
 }
 
 fn accent_heading(cx: &Cx, level: u8, text: String) -> El {
-    w::heading(&cx.ui, level, text).style(Style::new().foreground(ColorRole::Accent))
+    w::heading(&cx.ui, level, text).style(Style::new().foreground(ColorRole::Accent).text_size(remedy_ui::style::Dp::Px(14.0)))
 }
 
 fn seg_label(tr: Tr, id: &str) -> String {
@@ -152,7 +152,7 @@ fn content(cx: &Cx, day: u32) -> El {
             w::column(ui)
                 .gap(u)
                 .child(eyebrow(ui, tr.tx("Your guitar path")))
-                .child(super::title(cx, tr.tx("Let’s play.")))
+                .child(super::title(cx, tr.tx("Let’s play.")).style(Style::new().text_size(remedy_ui::style::Dp::Px(24.0))))
                 .child(muted(ui, tr.fx("Lesson {day} of 365 · Learn at your own pace", &[("day", day.to_string())]))),
         )
         .child(
@@ -199,11 +199,11 @@ fn content(cx: &Cx, day: u32) -> El {
         .gap(u * 2.0)
         .fill_width()
         .child(w::wrap(ui).gap(u * 2.0).align(Align::Center).child(pill).child(completed_note))
-        .child(w::heading(ui, 2, shown.title.clone()))
+        .child(crate::view::type_role(w::heading(ui, 2, shown.title.clone()), false, 22.0, 600.0))
         .child(goal);
 
     // The self-check comes first so the coach's links can reach its heading.
-    let check_heading = w::heading(ui, 3, tr.tx("Try it on your own.")).focus_target();
+    let check_heading = crate::view::type_role(w::heading(ui, 3, tr.tx("Try it on your own.")), false, 20.0, 600.0).focus_target();
     let to_check = {
         let h = check_heading.clone();
         move || {
@@ -435,7 +435,7 @@ fn progress(cx: &Cx, day: u32, phase: guitar_core::data::LessonPhase) -> El {
         }))
         .child(bar)
         .child(phase_buttons)
-        .child(w::heading(ui, 3, tr.tx("Nearby lessons")))
+        .child(crate::view::type_role(w::heading(ui, 3, tr.tx("Nearby lessons")), false, 14.0, 600.0))
         .child(grid(cx, nearby, two_up));
     disclosure(
         cx,

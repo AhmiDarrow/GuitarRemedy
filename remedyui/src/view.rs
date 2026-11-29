@@ -76,11 +76,13 @@ pub fn small(ui: &Ui, text: impl IntoProp<String>) -> El {
 
 /// The short line over a section's heading (`coach-eyebrow`).
 pub fn eyebrow(ui: &Ui, text: impl IntoProp<String>) -> El {
-    use remedy_ui::style::{ColorRole, Dp, Style, TextTransform};
+    use remedy_ui::style::{ColorRole, Dp, LetterSpacing, Style, TextTransform};
+    // `.section-title`: 0.7rem, 600, 0.14em tracking.
     w::text(ui, text).style(
         Style::new()
             .weight(600.0)
-            .text_size(Dp::Px(ui.theme().type_scale.small))
+            .text_size(Dp::Px(11.2))
+            .letter_spacing(LetterSpacing::Em(0.14))
             .text_transform(TextTransform::Upper)
             .foreground(ColorRole::Accent),
     )
@@ -173,6 +175,13 @@ pub fn action(
     if primary { el.variant("primary") } else { el }
 }
 
+/// `el` at the web's size and weight; `display` puts it in the theme's heading families
+/// (the web's `font-display`; the chosen face, as the body, in Remedy's own look).
+pub fn type_role(el: El, display: bool, size: f32, weight: f32) -> El {
+    use remedy_ui::style::{Dp, Style};
+    el.style(Style::new().heading(display).text_size(Dp::Px(size)).weight(weight))
+}
+
 /// A labelled stat: a small caption over a large value.
 pub fn stat(ui: &Ui, label: impl IntoProp<String>, value: impl IntoProp<String>) -> El {
     let u = ui.theme().spacing.unit;
@@ -192,7 +201,7 @@ pub fn stat(ui: &Ui, label: impl IntoProp<String>, value: impl IntoProp<String>)
                     .foreground(remedy_ui::style::ColorRole::Muted),
             ),
         )
-        .child(w::heading(ui, 2, value))
+        .child(type_role(w::heading(ui, 2, value), true, 24.0, 700.0))
 }
 
 /// A whole-number field between `min` and `max` that writes only finished, in-range values

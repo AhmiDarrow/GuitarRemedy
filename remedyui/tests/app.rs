@@ -363,6 +363,120 @@ fn stores_survive_restarts_and_damage() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+// ---- type ---------------------------------------------------------------------------------
+
+/// The face text is drawn in for `families` at `weight`: the bundled file and its weight.
+fn drawn_face(families: &[String], weight: f32, text: &str) -> Vec<(&'static str, u16)> {
+    use remedy_ui::text::{ParagraphOptions, RichText, TextEngine, TextStyle};
+    let mut engine = TextEngine::new((config().fonts)());
+    let mut style = TextStyle::default();
+    (style.families, style.weight, style.size) = (families.to_vec(), weight, 14.0);
+    let p = engine.layout(&RichText::plain(text), &style, ParagraphOptions::default());
+    p.glyph_runs()
+        .iter()
+        .map(|run| {
+            remedy_ui_fonts::all()
+                .iter()
+                .find(|f| f.data == run.font.bytes())
+                .map_or(("another face", 0), |f| (f.family, f.weight))
+        })
+        .collect()
+}
+
+/// Every typeface on offer draws body text and headings in its own bundled files at the
+/// weights the pages use, the nearest weight a family has where it lacks one (Remedy Sans
+/// and Ahmi Pixel come in Regular and Bold); fixed-width text is Ahmi Print.
+#[test]
+fn every_font_choice_resolves_to_the_bundled_faces() {
+    for (id, family, _) in guitar_remedy::fonts::FONTS {
+        let t = guitar_remedy::fonts::with_font(guitar_remedy::theme(), id);
+        let heavy = |w: u16| remedy_ui_fonts::all().iter().any(|f| f.family == family && f.weight == w);
+        for (weight, want) in [(400.0, 400), (600.0, if heavy(600) { 600 } else { 700 }), (700.0, 700)] {
+            for families in [t.families(false, false), t.families(false, true)] {
+                let faces = drawn_face(&families, weight, "Grab a pick");
+                assert!(!faces.is_empty());
+                assert!(faces.iter().all(|f| *f == (family, want)), "{family} at {weight}: {faces:?}");
+            }
+        }
+        let mono = drawn_face(&t.families(true, false), 400.0, "0:42 3 5 7");
+        assert!(mono.iter().all(|f| *f == ("AhmiPrint", 400)), "{mono:?}");
+    }
+}
+
+/// The Font setting on Profile applies to every window at once, is kept in the data folder,
+/// survives a language switch and comes back on the next start.
+#[test]
+fn the_font_setting_applies_live_and_is_kept() {
+    let dir = std::env::temp_dir().join(format!("gr-font-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    {
+        let mut r = start_with(Some(&dir), None);
+        finish_onboarding(&mut r);
+        r.cx.go("/profile");
+        r.test.frames(3);
+        let family = |r: &Run| r.test.ui().unwrap().theme().font_families[0].clone();
+        assert_eq!(family(&r), "Remedy Sans UI");
+        assert!(shows(&r.test, "Font"), "the picker beside the language: {:?}", names(&r.test));
+        guitar_remedy::fonts::choose(&r.cx, "ahmi-pixel");
+        r.test.frames(3);
+        assert_eq!(family(&r), "Ahmi Pixel");
+        r.cx.s.app.update(|a| {
+            a.set_locale("de");
+        });
+        r.test.frames(3);
+        assert_eq!(family(&r), "Ahmi Pixel", "a language switch keeps it");
+        assert!(shows(&r.test, "Schrift"), "the label in German: {:?}", names(&r.test));
+    }
+    let mut r = start_with(Some(&dir), None);
+    r.test.frames(2);
+    assert_eq!(r.test.ui().unwrap().theme().font_families[0], "Ahmi Pixel", "kept for the next start");
+    drop(r);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// Every route passes the audit in each of Remedy's faces (Ahmi Pixel is the widest), in
+/// English, German, Japanese and Russian, on a desktop and on a phone.
+#[test]
+fn every_route_in_every_font_passes_the_audit() {
+    let mut r = start();
+    finish_onboarding(&mut r);
+    seed_tab(&r);
+    r.cx.s.app.update(|a| a.set_display_name("Maximiliane Wolfeschlegelsteinhausenberger-Rodríguez"));
+    r.cx.start_practice("Tune up & settle in", 2.0);
+    let id = r.test.host().window_ids()[0];
+    for (font, _, _) in guitar_remedy::fonts::FONTS.into_iter().skip(1) {
+        guitar_remedy::fonts::choose(&r.cx, font);
+        for locale in ["en", "de", "ja", "ru"] {
+            r.cx.s.app.update(|a| {
+                a.set_locale(locale);
+            });
+            for (w, h) in [(1280.0, 900.0), (360.0, 760.0)] {
+                r.test.host().user_resize(id, Size::new(w, h));
+                r.test.frames(3);
+                for (route, tool) in ROUTES {
+                    match tool {
+                        Some(t) => r.cx.go_tool(t),
+                        None => r.cx.go(route),
+                    }
+                    r.test.frames(3);
+                    clean(&r.test, &format!("{font} {locale} {w} {route} {tool:?}"));
+                }
+            }
+        }
+    }
+    // Pictures of the widest face for review.
+    guitar_remedy::fonts::choose(&r.cx, "ahmi-pixel");
+    for (locale, w) in [("en", 1280.0), ("de", 360.0)] {
+        r.cx.s.app.update(|a| {
+            a.set_locale(locale);
+        });
+        r.test.host().user_resize(id, Size::new(w, 3200.0));
+        r.cx.go("/");
+        r.test.frames(3);
+        picture(&mut r.test, &format!("gr-font-pixel-home-{locale}-{w}.png"));
+    }
+}
+
 // ---- audio --------------------------------------------------------------------------------
 
 fn score() -> TabScore {
@@ -389,6 +503,12 @@ fn a_tab_view_removed_while_playing_stops_cleanly() {
     });
     let mut r = start_with(None, Some(extra));
     finish_onboarding(&mut r);
+    // The grid: one focusable grid, the keys walk its hits and it says each hit's notes.
+    let value = |r: &Run| r.test.node(Role::Grid, "Test riff").and_then(|n| n.value).unwrap_or_default();
+    assert!(value(&r).starts_with("1 / 4: "), "{:?}", value(&r));
+    r.test.find(Role::Grid, "Test riff").expect("the tab grid").focus();
+    r.test.key(remedy_ui::input::KeyEvent::press(remedy_ui::input::Key::End));
+    assert!(value(&r).starts_with("4 / 4: ") && value(&r).contains(", "), "a two-note hit: {:?}", value(&r));
     press(&mut r.test, Role::Button, "Play tab");
     assert_eq!(r.cx.audio.owner_untracked(), Owner::Tabs);
     shown.set(1);
@@ -724,6 +844,30 @@ fn seed_tab(r: &Run) {
 
 /// Every route and its main states, in all languages, wide and on a phone, with a long name
 /// and an open practice timer: nothing off the window, overlapping, unnamed or unreadable.
+/// Every route the app has, with Practice's tools, and one it does not.
+const ROUTES: [(&str, Option<&str>); 20] = [
+    ("/", None),
+    ("/learn", None),
+    ("/learn/1", None),
+    ("/learn/9", None),
+    ("/learn/11", None),
+    ("/learn/365", None),
+    ("/library", None),
+    ("/library?mine=1", None),
+    ("/library?item=user-test-riff", None),
+    ("/practice", Some("tools")),
+    ("/practice", Some("metronome")),
+    ("/practice", Some("tuner")),
+    ("/practice", Some("fretboard")),
+    ("/upload", None),
+    ("/wiki", None),
+    ("/wiki/major-scale", None),
+    ("/wiki/no-such-article", None),
+    ("/profile", None),
+    ("/about", None),
+    ("/no-such-page", None),
+];
+
 #[test]
 fn every_route_in_every_language_passes_the_audit() {
     let mut r = start();
@@ -731,28 +875,6 @@ fn every_route_in_every_language_passes_the_audit() {
     seed_tab(&r);
     r.cx.s.app.update(|a| a.set_display_name("Maximiliane Wolfeschlegelsteinhausenberger-Rodríguez"));
     r.cx.start_practice("Tune up & settle in", 2.0);
-    let routes: [(&str, Option<&str>); 20] = [
-        ("/", None),
-        ("/learn", None),
-        ("/learn/1", None),
-        ("/learn/9", None),
-        ("/learn/11", None),
-        ("/learn/365", None),
-        ("/library", None),
-        ("/library?mine=1", None),
-        ("/library?item=user-test-riff", None),
-        ("/practice", Some("tools")),
-        ("/practice", Some("metronome")),
-        ("/practice", Some("tuner")),
-        ("/practice", Some("fretboard")),
-        ("/upload", None),
-        ("/wiki", None),
-        ("/wiki/major-scale", None),
-        ("/wiki/no-such-article", None),
-        ("/profile", None),
-        ("/about", None),
-        ("/no-such-page", None),
-    ];
     let id = r.test.host().window_ids()[0];
     for (locale, _, _) in LOCALES {
         r.cx.s.app.update(|a| {
@@ -761,7 +883,7 @@ fn every_route_in_every_language_passes_the_audit() {
         for (w, h) in [(1280.0, 900.0), (360.0, 760.0)] {
             r.test.host().user_resize(id, Size::new(w, h));
             r.test.frames(3);
-            for (route, tool) in routes {
+            for (route, tool) in ROUTES {
                 match tool {
                     Some(t) => r.cx.go_tool(t),
                     None => r.cx.go(route),

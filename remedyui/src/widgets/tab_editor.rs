@@ -184,6 +184,8 @@ pub fn tab_editor(cx: &Cx, props: EditorProps) -> El {
                     }
                 ),
             )
+            // `font-display font-semibold text-sm`.
+            .style(remedy_ui::style::Style::new().heading(true).text_size(remedy_ui::style::Dp::Px(14.0)).weight(600.0))
             .grow(1.0),
         )
         .child(tempo_field)

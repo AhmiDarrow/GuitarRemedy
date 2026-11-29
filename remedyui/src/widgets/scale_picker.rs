@@ -8,7 +8,7 @@ use remedy_ui::widgets as w;
 
 use crate::cx::Cx;
 use crate::present;
-use crate::view::small;
+use crate::view::eyebrow;
 use crate::widgets::spell_pitch_class;
 
 /// A button that shows whether it is the current choice.
@@ -54,11 +54,11 @@ pub fn scale_picker(cx: &Cx, root: Signal<i32>, scale: Signal<String>) -> El {
                 move || scale.set(id.to_owned()),
             ))
         });
-        col.child(w::column(ui).gap(u * 1.5).child(small(ui, tr.tx(label))).child(row))
+        col.child(w::column(ui).gap(u * 1.5).child(eyebrow(ui, tr.tx(label))).child(row))
     });
     w::column(ui)
         .gap(u * 4.0)
         .fill_width()
-        .child(w::column(ui).gap(u * 2.0).child(w::heading(ui, 3, tr.tx("Root"))).child(roots))
-        .child(w::column(ui).gap(u * 2.0).child(w::heading(ui, 3, tr.tx("Scale / mode"))).child(groups))
+        .child(w::column(ui).gap(u * 2.0).child(eyebrow(ui, tr.tx("Root"))).child(roots))
+        .child(w::column(ui).gap(u * 2.0).child(eyebrow(ui, tr.tx("Scale / mode"))).child(groups))
 }

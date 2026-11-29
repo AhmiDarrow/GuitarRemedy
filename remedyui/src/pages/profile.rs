@@ -129,12 +129,13 @@ pub fn build(cx: &Cx, _route: &Route) -> El {
                         .gap(u * 0.5)
                         .grow(1.0)
                         .layout(|l| l.min_width = Length::Px(0.0))
-                        .child(w::heading(ui, 2, tr.tx("365-day path")))
+                        .child(crate::view::type_role(w::heading(ui, 2, tr.tx("365-day path")), true, 16.0, 600.0))
                         .child(small(ui, path_line)),
                 )
                 .child(
-                    w::text(ui, move || tr.fx("{n}%", &[("n", pct().to_string())]))
-                        .style(Style::new().weight(700.0)),
+                    // `text-sm font-display font-bold text-mint`.
+                    crate::view::type_role(w::text(ui, move || tr.fx("{n}%", &[("n", pct().to_string())])), true, 14.0, 700.0)
+                        .style(Style::new().foreground(remedy_ui::style::ColorRole::Accent)),
                 ),
         )
         .child(w::progress(ui, tr.tx("Lesson path progress"), bar))
@@ -167,7 +168,7 @@ pub fn build(cx: &Cx, _route: &Route) -> El {
             )
         })
         .collect();
-    let shortcuts = card(ui).child(w::heading(ui, 2, tr.tx("Shortcuts"))).child(tiles(cx, 3, shortcut_tiles));
+    let shortcuts = card(ui).child(crate::view::type_role(w::heading(ui, 2, tr.tx("Shortcuts")), true, 16.0, 600.0)).child(tiles(cx, 3, shortcut_tiles));
 
     // The player.
     let start_name = s.app.with_untracked(|a| a.display_name.clone()).unwrap_or_default();
@@ -176,8 +177,9 @@ pub fn build(cx: &Cx, _route: &Route) -> El {
     })
     .placeholder(tr.tx("Your name"));
     let player = card(ui)
-        .child(w::heading(ui, 2, tr.tx("Player")))
+        .child(crate::view::type_role(w::heading(ui, 2, tr.tx("Player")), true, 16.0, 600.0))
         .child(language_picker(cx))
+        .child(crate::fonts::picker(cx))
         .child(note_spelling_picker(cx))
         .child(w::field(ui, tr.tx("Display name"), name_field.el()));
 
@@ -232,7 +234,7 @@ pub fn build(cx: &Cx, _route: &Route) -> El {
     });
     let (c5, c6) = (c.clone(), c.clone());
     let instrument = card(ui)
-        .child(w::heading(ui, 2, tr.tx("Fretboard & play-along")))
+        .child(crate::view::type_role(w::heading(ui, 2, tr.tx("Fretboard & play-along")), true, 16.0, 600.0))
         .child(small(
             ui,
             tr.tx("Scales, tabs, and Library tones. The chromatic tuner keeps its own A4 and open-string map under Practice → Tuner."),
@@ -266,7 +268,7 @@ pub fn build(cx: &Cx, _route: &Route) -> El {
     // Song import, in short.
     let (c7, c8) = (c.clone(), c.clone());
     let import = card(ui)
-        .child(w::heading(ui, 2, tr.tx("Song → tabs")))
+        .child(crate::view::type_role(w::heading(ui, 2, tr.tx("Song → tabs")), true, 16.0, 600.0))
         .child(muted(ui, format!(
             "{} {}",
             tr.tx("MIDI / MusicXML"),

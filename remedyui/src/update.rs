@@ -474,7 +474,7 @@ pub fn section(cx: &Cx) -> El {
     );
     let auto = u.auto_install();
     crate::view::card(ui)
-        .child(w::heading(ui, 2, tr.tx("Updates")))
+        .child(crate::view::type_role(w::heading(ui, 2, tr.tx("Updates")), true, 16.0, 600.0))
         .child(small(
             ui,
             tr.tx("Signed installs from GitHub Releases. Check anytime; install restarts the app."),
