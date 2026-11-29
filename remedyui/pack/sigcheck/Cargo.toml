@@ -1,0 +1,18 @@
+# Checks a release before upload as both updaters will: every .sig and every latest.json entry
+# against the update key in src-tauri/tauri.conf.json. Run by .github/workflows/release-sign.yml.
+[package]
+name = "sigcheck"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# Its own workspace: not part of the app's.
+[workspace]
+
+[dependencies]
+# The verifier GuitarRemedy 1.x (RemedyUI) and Tauri's updater plugin both use.
+minisign-verify = "=0.3.0"
+base64 = "0.22"
+semver = "1"
+serde_json = "1"
+sha2 = "0.10"
