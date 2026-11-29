@@ -66,6 +66,32 @@ SHOTS.push({
   },
 })
 
+// Learn and Wiki (`gr-learn-*` in tests/learn_wiki.rs).
+const openAll = (p) => p.evaluate(() => document.querySelectorAll('details').forEach((d) => { d.open = true }))
+for (const locale of ['en', 'de']) {
+  for (const width of [1280, 360]) {
+    const store = app(locale, { currentDay: 3 })
+    SHOTS.push({ name: `learn-learn-3-${locale}-${width}`, route: '/learn/3', width, store })
+    SHOTS.push({ name: `learn-wiki-${locale}-${width}`, route: '/wiki', width, store })
+    SHOTS.push({ name: `learn-wiki-article-${locale}-${width}`, route: '/wiki/major-scale', width, store })
+    if (locale !== 'en') continue
+    SHOTS.push({ name: `learn-learn-3-open-en-${width}`, route: '/learn/3', width, store, act: openAll })
+    SHOTS.push({ name: `learn-learn-11-en-${width}`, route: '/learn/11', width, store })
+    SHOTS.push({ name: `learn-learn-14-en-${width}`, route: '/learn/14', width, store })
+    SHOTS.push({
+      name: `learn-learn-9-step3-en-${width}`, route: '/learn/9', width, store,
+      act: (p) => p.getByRole('button', { name: 'Go to practice step 3' }).click(),
+    })
+    SHOTS.push({
+      name: `learn-learn-1-saved-en-${width}`, route: '/learn/1', width, store,
+      act: async (p) => {
+        await p.locator('input[value="ready"]').check()
+        await p.getByRole('button', { name: 'Save & complete lesson' }).click()
+      },
+    })
+  }
+}
+
 mkdirSync(out, { recursive: true })
 const browser = await chromium.launch({ channel: 'msedge', headless: true })
 try {
