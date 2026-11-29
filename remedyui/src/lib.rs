@@ -4,6 +4,7 @@
 pub mod audio;
 pub mod cx;
 pub mod i18n;
+pub mod legacy;
 pub mod pages;
 pub mod present;
 pub mod shell;
@@ -90,8 +91,11 @@ impl Default for Options {
     }
 }
 
-/// Opens the app with the platform's sound.
+/// Opens the app with the platform's sound, first bringing over 0.3.x's data on a first launch.
 pub fn app(app: &App) {
+    if let Some(data) = app.data_dir() {
+        legacy::import(&Files(Some(data.clone())), &legacy::profiles(&data), &cx::iso_time(system_clock()()));
+    }
     open(app, Options::default(), |_| {});
 }
 

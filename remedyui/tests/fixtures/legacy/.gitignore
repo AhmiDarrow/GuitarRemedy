@@ -1,0 +1,2 @@
+# The LevelDB write-ahead log is the fixture.
+!*.log

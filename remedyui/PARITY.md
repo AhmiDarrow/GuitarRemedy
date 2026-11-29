@@ -325,6 +325,81 @@ de; 1280 and 360; editor en 1280), from `tests/practice_library.rs` and `capture
 The web shots cannot show a live tuner (no microphone in the capture browser); the port's
 `gr-practice-tuner-live-en-1280.png` shows it locked on 110 Hz.
 
+## Upload (`UploadPage.tsx`)
+
+Pictures: `gr-upload-{page,result,editor}-{en,de}-{1280,360}.png`, `gr-upload-busy-en-1280.png`
+beside `web-upload-*.png` (the result and editor shots convert `tests/fixtures/upload/riff.mid`).
+
+| Element / behaviour | Status | Notes |
+|---|---|---|
+| Hero: grove picture at 30 %, bottom-up gradient, "Upload" eyebrow, "Song → tabs", paragraph with mint bold "MP3 / WAV" and the three step names in text colour | match | rich text runs; engine gradient layer |
+| Pipeline card: "Converter pipeline", three steps (number / spinner while current / ✓ done, mint border and tint when done), 3 columns on `sm`, stacked on phones | match | |
+| Tip with bold "Auto stem" and "pitch-engine race" | match | music icon for the guitar glyph |
+| Tempo override 0–300 (0 = detect), Analyze first 0–600 (default 90), stem / voices / swing / fret position selects with hints, 3 per row, all disabled while busy | match | |
+| Tempo override empty with placeholder "Auto-detect" | differs | the engine's number field has no placeholder; it shows 0, which the hint explains |
+| Drop zone: dashed card, upload icon, "Drop audio here to convert", formats line with the mint list, "Choose audio or MIDI" | match | the button opens the native open dialog (filters "Audio & tabs", "Audio", "MIDI / MusicXML / GP" from `desktop.ts`) |
+| Drag a file onto the zone | match | engine drop target (desktop); test drops a real file |
+| While converting: "Converting…" with spinner, status line (mono, mint, `role=status`, polite) | match | |
+| Progress bar while converting | fixed | the web tracked `progressPct` but never drew it; the port shows it |
+| Cancel while converting | fixed | new (the web had none): decoding stops at once, the result is dropped; the core's pitch pass has no stop point, so its thread finishes in the background (see engine gaps) |
+| Conversion off the UI thread, `"conversion"` held so an update never restarts over it, released when done, cancelled or the page is left | match | `cx.hold`; test `audio_converts_through_the_platform_decoder_and_cancels` |
+| Routing: `.mid/.midi`, `.xml/.musicxml`, Guitar Pro (`.gp*`, `.gpif`), audio by extension, else a MIDI try, else "Unknown format" | match | `guitar_core::breakdown::breakdown_file` with the audio service's decoder |
+| `.mxl` | fixed | the web advertised it but routed it to "Unknown format"; now the core's `parse_mxl` → MusicXML path |
+| `.grtab` / `.grtab.json` | fixed | the web advertised it but showed "Unknown format"; now read as a Your tabs export (key and plan from its MIDI, its own frets kept, saved under its own id); a broken one says "Not a valid .grtab.json file." |
+| Tuning from Profile and the fret position preference drive fretting; A4 from Profile for audio | match | `ImportSettings` |
+| Per-stem drafts for audio (score, notes), note about kept source bytes | match | drafts made from the already decoded audio (the web decoded twice) |
+| Result card: sparkle tile, title, key · meter · ranking (muted "sort only" part) · kind · editable · ♩ · detected · seconds analysed | match | |
+| MIDI (with tooltip), Export .grtab, ASCII tab | match | native save dialogs instead of browser downloads |
+| Export buttons beside the title on wide windows | differs | the web wraps them under the title at 1280; same order and look |
+| Saved banner: "Saved to Your tabs · {title}", Open in Library (`/library?mine=1`), Save copy; persist error as an alert instead | match | |
+| Warnings "⚠ …", "What Remedy did", "Practice plan" (numbered), two columns on `md` | match | |
+| Auto-save (never placeholders or empty results), streak counted | match | |
+| Status after convert "{base} · saved to Your tabs", "Saved “{title}” to Your tabs", "Edits saved · …" / "Edits applied · …" | match | |
+| Guitar tabs card: Edit tab / Close editor, Save to Your tabs, TabView or the editor | match | |
+| Scale map — {root} {scale}, fretboard | match | scale name as the web shows it (untranslated) |
+| Errors: alert card with icon | match | `role=alert` |
+
+## Tab editor (`TabEditor.tsx`)
+
+| Element / behaviour | Status | Notes |
+|---|---|---|
+| Header: pencil, "Edit tab · {title}", Tempo 30–300, Position (Auto / Open / Mid → re-fret), Note, Clean up, Lock lead, Weak notes, Best bars (tooltips), Cancel, Save edits (primary; tools and Save disabled with no notes) | match | icons: note, star, music, minus, list (no pencil, sparkles, crosshair, filter glyphs) |
+| Help line with mono marks and bold mint "Lock lead" / "Clean up" | match | |
+| A/B original audio for audio uploads: player, Scrub to note (seek to the note's beat at the draft tempo, then play), "Source playing…" | match | engine `Player` instead of `<audio controls>`; holds `"source-audio"` while it sounds and pauses when the app is put away |
+| Note table: #, Str, Fret (mint), Art, Beat, Dur, MIDI, Conf, delete "Delete note {n}"; rows tinted by confidence unless selected; click selects; 224 px tall, scrolls | match | engine `table` (keyboard rows, selection); the delete column is headed "Delete" (the web's was blank, which the audit refuses) |
+| "No notes — add one to start editing." | match | |
+| Selected note: String (e/B/G/D/A/E with high/mid/low), Fret 0–24, Start beat ≥ 0 step 0.25, Duration ≥ 0.05 step 0.25, Articulation; "Select or add a note." | match | fields keep focus while typing; a re-sort keeps the note selected |
+| Side panel 220 px on `lg`, under the table otherwise | match | |
+| Preview TabView of the draft | match | |
+| Unsaved draft holds updates (`"unsaved-tab"`); released on save, cancel, or leaving | match | test `the_tab_editor_edits_holds_and_saves` |
+
+## About (`AboutPage.tsx`)
+
+Pictures: `gr-upload-about-{en,de}-{1280,360}.png` beside `web-upload-about-*.png`.
+
+| Element / behaviour | Status | Notes |
+|---|---|---|
+| Hero region "About GuitarRemedy": brand mark at the right (35 %), left-to-right shade, About eyebrow, name, hello (mint), blurb, "v{version} · {shell} · local-first", repo link, sign-off, five chips | match | shell: "Windows desktop" on Windows, "Android"/"Linux" elsewhere (no catalog key; proper names) |
+| Connect: GitHub (primary), Repo, Releases, Patreon, Issues → system browser; error line when a link cannot open | match | `App::open_url`; GitHub/heart icons absent (users / star) |
+| Updates | match | `update::section` (automatic install setting added there) |
+| How song → tabs works: bold leads, two paragraphs, note, Upload a song, Your tabs | match | |
+| In the app: Lessons, Wiki, Practice, You in two columns | match | |
+| Footer line | match | |
+| `max-w-xl` column | match | 576 px |
+
+## Carry-over from 0.3.x (`src/legacy.rs`)
+
+| What 0.3.x kept (localStorage key) | Carried | Checks |
+|---|---|---|
+| Profile, progress, favorites, streak, settings (`guitar-remedy-v1`) | yes | `AppState::from_saved` |
+| Lesson notes, self-checks, reviews (`guitar-remedy-lessons-v1`) | yes | `LessonState::from_saved` |
+| Practice goal and journal (`guitar-remedy-practice-v1`) | yes | `PracticeState::from_saved` (a running timer comes back paused) |
+| Your tabs (`guitarremedy.userTabs.v1`) | yes | `UserTabsStore::from_saved` (unreadable tabs left out) |
+| Tuner settings (`guitar-remedy-tuner-v1`) | yes | no core store yet: each field kept only as `tunerStore.ts`'s setters would take it |
+
+Once, on a first launch with none of these files; Windows WebView2 profile and Android
+`app_webview`; newest record per key, the shipped origins first; old files never written.
+
 ## Engine limits (not changed here)
 
 - No display font (Orbitron / Space Grotesk): the engine's Remedy Sans is used throughout.

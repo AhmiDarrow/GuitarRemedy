@@ -64,11 +64,14 @@ not cover.
 
 ## From 0.3.x: what to know
 
-- **Saved progress does not carry over.** 0.3.x keeps the profile, lesson progress, practice
-  journal and Your tabs in the WebView's localStorage (`%LOCALAPPDATA%\com.ahmidarrow.guitarremedy\EBWebView`);
-  1.x reads files in its data folder (same JSON, same keys). Nothing copies one into the
-  other yet, so an updated player starts at onboarding. Needs a migration (reading WebView2's
-  LevelDB, or a last 0.3.x release that exports the stores to files) before 1.0 ships.
+- **Saved data carries over once** (`src/legacy.rs`). 0.3.x keeps the profile and progress,
+  lesson notes, the practice journal, Your tabs and the tuner's settings in the WebView's
+  localStorage (`%LOCALAPPDATA%\com.ahmidarrow.guitarremedy\EBWebView\Default\Local Storage\leveldb`).
+  On a first launch with no files of its own, 1.x reads that LevelDB (read-only, no lock),
+  takes the newest value of each key, runs each store through the same checks as its own
+  files and writes them to its data folder (same JSON, same keys). A damaged database is
+  skipped; startup never fails. Tested on a real profile written by headless Edge
+  (`tests/fixtures/legacy`).
 - **Not silent from 0.3.x.** Inno Setup does not know NSIS's `/P /R /UPDATE /ARGS`; the first
   update from 0.3.x shows Setup's wizard (one confirmation) instead of a passive install,
   and the app reopens from Setup's last page rather than by `/R`. Updates from 1.x on are
@@ -79,6 +82,10 @@ not cover.
   `guitar-remedy.exe` is listed too in case a build used the Cargo name. Check one real
   0.3.x install before release.
 - **Android**: 0.3.x shipped debug-signed APKs and has no in-app updater there; the release
-  APK cannot install over a debug-signed one (uninstall first, which loses its data).
+  APK cannot install over a debug-signed one. Uninstalling first deletes 0.3.x's
+  `app_webview` folder, so the carry-over (which looks there too) finds nothing on a phone:
+  players keep their tabs only by exporting `.grtab.json` files from 0.3.x before
+  uninstalling and uploading them in 1.x (Song → tabs takes them). Progress, the journal
+  and settings are lost on Android.
 - The 0.3.x → 1.0 path itself (a real Tauri client installing the new Setup) is not covered
   by an automated test yet.

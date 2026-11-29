@@ -137,7 +137,7 @@ pub fn tab_view(cx: &Cx, score: &TabScore, props: TabViewProps) -> El {
     let set_playing = {
         let run = run.clone();
         move |on: bool| {
-            // Also on the view's way out (`on_removed`), when its signals may be gone.
+            // Also called from `on_removed`, when the view's signals are already gone.
             let _ = run.playing.try_set(on);
             if let Some(f) = &on_change {
                 f(on);

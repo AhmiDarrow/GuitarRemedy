@@ -1,0 +1,156 @@
+{
+  "format": "guitar-remedy-tab",
+  "version": 1,
+  "exportedAt": "2026-11-29T00:12:28.093Z",
+  "tab": {
+    "id": "user-riff-a12187ea",
+    "title": "Test riff (grtab)",
+    "createdAt": "2026-11-29T00:12:28.092Z",
+    "updatedAt": "2026-11-29T00:12:28.092Z",
+    "sourceKind": "midi",
+    "sourceName": "riff.mid",
+    "keyLabel": "A Minor Pentatonic",
+    "tempoBpm": 96,
+    "confidence": 0.914509101132719,
+    "tab": {
+      "title": "riff",
+      "tempo": 96,
+      "timeSig": [
+        4,
+        4
+      ],
+      "measures": [
+        {
+          "notes": [
+            {
+              "string": 3,
+              "fret": 7,
+              "duration": 1,
+              "start": 0
+            },
+            {
+              "string": 2,
+              "fret": 5,
+              "duration": 1,
+              "start": 1
+            },
+            {
+              "string": 2,
+              "fret": 7,
+              "duration": 1,
+              "start": 2
+            },
+            {
+              "string": 1,
+              "fret": 5,
+              "duration": 1,
+              "start": 3
+            }
+          ]
+        },
+        {
+          "notes": [
+            {
+              "string": 0,
+              "fret": 3,
+              "duration": 1,
+              "start": 0
+            },
+            {
+              "string": 0,
+              "fret": 5,
+              "duration": 1,
+              "start": 1
+            },
+            {
+              "string": 0,
+              "fret": 3,
+              "duration": 1,
+              "start": 2
+            },
+            {
+              "string": 1,
+              "fret": 5,
+              "duration": 1,
+              "start": 3
+            }
+          ]
+        }
+      ]
+    },
+    "score": {
+      "title": "riff",
+      "tempo": 96,
+      "key": "A Minor Pentatonic",
+      "strings": 6,
+      "timeSig": [
+        4,
+        4
+      ],
+      "notes": [
+        {
+          "string": 3,
+          "fret": 7,
+          "time": 0,
+          "duration": 1,
+          "midi": 57
+        },
+        {
+          "string": 2,
+          "fret": 5,
+          "time": 1,
+          "duration": 1,
+          "midi": 60
+        },
+        {
+          "string": 2,
+          "fret": 7,
+          "time": 2,
+          "duration": 1,
+          "midi": 62
+        },
+        {
+          "string": 1,
+          "fret": 5,
+          "time": 3,
+          "duration": 1,
+          "midi": 64
+        },
+        {
+          "string": 0,
+          "fret": 3,
+          "time": 4,
+          "duration": 1,
+          "midi": 67
+        },
+        {
+          "string": 0,
+          "fret": 5,
+          "time": 5,
+          "duration": 1,
+          "midi": 69
+        },
+        {
+          "string": 0,
+          "fret": 3,
+          "time": 6,
+          "duration": 1,
+          "midi": 67
+        },
+        {
+          "string": 1,
+          "fret": 5,
+          "time": 7,
+          "duration": 1,
+          "midi": 64
+        }
+      ]
+    },
+    "midiBase64": "TVRoZAAAAAYAAAABAeBNVHJrAAAAWwCQOVoA/1EDCYloAP9YBAQCGAiDYIA5AACQPFqDYIA8AACQPlqDYIA+AACQQFqDYIBAAACQQ1qDYIBDAACQRVqDYIBFAACQQ1qDYIBDAACQQFqDYIBAAAD/LwA=",
+    "tags": [
+      "user",
+      "converted",
+      "midi"
+    ]
+  }
+}
