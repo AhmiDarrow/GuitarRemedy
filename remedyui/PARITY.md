@@ -141,6 +141,127 @@ Engine limits that show on every screen are listed once at the end.
 | ScalePicker | 12 roots in the chosen spelling, scales by Pentatonic / Diatonic / Modes / Other, current marked | match | |
 | LanguagePicker, NoteSpellingPicker | match | |
 
+## Practice (`PracticePage.tsx`)
+
+| Element / behaviour | Status | Notes |
+|---|---|---|
+| Eyebrow "Practice", "Practice room", "Metronome, chromatic tuner, and fretboard lab. Left-handed: {on/off} (Profile)." | match | follows Profile's hand live |
+| Switch Both tools / Metronome / Tuner / Fretboard lab, current one tinted, wrapping on phones | fixed | first build used the engine segmented control, which ran to the window edge at 360 px; now wrapping buttons, tabs to assistive technology |
+| Tool from route state `tool=metronome / tuner / fretboard / tools` | match | test `the_room_switches_tools_and_the_lab_plays_along` |
+| Both tools: two columns on `lg`, one below; a single tool `max-w-xl` | match | |
+| A tool left on screen keeps running (Both tools → Tuner keeps the microphone), one taken off stops | match | one region per tool, as React keeps or unmounts each |
+| Lab: eyebrow, "{root} {scale}" heading, blurb by category (mode / pentatonic / diatonic / other) | match | root in letters as on the web; picker in the chosen spelling |
+| Lab: "Degrees: …" and "Open (high→low): …" in mono at the side | match | wraps below the heading on phones |
+| ScalePicker (12 roots, scales by group) | match | shared widget |
+| Position box: All / Open / 3 / 5 / 7 / 9 / 12 with hints as tooltips, current marked, note under | match | |
+| BPM (30–300, shared with Profile), Octaves 1 / 2, Degrees (Profile's), Up then down | match | gauge and arrow icons omitted (no glyphs) |
+| Play scale / Stop (icon swaps), Defaults (A minor pentatonic, all frets, 1 octave, up then down) | match | |
+| Play: records practice, plays at the profile BPM and A4, the neck rings and dims as notes sound | fixed | the web cleared `playing` as soon as the notes were scheduled, so its Stop and play-along never showed; the lab plays until the phrase ends |
+| A change of root, scale, box or octaves mid-play hard-stops it; leaving stops it | match | |
+| Lab stop gives the audio session back | fixed | the web kept the scale session until something else claimed it |
+| Legend Root / Scale tone / Sounding swatches, "A4={a4} · Profile tuning · click any lit fret" | match | |
+| Fretboard below the card, taps play in-scale notes | differs | shared widget; the engine neck has a fixed 20 px string gap, so it is about half the web's height (no size option) |
+| A playback error (no output device) | fixed | shown under the controls; the web let the promise reject silently |
+
+## Metronome (`MetronomePanel.tsx`, `lib/metronome.ts`)
+
+| Element / behaviour | Status | Notes |
+|---|---|---|
+| Eyebrow "Metronome", "Keep time" | match | |
+| Defaults (named "Reset metronome to defaults", tooltip): stops, clears taps, `resetMetronomeDefaults` | match | |
+| Start / Stop (primary while stopped, icon swaps) | match | |
+| Beat lights: one per beat (2–8), the sounding one wider: lime on an accent, teal counting in, mint otherwise | match | drawn; no glow shadow |
+| "Count-in" label while counting in | match | a status to assistive technology |
+| BPM: Slower / number (named "Beats per minute") / Faster, slider 30–300 | match | the slider is named "BPM" (unnamed on the web) |
+| Time 2/4–7/4, Subdivision Quarter / Eighth / Triplet / 16th, Accent 1, Count-in None / 1 bar / n bars, Tap tempo | match | |
+| Start: records practice, clamps the settings as `start()` does, `metronomeOn` | match | |
+| Clicks on the audio clock: count-in bars × beats × subdivision, then the loop; accent / beat / sub / count sounds | match | core `MetronomeClock`; test times the count-in on a real-time speaker (`the_metronome_counts_in_and_keeps_time`) |
+| Settings changed while running restart it | match | |
+| Another player takes the session: the panel shows stopped, `metronomeOn` off | match | |
+| Leaving the page stops the click | match | also turns `metronomeOn` off (the web left it on) |
+| Tap tempo: taps in the last 3 s, last 8, median gap → BPM | match | core `bpm_from_taps` |
+| Start failure (no output) | fixed | shown in the panel; the web had no message |
+
+## Tuner (`TunerPanel.tsx`, `lib/tuner.ts`, `store/tunerStore.ts`)
+
+| Element / behaviour | Status | Notes |
+|---|---|---|
+| Own settings store (`guitar-remedy-tuner-v1`: A4, tuning, custom strings, steel strings, noise gate), clamped as the store clamps | match | `TunerPrefs` in the page, saved to the data folder under the same key |
+| Eyebrow "Tuner", "Chromatic tuner", "{tuning} · A4={a4}" (custom: "Custom · {notes}" spelled), buttons beside the title, stacked on phones | fixed | first build wrapped the buttons under the title |
+| Settings toggle (tooltip "Tuner-only settings (not Profile)") | match | |
+| Quiet room / Sampling… (only while live, tooltip) | match | |
+| Listen / Stop / Cancel request (tooltips) | match | Cancel request keeps the mic icon (text only on the web) |
+| Settings box: "Tuner settings", "Standalone — …", Open-string tuning select, custom E A D G B e (28–88; 3 or 6 columns), A4 (Hz) 400–480, Steel strings, "noise {gate}" | match | |
+| Error line, calibration note | match | |
+| Arc gauge: track, gradient arc (opacity by confidence), ticks at ±10/20/40 and 0, level glow, needle (lime in tune), in-tune ring | match | drawn on a canvas; no blur glow on the needle; ring does not pulse |
+| Note in large type (spelled), octave, cents "+1.2 ¢ · 110.0 Hz" coloured sharp/flat/in tune, status line | match | |
+| Status texts: Start mic to tune / Play a sustained note… / Stay quiet — sampling room… / In tune / Sharp — ease tension / Flat — tighten up | match | |
+| Display cents ease toward the reading (0.22 a frame), in tune within 5 ¢ with a pitch or lock | match | 16 ms frame loop while listening or easing |
+| Strobe: header "Strobe", idle / locked / phase ±n%, bands drifting with phase + cents, frozen in tune, named "Tuner strobe display" | match | wraps on two bands, so the pattern never jumps (the web wrapped on the width) |
+| Meters Signal / Clarity / Lock 0–100 | match | |
+| Cents history: last 72 readings, dashed centre, 280-wide drawing centred as the SVG is | match | |
+| Open strings: caption, Chromatic, six strings (spelled, number), sounding string tinted, focused ringed, tap = focus toggle + reference at the tuner's A4, tooltip | match | focus is a checked state to assistive technology |
+| Foot note, A4 tone (tooltip "Play concert A at {hz} Hz") | match | |
+| Glow behind the card while live, breathing note, pulse on Stop | differs | engine: no blurred radial glow or keyframe animations here |
+| Listen: microphone permission asked from the press, then the device opened raw at 48 kHz, windows into `LiveTuner` (8192, 4096 when locked) | match | `App::request_permission`, `audio::Mic`; test `the_tuner_locks_on_a_tone` locks on a synthetic 110 Hz tone |
+| One request at a time; cancel while pending; a late answer after cancel or leaving opens nothing | match | test `the_microphone_request_is_cancelled_refused_or_released` (the three `TunerPanel.lifecycle` cases) |
+| Refused permission / device errors through `formatMicPermissionError` | match | the engine's `Denied` / `NotFound` / `Device` errors read as `NotAllowedError` / `NotFoundError` / `NotReadableError` |
+| Focus and noise gate reach the live session; A4, steel strings or tuning restart it | match | test `tuner_settings_are_its_own_and_restart_a_live_tuner` |
+| Quiet room: one second of room audio → `calibrateNoiseFloor`, saved gate, "Quiet-room level set · {gate}" | match | ends with what it has after 3.5 s, as `collectSamples` does |
+| Stops when the app is hidden, on leaving, and holds updates back while listening | match | `cx.left`, `on_removed`, `cx.hold("microphone")` |
+| Reference tones at the tuner's A4 | fixed | the web also set the global playback A4 to the tuner's (`setPlaybackA4`), leaking it into scales and tabs until Profile changed |
+| Records practice when the mic goes live | match | |
+
+## Library (`LibraryPage.tsx`)
+
+| Element / behaviour | Status | Notes |
+|---|---|---|
+| Header over the forest picture (25 %): "Library", "{saved} saved converts · {open} open items (…)" | match | no left-to-right gradient over the picture |
+| Import .grtab (file dialog, `.json`), Convert song → `/upload` | match | |
+| Import: "Not a valid .grtab.json file." / "Could not read that file." / `user-import-…` id, tags + imported + user, Your tabs, selected, "Imported "{title}" into Your tabs." | match | test `your_tabs_import_edit_export_and_delete` |
+| Persist error alert (`PERSIST_ERROR`), else the last message | match | |
+| Search (named "Search library"), Your tabs / Built-in (address `?mine=1`), Favorites | match | query and filters survive the address change, as the component's state does |
+| Kind filter All / Scale / Chord / Riff / Song / Progression, skill All / Beginner / Intermediate / Advanced (built-in only), current one in mint text | fixed | first build filled the current filter |
+| Search over English and the shown language's title, description and tab title | match | as `searchLibrary` |
+| Your tabs first among built-ins for All or Song, favorites filter on them too | match | |
+| Rows: title, "{kind} · {skill}[ · {key}]", current one tinted, favorite heart named "Add / Remove {title} to / from favorites" | match | star glyph (no heart in the engine set) |
+| List at most 60 % of the window high, scrolling | match | |
+| "No matches." | match | |
+| 384 px list beside the item on `lg`, stacked below | match | |
+| Deep link `?item=` / `?id=`: built-in shows among built-ins, a user tab among Your tabs and becomes active | match | |
+| Active tab (import, save) becomes the item shown | match | |
+| Item card: title, description; Play / Stop (named Play / Stop playback) for scales, chords, progressions | match | |
+| Your tab buttons: Edit tab / Close editor, .grtab, ASCII, MIDI (tooltip), Delete | match | |
+| Exports: a save dialog with the file's name | differs | the web downloads straight away; where the platform has no dialog the share sheet takes the file |
+| Delete: "Removed from Your tabs." | match | |
+| Fretboard preview: scales on their key, chords and progressions as their tones, play-along rings | fixed | the web's preview of a chord showed the major scale of its root (`fretboardNotes` used the scale id); the shared fretboard now draws the given tones |
+| Theory play: scale (key, 1 octave, bpm or 80), chord (bpm or 90), progression (2 beats a chord), auto-clear after its length | match | |
+| Switching items stops tabs and theory audio; leaving stops it | match | |
+| Tab: Your tab's score, else the item's tab on Profile's tuning | match | shared TabView with the stop token |
+| "Use Play to hear this … Switching items stops audio automatically." | match | |
+| Empty: "No saved converts yet." + "Drop an MP3 to convert", or "Select an item" | match | |
+| Saved convert description "… · {when}" | differs | the date as the app writes days, with the UTC hour and minute (the web's `toLocaleString`) |
+| Open editor holds updates back | match | `cx.hold("unsaved-tab")` |
+
+## Tab editor (`TabEditor.tsx`, in Library)
+
+| Element / behaviour | Status | Notes |
+|---|---|---|
+| "Edit tab · {title}", Tempo 30–300, Position Auto / Open (0–5) / Mid (5–7) re-frets | match | |
+| Note (adds after the last, selects it), Clean up, Lock lead, Weak notes, Best bars (disabled without notes, tooltips), Cancel, Save edits | match | icons: nearest engine glyphs |
+| Help text with marks b / h / p and slide | differs | one text run: the marks are not mono and the two lead words not bold |
+| Note table #, Str, Fret, Art, Beat, Dur, MIDI, Conf; rows tinted by confidence; selected row mint; Delete note {n} | match | rows are buttons named by their values |
+| Selected note: String (e (high) … E (low)), Fret 0–24, Start beat (step 0.25), Duration (beats) (from 0.05), Articulation | match | re-sorting keeps the edited note selected |
+| "No notes — add one to start editing.", "Select or add a note." | match | |
+| Preview TabView of the draft | match | |
+| Fretting on the tab's own tuning | fixed | the web used whatever tuning the Upload page last set (standard otherwise) |
+| A/B source-audio strip | n/a | Library never passes source audio; it belongs to song import |
+
+Pictures: `gr-practice-*` / `web-practice-*` (tools, lab, metronome, tuner, library, mine; en and
+de; 1280 and 360; editor en 1280), from `tests/practice_library.rs` and `capture-web.mjs`.
+The web shots cannot show a live tuner (no microphone in the capture browser); the port's
+`gr-practice-tuner-live-en-1280.png` shows it locked on 110 Hz.
+
 ## Engine limits (not changed here)
 
 - No display font (Orbitron / Space Grotesk): the engine's Remedy Sans is used throughout.
