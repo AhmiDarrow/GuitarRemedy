@@ -43,7 +43,7 @@ installer, which knows none of those switches; `tauri_updater = true` under
 that end at once and start Setup again with `/VERYSILENT` once it has exited, so there is no
 wizard and the new app starts afterwards. `[windows.replaces]` also makes it take the Tauri
 NSIS install over: it waits for 0.3.x to close, removes its program files, shortcuts
-and `Software\ahmidarrow\GuitarRemedy` key (and a per-machine MSI install, if any), and
+and `Software\Ahmi Darrow\GuitarRemedy` key (and a per-machine MSI install, if any), and
 installs to `%LOCALAPPDATA%\Programs\GuitarRemedy`. See "From 0.3.x" below for what this does
 not cover.
 
@@ -86,9 +86,10 @@ not cover.
   `[Code]`, not with a real 0.3.x install.
 - **Uninstall entry and folder change**: the new install lives in
   `%LOCALAPPDATA%\Programs\GuitarRemedy`; pinned taskbar shortcuts to the old exe stop working.
-- The old program's file name: Tauri 2 names it after `productName` (`GuitarRemedy.exe`);
-  `guitar-remedy.exe` is listed too in case a build used the Cargo name. Check one real
-  0.3.x install before release.
+- The old program's file name: a real Tauri install names it after the Cargo package
+  (`guitar-remedy.exe`, the uninstall entry's `MainBinaryName`), listed first so setup waits
+  for it to close; `GuitarRemedy.exe` (`productName`) is listed too. Its shortcut is `GuitarRemedy\GuitarRemedy.lnk` in the
+  Start menu and its key `Software\Ahmi Darrow\GuitarRemedy` (Tauri's publisher).
 - **Android**: 0.3.x shipped debug-signed APKs and has no in-app updater there; the release
   APK cannot install over a debug-signed one. Uninstalling first deletes 0.3.x's
   `app_webview` folder, so the carry-over (which looks there too) finds nothing on a phone:
