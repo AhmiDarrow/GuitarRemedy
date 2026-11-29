@@ -23,7 +23,8 @@ path = "src/main.rs"
 
 [dependencies]
 guitar-remedy-core = { path = "core" }
-remedy-ui = { path = "../../Projects/RemedyUI/crates/remedy-ui", features = ["playback", "music", "image", "update"] }
+remedy-ui = { path = "../../Projects/RemedyUI/crates/remedy-ui", features = ["playback", "music", "image", "update", "data"] }
+leveldb-core = "0.1"
 miniz_oxide = "0.8"
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["float_roundtrip", "preserve_order"] }
@@ -32,7 +33,7 @@ serde_json = { version = "1", features = ["float_roundtrip", "preserve_order"] }
 miniz_oxide = "0.8"
 
 [dev-dependencies]
-remedy-ui = { path = "../../Projects/RemedyUI/crates/remedy-ui", features = ["playback", "music", "image", "update", "headless", "devtools"] }
+remedy-ui = { path = "../../Projects/RemedyUI/crates/remedy-ui", features = ["playback", "music", "image", "update", "data", "headless", "devtools"] }
 base64 = "0.22"
 minisign = "=0.10.0"
 

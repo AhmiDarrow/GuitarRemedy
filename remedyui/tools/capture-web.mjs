@@ -123,6 +123,29 @@ SHOTS.push({
   act: (p) => p.getByRole('button', { name: 'Edit tab' }).click(),
 })
 
+// Upload and About: the page, a converted MIDI (`tests/fixtures/upload/riff.mid`) and its
+// editor open, beside the port's `gr-upload-*.png`.
+const riffMid = join(process.cwd(), 'remedyui', 'tests', 'fixtures', 'upload', 'riff.mid')
+const convert = async (p) => {
+  await p.setInputFiles('input[type=file]', riffMid)
+  await p.getByRole('heading', { name: 'riff' }).waitFor()
+}
+for (const locale of ['en', 'de']) {
+  for (const width of [1280, 360]) {
+    SHOTS.push({ name: `upload-page-${locale}-${width}`, route: '/upload', width, store: app(locale) })
+    SHOTS.push({ name: `upload-about-${locale}-${width}`, route: '/about', width, store: app(locale) })
+    SHOTS.push({ name: `upload-result-${locale}-${width}`, route: '/upload', width, store: app(locale), act: convert })
+    SHOTS.push({
+      name: `upload-editor-${locale}-${width}`, route: '/upload', width, store: app(locale),
+      act: async (p) => {
+        await convert(p)
+        await p.locator('button:has(svg.lucide-pencil)').first().click()
+      },
+    })
+  }
+}
+
+
 mkdirSync(out, { recursive: true })
 const browser = await chromium.launch({ channel: 'msedge', headless: true })
 try {
