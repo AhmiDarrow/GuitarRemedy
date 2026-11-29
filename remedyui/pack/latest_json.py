@@ -8,11 +8,13 @@ One list serves both updaters:
 - GuitarRemedy 1.x reads its platform's `url`, `signature`, `sha256` and `size`.
 
   python pack/latest_json.py        (from remedyui/; after the packages are built and signed)
+  python pack/latest_json.py --dist <signed files> --out <upload folder>
+                                    (the release workflow: the draft's files, signed there)
 
 The Linux program is built in WSL without the update key, so it is signed here (needs
 minisign and REMEDY_UPDATE_KEY, the decoded key: see README.md).
 """
-import base64, datetime, hashlib, json, os, pathlib, shutil, subprocess
+import argparse, base64, datetime, hashlib, json, os, pathlib, shutil, subprocess
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DIST, LINUX = ROOT / "target" / "remedy" / "dist", ROOT / "target" / "remedy" / "dist-linux"
@@ -22,6 +24,16 @@ NAME = "GuitarRemedy"
 
 
 def main():
+    global DIST, LINUX, OUT
+    args = argparse.ArgumentParser()
+    args.add_argument("--dist", type=pathlib.Path, help="every package and its .sig in one folder")
+    args.add_argument("--out", type=pathlib.Path)
+    a = args.parse_args()
+    if a.dist:
+        DIST = LINUX = a.dist.resolve()
+    if a.out:
+        OUT = a.out.resolve()
+    assert OUT not in (DIST, LINUX), "--out is emptied first: give a folder of its own"
     version = (ROOT / "Cargo.toml").read_text(encoding="utf-8").split('version = "', 1)[1].split('"', 1)[0]
     setup = DIST / f"{NAME}_{version}_x64-setup.exe"
     apk = DIST / f"{NAME}_{version}_universal.apk"
