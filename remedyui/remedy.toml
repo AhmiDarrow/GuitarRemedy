@@ -16,8 +16,12 @@ relaunch_after_update = true
 # quits), removes only its program files, shortcuts and keys, and installs this one.
 [windows.replaces]
 uninstall_key = "GuitarRemedy"
-files = ["GuitarRemedy.exe", "guitar-remedy.exe", "uninstall.exe"]
-registry = ['Software\ahmidarrow\GuitarRemedy']
+# The first is the program setup waits for: Tauri named it after the Cargo package.
+files = ["guitar-remedy.exe", "GuitarRemedy.exe", "uninstall.exe"]
+# As a real install has them: Tauri's key is Software\<publisher>\<productName>, and its
+# NSIS startMenuFolder holds the shortcut.
+registry = ['Software\Ahmi Darrow\GuitarRemedy']
+start_menu_folder = "GuitarRemedy"
 msi_name = "GuitarRemedy"
 # 0.3.x's Tauri updater runs Setup as `/P /R /UPDATE /ARGS`: install silently, then reopen.
 tauri_updater = true
