@@ -1,0 +1,76 @@
+name: Sign release
+
+# Signs the packages of an existing draft release with the update key GuitarRemedy 0.3.x
+# trusts, and adds the .sig files, latest.json and SHA256SUMS to it. The packages are built
+# and uploaded by hand (cargo remedy package; the APK already signed with the Android key).
+# The release stays a draft: publishing it is a separate, manual step.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag of the draft release, e.g. v1.0.0"
+        required: true
+
+permissions:
+  contents: write # read a draft release and upload to it
+
+concurrency:
+  group: release-sign-${{ inputs.tag }}
+  cancel-in-progress: false
+
+env:
+  TAG: ${{ inputs.tag }}
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+  TAURI_CLI: "2.11.4" # the version in package-lock.json, which signed 0.3.x
+
+jobs:
+  sign:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Check the tag and the draft
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::tag must look like v1.2.3"; exit 1; }
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' remedyui/Cargo.toml | head -n 1)
+          [ "$TAG" = "v$version" ] || { echo "::error::$TAG is not remedyui/Cargo.toml's v$version"; exit 1; }
+          [ "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = true ] \
+            || { echo "::error::$TAG is not a draft release"; exit 1; }
+
+      - name: Download the draft's packages
+        run: |
+          mkdir -p "$RUNNER_TEMP/dist"
+          gh release download "$TAG" --dir "$RUNNER_TEMP/dist"
+          ls -l "$RUNNER_TEMP/dist"
+
+      - name: Build the checker and the signer (no key here)
+        run: |
+          cargo build --locked --release --manifest-path remedyui/pack/sigcheck/Cargo.toml
+          npm install --ignore-scripts --no-audit --no-fund --prefix "$RUNNER_TEMP/tauri" "@tauri-apps/cli@$TAURI_CLI"
+          "$RUNNER_TEMP/tauri/node_modules/.bin/tauri" --version
+
+      - name: Sign
+        env:
+          TAURI: ${{ runner.temp }}/tauri/node_modules/.bin/tauri
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: bash remedyui/pack/release.sh sign "$RUNNER_TEMP/dist"
+
+      - name: latest.json, checks and SHA256SUMS
+        env:
+          SIGCHECK: ${{ github.workspace }}/remedyui/pack/sigcheck/target/release/sigcheck
+        run: |
+          bash remedyui/pack/release.sh gather "$RUNNER_TEMP/dist" "$RUNNER_TEMP/upload"
+          cat "$RUNNER_TEMP/upload/SHA256SUMS"
+
+      - name: Upload to the draft
+        run: |
+          [ "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = true ] \
+            || { echo "::error::$TAG was published meanwhile: not uploading"; exit 1; }
+          # Only what this run made: the packages on the draft stay as uploaded.
+          cd "$RUNNER_TEMP/upload"
+          gh release upload "$TAG" ./*.sig latest.json SHA256SUMS --clobber
+          gh release view "$TAG" --json isDraft,assets --jq '"draft: \(.isDraft)", (.assets[] | "  \(.name) \(.size)")'

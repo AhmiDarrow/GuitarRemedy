@@ -43,24 +43,24 @@ not cover.
 ## Releasing
 
 1. Set the version in `Cargo.toml` (and the CHANGELOG at the repo root).
-2. The update key: the key GuitarRemedy 0.3.x was released with (its Tauri key, kept
-   outside the repo). Tauri stores it base64-wrapped; `cargo remedy` reads plain minisign
-   key text, so make a decoded copy once, somewhere private, yourself:
-   `[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String((Get-Content <tauri key> -Raw))) | Set-Content <decoded key>`.
-   Then `REMEDY_UPDATE_KEY=<decoded key>` and `REMEDY_UPDATE_KEY_PASSWORD=<its password>`.
-   Never commit either, and never sign with any other key: 0.3.x accepts only this one.
-3. `cargo test --release --workspace` and `cargo clippy --workspace --all-targets -- -D warnings`.
-4. `cargo remedy package` (Windows Setup and portable zip), `cargo remedy package --target android`
-   (`REMEDY_ANDROID_KEYSTORE_PASSWORD`), and the Linux program in WSL (`pack/build-linux.sh`
-   pattern of the other apps; sign it in step 5).
-5. `python pack/latest_json.py`: gathers the signed files and writes
-   `target/release-upload/latest.json`.
-6. Before publishing: `python pack/e2e_update.py` (a test copy updates itself from a local
-   feed; a tampered download is refused; the real install is untouched) and, in WSL,
-   `python3 pack/e2e_update_linux.py <old> <new>`.
-7. Create the GitHub release `v<version>` with everything in `target/release-upload`,
-   `latest.json` included, and publish it (not a draft: `releases/latest/download/latest.json`
-   only serves published releases).
+2. `cargo test --release --workspace` and `cargo clippy --workspace --all-targets -- -D warnings`.
+3. `cargo remedy package` (Windows Setup and portable zip) and `cargo remedy package --target android`
+   (`REMEDY_ANDROID_KEYSTORE_PASSWORD`: the APK is signed with the Android key here). No
+   update key on this PC: leave `REMEDY_UPDATE_KEY` unset.
+4. Before release: `python pack/e2e_update.py` with a throwaway key (a test copy updates
+   itself from a local feed; a tampered download is refused; the real install is untouched)
+   and, in WSL, `python3 pack/e2e_update_linux.py <old> <new>`.
+5. Create a **draft** release `v<version>` and upload `GuitarRemedy_<version>_x64-setup.exe`,
+   `GuitarRemedy_<version>_x64-portable.zip` and `GuitarRemedy_<version>_universal.apk`
+   from `target/remedy/dist`, with the notes from `docs/RELEASE-<version>.md`. A Linux program
+   from WSL, if built, goes on the draft too: it is signed and listed like the others.
+6. Sign it: `gh workflow run release-sign.yml -f tag=v<version>`. On a hosted runner,
+   `.github/workflows/release-sign.yml` signs each package with the update key (the repo
+   secret `TAURI_SIGNING_PRIVATE_KEY`: the key GuitarRemedy 0.3.x was released with, which
+   0.3.x accepts only), writes `latest.json` (`pack/latest_json.py`), checks every signature
+   and `latest.json` entry as both updaters will (`pack/sigcheck`), adds `SHA256SUMS`, and
+   uploads them to the draft, which stays a draft. `pack/release.sh` holds those steps.
+7. Publish the draft (`releases/latest/download/latest.json` only serves published releases).
 
 ## From 0.3.x: what to know
 

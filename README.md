@@ -116,7 +116,7 @@ src/
 public/assets/  Dark Forest art (ComfyUI)
 docs/wiki/      Full markdown encyclopedia
 src-tauri/      Tauri 2 · signed updater
-.github/        ci.yml · release.yml
+.github/        ci.yml · release-sign.yml
 ```
 
 ---
