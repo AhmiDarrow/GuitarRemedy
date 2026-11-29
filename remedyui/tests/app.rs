@@ -1017,8 +1017,9 @@ fn pages_hand_over_sound_microphone_and_route_state() {
 
 // ---- updates --------------------------------------------------------------------------------
 
-/// A tiny HTTP server: routes are `(path, body)`; `{base}` in a body becomes its address.
-fn serve(routes: Vec<(String, Vec<u8>)>) -> String {
+/// A tiny HTTP server: routes are `(path, body)`; `{base}` in a body becomes its address. It
+/// keeps the paths asked for.
+fn serve(routes: Vec<(String, Vec<u8>)>) -> (String, Arc<std::sync::Mutex<Vec<String>>>) {
     use std::io::{Read, Write};
     let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
     let base = format!("http://{}", listener.local_addr().unwrap());
@@ -1026,12 +1027,15 @@ fn serve(routes: Vec<(String, Vec<u8>)>) -> String {
         .into_iter()
         .map(|(p, b)| (p, String::from_utf8_lossy(&b).replace("{base}", &base).into_bytes()))
         .collect();
+    let asked: Arc<std::sync::Mutex<Vec<String>>> = Arc::default();
+    let log = asked.clone();
     std::thread::spawn(move || {
         for mut s in listener.incoming().flatten() {
             let mut buf = [0u8; 4096];
             let n = s.read(&mut buf).unwrap_or(0);
             let req = String::from_utf8_lossy(&buf[..n]).to_string();
             let path = req.split_whitespace().nth(1).unwrap_or("/").to_owned();
+            log.lock().unwrap().push(path.clone());
             let (status, body) = match routes.iter().find(|(p, _)| *p == path) {
                 Some((_, b)) => ("200 OK", b.clone()),
                 None => ("404 Not Found", Vec::new()),
@@ -1042,7 +1046,7 @@ fn serve(routes: Vec<(String, Vec<u8>)>) -> String {
             let _ = s.write_all(&body);
         }
     });
-    base
+    (base, asked)
 }
 
 /// latest.json as `pack/latest_json.py` writes it: Tauri 0.3.x reads `windows-x86_64-nsis`
@@ -1082,10 +1086,15 @@ fn the_update_key_is_the_shipped_apps() {
     assert_eq!(updates::next_check(1), Duration::from_secs(15 * 60));
     assert_eq!(updates::next_check(3), Duration::from_secs(60 * 60));
     assert_eq!(updates::next_check(30), Duration::from_secs(4 * 3600));
+    // A silent Setup reopens the app, including when 0.3.x's Tauri updater starts it.
+    let toml = std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("remedy.toml")).unwrap();
+    for line in ["relaunch_after_update = true", "tauri_updater = true"] {
+        assert!(toml.lines().any(|l| l.trim() == line), "{line}");
+    }
 }
 
 #[test]
-fn updates_are_verified_and_wait_for_work_in_progress() {
+fn updates_install_only_when_pressed_verified_and_after_work_in_progress() {
     // A throwaway key: never the release key.
     let key = minisign::KeyPair::generate_unencrypted_keypair().unwrap();
     let setup = b"GuitarRemedy 9.9.9 setup".to_vec();
@@ -1093,7 +1102,7 @@ fn updates_are_verified_and_wait_for_work_in_progress() {
     let signature = minisign::sign(None, &key.sk, std::io::Cursor::new(setup.clone()), Some(name), None)
         .unwrap()
         .to_string();
-    let base = serve(vec![
+    let (base, asked) = serve(vec![
         ("/latest.json".into(), tauri_feed("9.9.9", "setup.exe", &signature).into_bytes()),
         ("/setup.exe".into(), setup.clone()),
         ("/bad/latest.json".into(), tauri_feed("9.9.9", "tampered.exe", &signature).into_bytes()),
@@ -1124,21 +1133,60 @@ fn updates_are_verified_and_wait_for_work_in_progress() {
             }
         })),
     };
+    let mut r = start_updating(None, None, UpdateOptions { automatic: true, ..options(format!("{base}/latest.json")) });
+    finish_onboarding(&mut r);
+    let state = r.cx.update.state();
+
+    // The automatic check (20 s after start) finds the release and only offers it: nothing is
+    // downloaded or installed until Install is pressed.
+    r.test.host().advance(updates::FIRST_CHECK + Duration::from_secs(1));
+    wait(&mut r.test, "the offer", |_| matches!(state.get_untracked(), Ok(UpdateState::Available(_))));
+    for _ in 0..40 {
+        std::thread::sleep(Duration::from_millis(10));
+        r.test.host().advance(Duration::from_millis(500));
+        r.test.frames(1);
+    }
+    assert!(matches!(state.get_untracked(), Ok(UpdateState::Available(_))), "{:?}", state.get_untracked());
+    assert_eq!(*asked.lock().unwrap(), ["/latest.json"], "only the feed was read: nothing downloaded");
+    assert!(installed.borrow().is_empty(), "nothing installed without a press");
+    press(&mut r.test, Role::Tab, "About");
+    assert!(shows(&r.test, "Updates") && shows(&r.test, "Check for updates"), "{:?}", names(&r.test));
+    assert!(r.test.node(Role::Check, "Install updates automatically").is_none(), "the setting is gone");
+
+    // One press goes all the way: download, verify, install (the real installer is Setup, run
+    // silently, which reopens the app).
+    press(&mut r.test, Role::Button, "Install 9.9.9 & restart");
+    wait(&mut r.test, "the install", |_| !installed.borrow().is_empty());
+    assert_eq!(*installed.borrow(), ["9.9.9"]);
+    assert!(asked.lock().unwrap().iter().any(|p| p == "/setup.exe"));
+    drop(r);
+
+    // Pressed over a running practice timer: it says so, installs nothing yet, and Cancel
+    // drops it; pressed again, it installs the moment the timer ends.
     let mut r = start_updating(None, None, options(format!("{base}/latest.json")));
     finish_onboarding(&mut r);
-    assert!(r.cx.update.auto_install().get_untracked().unwrap(), "automatic install is on by default");
-
-    // A running practice timer holds the install back; ending it lets it go.
+    let state = r.cx.update.state();
     r.cx.start_practice("Tune up & settle in", 5.0);
     updates::check_now(&r.cx);
-    let state = r.cx.update.state();
+    wait(&mut r.test, "the offer", |_| matches!(state.get_untracked(), Ok(UpdateState::Available(_))));
+    updates::install_now(&r.cx);
     wait(&mut r.test, "downloaded", |_| matches!(state.get_untracked(), Ok(UpdateState::Ready)));
     r.test.frames(2);
-    assert!(installed.borrow().is_empty(), "never over a running timer");
+    assert_eq!(installed.borrow().len(), 1, "never over a running timer");
     assert!(shows_part(&r.test, "Update downloaded"), "{:?}", names(&r.test));
+    updates::cancel(&r.cx);
+    r.test.frames(2);
+    assert!(matches!(state.get_untracked(), Ok(UpdateState::Available(_))));
+    r.cx.s.practice.update(|p| p.discard());
+    r.test.frames(3);
+    assert_eq!(installed.borrow().len(), 1, "a cancelled update stays uninstalled");
+    r.cx.start_practice("Tune up & settle in", 5.0);
+    updates::install_now(&r.cx);
+    wait(&mut r.test, "downloaded again", |_| matches!(state.get_untracked(), Ok(UpdateState::Ready)));
+    assert_eq!(installed.borrow().len(), 1);
     r.cx.s.practice.update(|p| p.discard());
     r.test.frames(2);
-    assert_eq!(*installed.borrow(), ["9.9.9"]);
+    assert_eq!(installed.borrow().len(), 2);
     drop(r);
 
     // So does work a page holds.
@@ -1147,36 +1195,40 @@ fn updates_are_verified_and_wait_for_work_in_progress() {
     r.cx.hold("conversion", true);
     updates::check_now(&r.cx);
     let state = r.cx.update.state();
-    wait(&mut r.test, "downloaded again", |_| matches!(state.get_untracked(), Ok(UpdateState::Ready)));
-    assert_eq!(installed.borrow().len(), 1);
+    wait(&mut r.test, "the offer", |_| matches!(state.get_untracked(), Ok(UpdateState::Available(_))));
+    updates::install_now(&r.cx);
+    wait(&mut r.test, "downloaded", |_| matches!(state.get_untracked(), Ok(UpdateState::Ready)));
+    assert_eq!(installed.borrow().len(), 2);
     r.cx.hold("conversion", false);
     r.test.frames(2);
-    assert_eq!(installed.borrow().len(), 2);
+    assert_eq!(installed.borrow().len(), 3);
     drop(r);
 
-    // Turned off, it only offers the update; the setting is kept.
+    // A saved choice from the removed "Install updates automatically" setting is ignored.
     let dir = temp_dir("update-setting");
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("guitarremedy.update.v1"), r#"{"auto_install":true}"#).unwrap();
     {
         let mut r = start_with(Some(&dir), None);
         finish_onboarding(&mut r);
-        press(&mut r.test, Role::Tab, "About");
-        assert!(shows(&r.test, "Updates") && shows(&r.test, "Check for updates"), "{:?}", names(&r.test));
-        press(&mut r.test, Role::Check, "Install updates automatically");
-        assert!(!r.cx.update.auto_install().get_untracked().unwrap());
         r.test.frames(2);
-    }
-    {
-        let r = start_with(Some(&dir), None);
-        assert!(!r.cx.update.auto_install().get_untracked().unwrap(), "the choice is remembered");
+        assert_eq!(r.cx.update.state().get_untracked(), Ok(UpdateState::Idle));
     }
     let _ = std::fs::remove_dir_all(&dir);
 
-    // A download that does not match its signature is refused.
+    // A download that does not match its signature is refused; Install then retries.
     let mut r = start_updating(None, None, options(format!("{base}/bad/latest.json")));
     finish_onboarding(&mut r);
     updates::check_now(&r.cx);
     let state = r.cx.update.state();
+    wait(&mut r.test, "the offer", |_| matches!(state.get_untracked(), Ok(UpdateState::Available(_))));
+    updates::install_now(&r.cx);
     wait(&mut r.test, "refused", |_| matches!(state.get_untracked(), Ok(UpdateState::Failed(_))));
-    assert_eq!(installed.borrow().len(), 2, "nothing more installed");
+    assert_eq!(installed.borrow().len(), 3, "nothing more installed");
+    press(&mut r.test, Role::Tab, "About");
+    assert!(shows_part(&r.test, "The update could not finish"), "{:?}", names(&r.test));
+    press(&mut r.test, Role::Button, "Install 9.9.9 & restart");
+    wait(&mut r.test, "refused again", |_| matches!(state.get_untracked(), Ok(UpdateState::Failed(_))));
+    assert_eq!(installed.borrow().len(), 3);
     let _ = std::fs::remove_dir_all(&folder);
 }

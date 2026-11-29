@@ -73,7 +73,7 @@ with tempfile.TemporaryDirectory() as folder:
         time.sleep(8)
         assert running(program) == again, f"expected one running copy that stays up: {running(program)}"
         assert os.access(program, os.X_OK)
-        print("ok   the Linux program updated itself with no clicks and restarted")
+        print("ok   one press of Install (--install-update) updated the Linux program and restarted it")
     finally:
         for pid in running(program):
             os.kill(pid, 9)

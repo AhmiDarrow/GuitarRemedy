@@ -1,8 +1,9 @@
 //! Updates: a check 20 s after start and every 4 h (sooner again after failures, backing
-//! off), a verified download, and a silent install that reopens the app. Installing needs
-//! no click unless the player turns that off, and never happens over work in progress: a
-//! running practice timer, sound playing, or anything a page holds with [`Cx::hold`]
-//! (a microphone, a song conversion, an unsaved tab).
+//! off). A newer release is only offered: nothing is downloaded or installed until the
+//! player presses Install. That one press downloads, verifies, installs silently and the app
+//! reopens. Pressed over work in progress (a running practice timer, sound playing, or
+//! anything a page holds with [`Cx::hold`]: a microphone, a song conversion, an unsaved tab),
+//! it says so and installs as soon as the work ends; Cancel drops it.
 //!
 //! What is trusted: a download signed with the update key GuitarRemedy 0.3.x (Tauri) already
 //! checks, so one `latest.json` serves both apps. Nothing else is run.
@@ -17,11 +18,10 @@ use remedy_ui::layout::Align;
 use remedy_ui::reactive::{Signal, untrack};
 use remedy_ui::update::{self as up, BannerText, Feed, Release, UpdateConfig, UpdateState};
 use remedy_ui::widgets as w;
-use serde::{Deserialize, Serialize};
 
 use crate::audio::Owner;
 use crate::cx::Cx;
-use crate::view::{checkbox, muted, small};
+use crate::view::small;
 
 /// The public half of the update key, as `src-tauri/tauri.conf.json` has it (the base64 line
 /// of its minisign `.pub`). Releases are signed with the private half.
@@ -41,7 +41,6 @@ const INSTALLER_ARGS: [&str; 6] = [
     "/FORCECLOSEAPPLICATIONS",
     "/CURRENTUSER",
 ];
-const SETTINGS: &str = "guitarremedy.update.v1";
 
 /// Where the feed is: `GUITARREMEDY_UPDATE_FEED` (https, or http on this machine) for the
 /// release tests, else [`FEED`]. A download from there must still be signed with the key.
@@ -65,18 +64,6 @@ pub fn next_check(failures: u32) -> Duration {
         return EVERY;
     }
     Duration::from_secs(15 * 60).saturating_mul(1u32 << (failures - 1).min(16)).min(EVERY)
-}
-
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[serde(default)]
-struct Settings {
-    auto_install: bool,
-}
-
-impl Default for Settings {
-    fn default() -> Self {
-        Settings { auto_install: true }
-    }
 }
 
 /// Runs a verified download; the default runs Setup (Windows) or swaps the program, then
@@ -112,10 +99,11 @@ impl Default for UpdateOptions {
 struct Inner {
     options: UpdateOptions,
     state: Signal<UpdateState>,
-    auto_install: Signal<bool>,
     release: RefCell<Option<Release>>,
     downloaded: RefCell<Option<PathBuf>>,
     failures: Cell<u32>,
+    /// `--install-update`: press Install once the check finds the release.
+    asked: Cell<bool>,
 }
 
 /// The updater. Cheap to clone.
@@ -123,16 +111,16 @@ struct Inner {
 pub struct Updater(Rc<Inner>);
 
 impl Updater {
-    pub fn new(options: UpdateOptions, files: &crate::store::Files) -> Updater {
-        let saved: Settings =
-            files.read(SETTINGS).and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default();
+    /// An older build's saved "Install updates automatically" choice
+    /// (`guitarremedy.update.v1`) is no longer read: there is no such setting now.
+    pub fn new(options: UpdateOptions) -> Updater {
         Updater(Rc::new(Inner {
             options,
             state: Signal::new(UpdateState::Idle),
-            auto_install: Signal::new(saved.auto_install),
             release: RefCell::default(),
             downloaded: RefCell::default(),
             failures: Cell::new(0),
+            asked: Cell::new(false),
         }))
     }
 
@@ -146,11 +134,6 @@ impl Updater {
         self.0.state
     }
 
-    /// Install downloaded updates by themselves (tracked); on by default.
-    pub fn auto_install(&self) -> Signal<bool> {
-        self.0.auto_install
-    }
-
     fn busy(&self) -> bool {
         matches!(
             self.0.state.get_untracked(),
@@ -159,30 +142,21 @@ impl Updater {
     }
 }
 
-/// Starts the automatic checks and installs a ready update as soon as nothing is in
-/// progress. Call once, after the window is built.
+/// Starts the automatic checks, and installs an update the player asked for as soon as
+/// nothing is in progress. Call once, after the window is built.
 pub fn start(cx: &Cx) {
     let u = cx.update.clone();
-    // Saves the setting when it changes.
-    let files = cx.files.clone();
-    let auto = u.0.auto_install;
-    let last = Cell::new(untrack(|| auto.get()));
     let c = cx.clone();
     let _ = cx.ui.root().bind(move || {
-        let on = auto.get();
-        if last.replace(on) != on {
-            let text = serde_json::to_string(&Settings { auto_install: on }).unwrap_or_default();
-            let _ = files.write(SETTINGS, &text);
-        }
-        // Work finishing (or the setting turned on) lets a waiting update install.
-        let free = !c.in_progress();
-        if free && on {
+        // Work finishing lets an update the player pressed Install for go ahead.
+        if !c.in_progress() {
             let c = c.clone();
             untrack(move || install_when_safe(&c));
         }
     });
-    // `--install-update` (the release tests) checks at once.
+    // `--install-update` (the release tests) checks at once and presses Install itself.
     if u.0.options.automatic && std::env::args().any(|a| a == "--install-update") {
+        u.0.asked.set(true);
         check(cx, true);
     }
     if u.0.options.automatic {
@@ -227,10 +201,9 @@ fn check(cx: &Cx, by_hand: bool) {
             let failures = match found {
                 Ok(Some(release)) => {
                     *u.0.release.borrow_mut() = Some(release.clone());
-                    if u.0.auto_install.get_untracked().unwrap_or(true) {
-                        download(&c);
-                    } else {
-                        u.0.state.set(UpdateState::Available(release));
+                    u.0.state.set(UpdateState::Available(release));
+                    if u.0.asked.replace(false) {
+                        install_now(&c);
                     }
                     0
                 }
@@ -271,7 +244,7 @@ fn download_folder() -> Option<PathBuf> {
 }
 
 /// Downloads and verifies the release found, then installs it when nothing is in progress.
-pub fn download(cx: &Cx) {
+fn download(cx: &Cx) {
     let u = cx.update.clone();
     let Some(release) = u.0.release.borrow().clone() else { return };
     u.0.state.set(UpdateState::Downloading(None));
@@ -307,14 +280,11 @@ pub fn download(cx: &Cx) {
     );
 }
 
-/// Installs a downloaded update unless that would interrupt work in progress. Runs again
-/// by itself when the work ends.
+/// Installs a downloaded update (only ever one the player pressed Install for) unless that
+/// would interrupt work in progress. Runs again by itself when the work ends.
 pub fn install_when_safe(cx: &Cx) {
     let u = cx.update.clone();
-    if !matches!(u.0.state.get_untracked(), Ok(UpdateState::Ready))
-        || cx.in_progress_untracked()
-        || !u.0.auto_install.get_untracked().unwrap_or(true)
-    {
+    if !matches!(u.0.state.get_untracked(), Ok(UpdateState::Ready)) || cx.in_progress_untracked() {
         return;
     }
     let (Some(file), Some(release)) = (u.0.downloaded.borrow_mut().take(), u.0.release.borrow().clone())
@@ -330,26 +300,27 @@ pub fn install_when_safe(cx: &Cx) {
     }
 }
 
-/// "Install": installs now, unless work is in progress (then as soon as it ends).
+/// "Install" (and its retry after a failure): one press downloads, verifies and installs,
+/// and the app reopens. Over work in progress it waits for the work to end.
 pub fn install_now(cx: &Cx) {
-    let u = cx.update.clone();
-    if matches!(u.0.state.get_untracked(), Ok(UpdateState::Available(_))) {
-        download(cx);
+    match cx.update.0.state.get_untracked() {
+        Ok(UpdateState::Available(_) | UpdateState::Failed(_)) if cx.update.0.release.borrow().is_some() => {
+            download(cx)
+        }
+        Ok(UpdateState::Ready) => install_when_safe(cx),
+        _ => {}
+    }
+}
+
+/// Cancel while an update waits for work to end: nothing installs, Install is offered again.
+pub fn cancel(cx: &Cx) {
+    let u = &cx.update.0;
+    if !matches!(u.state.get_untracked(), Ok(UpdateState::Ready)) {
         return;
     }
-    if !matches!(u.0.state.get_untracked(), Ok(UpdateState::Ready)) || cx.in_progress_untracked() {
-        return;
-    }
-    let (Some(file), Some(release)) = (u.0.downloaded.borrow_mut().take(), u.0.release.borrow().clone())
-    else {
-        return;
-    };
-    let result = match &u.0.options.installer {
-        Some(f) => f(&file, &release),
-        None => install(cx, &file, &release),
-    };
-    if let Err(e) = result {
-        fail(cx, &e);
+    u.downloaded.borrow_mut().take();
+    if let Some(release) = u.release.borrow().clone() {
+        u.state.set(UpdateState::Available(release));
     }
 }
 
@@ -421,8 +392,12 @@ pub fn banner(cx: &Cx) -> El {
         let c = cx.clone();
         move |_| {
             let mut words = BannerText::localized(c.tr.bcp47());
+            // The banner fills `{version}` itself.
+            words.install = c.tr.fx("Install {version} & restart", &[("version", "{version}".into())]);
             words.ready = c.tr.tx("Update downloaded. It installs when you finish what you are doing.");
-            words.restart = None;
+            // Setup reopens the app, so the button beside "ready" (shown only while it waits
+            // for work to end) cancels instead.
+            words.restart = Some(c.tr.tx("Cancel"));
             let c2 = c.clone();
             let tr = c.tr;
             words.failure = Rc::new(move |why: &str| {
@@ -431,14 +406,14 @@ pub fn banner(cx: &Cx) -> El {
                     &[("detail", why.to_owned())],
                 )
             });
-            let c3 = c.clone();
-            up::update_banner_with(&c.ui, c2.update.state(), &words, move || install_now(&c3), || {})
+            let (c3, c4) = (c.clone(), c.clone());
+            up::update_banner_with(&c.ui, c2.update.state(), &words, move || install_now(&c3), move || cancel(&c4))
         }
     })
 }
 
-/// The About page's update section (`AboutPage.tsx` "Updates"), with the automatic-install
-/// setting.
+/// The About page's update section (`AboutPage.tsx` "Updates"): the state, "Check for
+/// updates", and Install when a newer version is offered (again after a failure, to retry).
 pub fn section(cx: &Cx) -> El {
     let (ui, tr) = (&cx.ui, cx.tr);
     let u = cx.update.clone();
@@ -457,11 +432,13 @@ pub fn section(cx: &Cx) -> El {
         move || c()
     });
     let c2 = cx.clone();
+    let u2 = u.clone();
     let install = crate::view::visible_when(
         w::button(
             ui,
-            move || match state.get() {
-                UpdateState::Available(r) => tr.fx(
+            // The release offered, also after a failure (then the press retries).
+            move || match (state.get(), u2.0.release.borrow().as_ref()) {
+                (UpdateState::Available(_) | UpdateState::Failed(_), Some(r)) => tr.fx(
                     "Install {version} & restart",
                     &[("version", r.version.trim_start_matches('v').into())],
                 ),
@@ -470,24 +447,16 @@ pub fn section(cx: &Cx) -> El {
             move || install_now(&c2),
         )
         .variant("primary"),
-        move || matches!(state.get(), UpdateState::Available(_)),
+        move || {
+            matches!(state.get(), UpdateState::Available(_) | UpdateState::Failed(_))
+                && u.0.release.borrow().is_some()
+        },
     );
-    let auto = u.auto_install();
     crate::view::card(ui)
         .child(crate::view::type_role(w::heading(ui, 2, tr.tx("Updates")), true, 16.0, 600.0))
         .child(small(
             ui,
             tr.tx("Signed installs from GitHub Releases. Check anytime; install restarts the app."),
-        ))
-        .child(checkbox(
-            ui,
-            tr.tx("Install updates automatically"),
-            move || auto.get(),
-            move |on| auto.set(on),
-        ))
-        .child(muted(
-            ui,
-            tr.tx("Updates download and install by themselves, never while you practise, play or edit."),
         ))
         .child(
             w::wrap(ui).gap(ui.theme().spacing.unit * 2.0).align(Align::Center).child(check).child(install),
