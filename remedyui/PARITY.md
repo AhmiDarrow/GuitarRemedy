@@ -126,6 +126,69 @@ Engine limits that show on every screen are listed once at the end.
 | Song → tabs summary with bold "MIDI / MusicXML", buttons | differs | the lead words are not bold (one text run) |
 | About card: icon, "About GuitarRemedy", hello + text, Wiki / About | match | |
 
+## Learn (`LearnPage.tsx`)
+
+Pictures `gr-learn-learn-*` beside `web-learn-learn-*` (days 1 saved, 3, 3 with every disclosure open, 9 at step 3, 11, 14; en 1280/360, day 3 also de). Tests: `tests/learn_wiki.rs` (the six cases of `LearnPage.test.tsx` and more).
+
+| Element / behaviour | Status | Notes |
+|---|---|---|
+| `/learn` → `/learn/{currentDay}`; `Number(param)` floored, 1–365, NaN → 1; replace | match | `day_of`; `0x10`-style numbers read as NaN (shortcut, noted in code) |
+| Header: "Your guitar path", "Let’s play.", "Lesson {day} of 365 · …", previous / next (named, disabled at 1 / 365), sets current day | match | |
+| Phase pill, "Completed · practice again anytime" with check, title, bold mint "Your goal: " + mastery | match | |
+| Diagrams card: "Your guitar map", subtitle, legend; grid 1 / 2 / 3 columns by count and width | match | |
+| Chord chart: high e at the left, ○ / ×, nut from fret 1, "{n}fr", window 4–6 rows, digit labels, R on roots (lime), string names e B G D A E | match | engine `chord_diagram` mirrored; dots in the accent, roots in the theme's warn (lime) |
+| Power chord / interval charts | fixed | the web draws them in a six-column grid with only two cells: E5 lands on the e/B columns, the interval's two notes on one string become two columns. The port draws E5 on A/D with the other strings ×, and the interval on a short neck (`R` on the open root, the fifth at its fret) |
+| Scale tones: shared fretboard, degrees, not interactive, scrolls sideways | match | |
+| Figure card with title and right-aligned caption | match | no drop shadow (engine limit) |
+| "Lesson materials" disclosure (open on days 12, 16), text, links "{kind} · Open in library" → `/library?item=` | match | |
+| Self-check before the full session; every disclosure closed by default | match | test `optional_reading_starts_closed_…` |
+| Full session: summary with minutes, text, section buttons (pressed state), section panel: heading, coach, check boxes saved per `id-i` (muted when ticked), tip, Previous / Next section, last one "Return to self-check" | match | the web's "Return to self-check" is an anchor; the port scrolls to the heading and focuses it |
+| "Understand the idea": theory, mint headings, goals, common mistakes | match | |
+| Progress disclosure: "{n} completed", "{phase}: {done} of {total} complete", "Phase completion" bar, phase buttons → start day, nearby lessons (current marked, "· Completed") | match | |
+| Language switch keeps a chosen rating | differs | the page rebuilds on a language switch, so an unsaved rating clears (the web keeps component state) |
+
+## Lesson coach and self-check (`LessonCoach.tsx`)
+
+| Element / behaviour | Status | Notes |
+|---|---|---|
+| "Start here", "One step at a time.", "Tune up first" → tuner, text | match | |
+| Step panel: "Step n of m", numbered dots (`aria-current=step`), title, instruction, Previous / Next step; last "Try the self-check" | match | |
+| Step heading takes focus when the step changes (not on first show) | match | `focus_target` heading; test checks focus |
+| Day 9, step ≥ 3: count / strum table named "Strum pattern: …" and its key | match | |
+| What to listen for, text; "Stuck? Make it smaller" / "Hide smaller step" (expanded) shows the rescue as status; Open metronome; Jump to self-check | match | |
+| "What do these words mean?" term list | match | |
+| Previous lesson recall: text, Reveal / Hide recall target (expanded), mastery + "Revisit lesson" link | match | inline link in the sentence |
+| Help and recall reset on another day | match | page rebuilt per day |
+| Self-check: eyebrow, heading (anchor target), mastery, text, "How did it feel?" three radios with detail (3 columns from `sm`) | match | radios are separate tab stops (no arrow-key roving as native radios have) |
+| Rating detail text muted | differs | body ink: the muted ink fails 4.5:1 on a hovered / chosen tile (audit) |
+| Note textarea, 500 chars, placeholder, saved as you type, label "(optional · saved as you type)" | match | |
+| Save: disabled without a rating or once saved; "Save practice" / "Save & complete lesson" / "Practice saved"; assess + streak; ready completes (current day +1) without leaving the page | match | |
+| "Continue to day n" when completed | match | |
+| Saved status: rescue / steady / ready words + "Practice logged. Review scheduled for {date}." | match | date via `day_stamp` |
+| "Last check: {title} · Next review: {date}" while not just saved | match | |
+
+## Wiki (`WikiPage.tsx`)
+
+Pictures `gr-learn-wiki-*` and `gr-learn-wiki-article-*` (major-scale) beside `web-learn-wiki-*`, en and de, 1280 and 360.
+
+| Element / behaviour | Status | Notes |
+|---|---|---|
+| Hero: forest picture, "Free encyclopedia", "{app} Wiki", text, "{n} articles · {m} chapters · free forever" | match | picture at 30 % with no gradient overlay (engine), so it reads brighter; book / library icons are file / folder |
+| Search field "Search wiki" with placeholder, live | match | |
+| Search over English text + tags and the article in the chosen language | match | the core's `search_wiki` lacks the translated part; the page has its own `search` |
+| Chips "All chapters" + chapters, chosen one marked | match | selected state on the chip |
+| Chapter cards (only with no query and all chapters), 1 / 2 / 3 columns, count | match | |
+| Count line "{n} articles[ matching “q” / in {chapter}]", list cards: title, chapter, 2-line summary, "Read →" | match | |
+| Nothing found text | match | |
+| `/wiki/:slug` by id or title slug; unknown → the home list | match | |
+| Article: "Encyclopedia home", hero with brand mark strip, chapter, title, summary, tags | match | |
+| "On this page" when more than two sections, numbered, two columns from `sm`; scrolls to the section | match | the port also focuses the heading |
+| Body: `##` (mint, rule above all but first), `###`, paragraphs, lists (mint markers), tables (head row, first column bold, striped, scroll), code blocks, inline `code` / **bold** | match | `guitar_core::wiki_markdown`; marker wrapped under the number in the first build (fixed); table columns squeezed words mid-word (fixed: min/max content) |
+| "Keep reading": six related by chapter / tags / title score | match | `wiki::related` (the core's `related_wiki` is the other, plainer function) |
+| Previous / next in the chapter; next stays right with no previous | match | |
+| Footer with Learn / Practice / Library links | match | inline links |
+| Display font, bigger heading sizes | differs | engine limit (Remedy Sans) |
+
 ## Shared widgets
 
 | Widget | Element / behaviour | Status | Notes |
