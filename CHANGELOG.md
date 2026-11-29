@@ -3,6 +3,10 @@
 All notable changes, grounded in `git log` (repo created 2026-08-21, `e8e497d`).
 On-disk version source of truth: `package.json` · `src-tauri/tauri.conf.json` · `src-tauri/Cargo.toml` (+ lockfiles; all synced by `node scripts/bump-version.mjs`).
 
+## [1.0.1] — 2026-11-29
+
+- Updated the native app to RemedyUI 1.3.1.
+
 ## [1.0.0] — 2026-11-29
 
 - GuitarRemedy is now a native app (`remedyui/`): the same lessons, library, practice room, tuner, metronome, song import and tab editor, in all eleven languages, without a browser engine. The native app's version lives in `remedyui/Cargo.toml`.
