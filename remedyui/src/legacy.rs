@@ -123,20 +123,43 @@ fn checked(key: &str, value: &str, now: &str) -> Option<String> {
     })
 }
 
-/// On a first launch (none of this app's files exist yet), brings over 0.3.x's data from the
-/// first profile that has any, each store through the same checks as the app's own files.
-/// `now` (ISO 8601) dates tabs that carry no date. Failures are skipped: this never stops
-/// the app from starting, and the old data is left as it was.
+/// Brings over 0.3.x data on a first launch and resumes any interrupted import.
 pub fn import(files: &Files, profiles: &[PathBuf], now: &str) {
-    let Some(dir) = &files.0 else { return };
-    if KEYS.iter().any(|k| dir.join(format!("{k}.json")).exists()) {
+    use crate::store::LEGACY_IMPORT;
+
+    let pending = match files.pending_legacy() {
+        Some(pending) => pending,
+        None => {
+            if KEYS.iter().any(|k| files.path(k).is_some_and(|p| p.is_file())) {
+                return;
+            }
+            let Some(found) = profiles.iter().map(|p| read(p)).find(|f| !f.is_empty()) else { return };
+            let pending: HashMap<_, _> = found
+                .into_iter()
+                .filter_map(|(key, value)| Some((key.to_owned(), checked(key, &value, now)?)))
+                .collect();
+            // Keep a checked copy until every store has reached its own file. The stores can
+            // read this copy if startup runs before a failed write can be retried.
+            let Ok(journal) = serde_json::to_string(&pending) else { return };
+            if files.write(LEGACY_IMPORT, &journal).is_err() {
+                return;
+            }
+            pending
+        }
+    };
+    if pending.is_empty() {
         return;
     }
-    let Some(found) = profiles.iter().map(|p| read(p)).find(|f| !f.is_empty()) else { return };
-    for (key, value) in found {
-        if let Some(text) = checked(key, &value, now) {
-            // A store that cannot be written is simply not carried over.
-            let _ = files.write(key, &text);
+
+    let mut complete = true;
+    for key in KEYS {
+        let Some(text) = pending.get(key) else { continue };
+        if files.path(key).is_some_and(|p| p.is_file()) {
+            continue;
         }
+        complete &= files.write(key, text).is_ok();
+    }
+    if complete {
+        let _ = files.write(LEGACY_IMPORT, "{}");
     }
 }
