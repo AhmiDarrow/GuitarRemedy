@@ -14,6 +14,7 @@ pub const APP: &str = app_store::STORAGE_KEY;
 pub const LESSONS: &str = lesson_store::STORAGE_KEY;
 pub const PRACTICE: &str = practice_store::STORAGE_KEY;
 pub const USER_TABS: &str = user_tabs_store::STORAGE_KEY;
+pub(crate) const LEGACY_IMPORT: &str = "guitarremedy.legacy-import.v1";
 
 impl Files {
     pub fn path(&self, key: &str) -> Option<PathBuf> {
@@ -22,7 +23,14 @@ impl Files {
 
     /// The saved text, or nothing when there is none or it cannot be read as text.
     pub fn read(&self, key: &str) -> Option<String> {
-        std::fs::read_to_string(self.path(key)?).ok()
+        std::fs::read_to_string(self.path(key)?)
+            .ok()
+            .or_else(|| self.pending_legacy()?.remove(key))
+    }
+
+    pub(crate) fn pending_legacy(&self) -> Option<std::collections::HashMap<String, String>> {
+        let text = std::fs::read_to_string(self.path(LEGACY_IMPORT)?).ok()?;
+        serde_json::from_str(&text).ok()
     }
 
     pub fn write(&self, key: &str, text: &str) -> std::io::Result<()> {

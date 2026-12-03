@@ -62,3 +62,17 @@ jobs:
 
       - name: Unit tests
         run: cargo test --all-features
+
+  native:
+    name: Native RemedyUI (locked workspace tests)
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: remedyui
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: remedyui -> target
+      - run: cargo test --locked --workspace

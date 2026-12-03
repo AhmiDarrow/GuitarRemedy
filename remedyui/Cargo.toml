@@ -4,7 +4,7 @@ resolver = "3"
 
 [package]
 name = "guitar-remedy"
-version = "1.0.1"
+version = "1.0.2"
 description = "GuitarRemedy on RemedyUI: a local-first guitar school with guided lessons, tuner, metronome, tabs and song import"
 authors = ["AhmiDarrow"]
 license = "MIT"

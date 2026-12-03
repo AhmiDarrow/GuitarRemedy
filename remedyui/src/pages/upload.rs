@@ -13,7 +13,7 @@
 //! export). The shipped app showed "Unknown format" for both.
 
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::{Arc, OnceLock};
 
@@ -111,6 +111,7 @@ struct Upload {
     p: Page,
     source: Rc<RefCell<Option<Recording>>>,
     job: Rc<RefCell<Option<BackgroundJob>>>,
+    removed: Rc<Cell<bool>>,
 }
 
 /// What the conversion thread hands back.
@@ -145,7 +146,7 @@ pub fn build(cx: &Cx, _route: &Route) -> El {
         progress: Signal::new(None),
         run: Signal::new(0),
     };
-    let up = Upload { cx: cx.clone(), p, source: Rc::default(), job: Rc::default() };
+    let up = Upload { cx: cx.clone(), p, source: Rc::default(), job: Rc::default(), removed: Rc::default() };
 
     let errors = {
         let tr = cx.tr;
@@ -192,7 +193,8 @@ pub fn build(cx: &Cx, _route: &Route) -> El {
         .child(errors)
         .child(results)
         .on_removed(move || {
-            // A page left mid-conversion stops it and lets updates go.
+            // A page left mid-import stops it and lets updates go.
+            up2.removed.set(true);
             if let Some(job) = up2.job.borrow_mut().take() {
                 job.cancel();
             }
@@ -549,9 +551,13 @@ fn choose_file(up: &Upload) {
         (tr.tx("Audio"), audio),
         (tr.tx("MIDI / MusicXML / GP"), tabs),
     ];
+    let run = up.p.run.get_untracked().unwrap_or(0) + 1;
+    up.p.run.set(run);
     let up = up.clone();
     up.cx.app.clone().file_dialog(None, dialog, move |paths| {
-        if let Some(path) = paths.into_iter().next() {
+        if !up.removed.get() && up.p.run.get_untracked().ok() == Some(run)
+            && let Some(path) = paths.into_iter().next()
+        {
             read_path(&up, path);
         }
     });
@@ -559,18 +565,37 @@ fn choose_file(up: &Upload) {
 
 /// Reads a chosen or dropped file off the UI thread, then converts it.
 fn read_path(up: &Upload, path: std::path::PathBuf) {
+    if up.removed.get() || up.p.busy.get_untracked().unwrap_or(true) {
+        return;
+    }
+    let p = up.p;
+    let run = p.run.get_untracked().unwrap_or(0) + 1;
     let name = path.file_name().map_or_else(|| "upload.bin".to_owned(), |n| n.to_string_lossy().into_owned());
-    let up = up.clone();
-    up.cx.app.clone().background(
-        move || std::fs::read(&path),
-        move |read| match read {
-            Ok(bytes) => run_file(&up, name, bytes),
-            Err(_) => {
-                up.p.error.set(Some(Msg::new("Could not open file")));
-                up.p.stage.set(Some(ConvertStage::Error));
+    p.run.set(run);
+    p.busy.set(true);
+    p.error.set(None);
+    p.status.set(None);
+    up.cx.hold("conversion", true);
+    let up2 = up.clone();
+    let job = up.cx.app.background_cancellable(
+        move |_| std::fs::read(&path),
+        move |read| {
+            if up2.removed.get() || p.run.get_untracked().ok() != Some(run) {
+                return;
+            }
+            up2.job.borrow_mut().take();
+            match read {
+                Ok(bytes) => run_file(&up2, name, bytes),
+                Err(_) => {
+                    p.error.set(Some(Msg::new("Could not open file")));
+                    p.stage.set(Some(ConvertStage::Error));
+                    p.busy.set(false);
+                    up2.cx.hold("conversion", false);
+                }
             }
         },
     );
+    *up.job.borrow_mut() = Some(job);
 }
 
 /// Stops the conversion under way and forgets it.
@@ -665,7 +690,11 @@ fn run_file(up: &Upload, name: String, bytes: Vec<u8>) {
                 convert(name, &bytes, host, settings, &now, &stop, &mut report)
             })
         },
-        move |out| finish(&up2, out),
+        move |out| {
+            if !up2.removed.get() && p.run.get_untracked().ok() == Some(run) {
+                finish(&up2, out);
+            }
+        },
     );
     *up.job.borrow_mut() = Some(job);
 }

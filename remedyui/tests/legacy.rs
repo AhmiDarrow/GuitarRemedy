@@ -98,6 +98,29 @@ fn it_runs_only_before_the_app_has_files_of_its_own() {
 }
 
 #[test]
+fn an_interrupted_import_retries_missing_stores_and_keeps_new_changes() {
+    let data = scratch("resume");
+    let f = Files(Some(data.clone()));
+    let blocked = data.join(format!("{}.json.tmp", store::USER_TABS));
+    std::fs::create_dir_all(&blocked).unwrap();
+
+    import(&f, &[fixture()], NOW);
+    assert!(!f.path(store::USER_TABS).unwrap().exists());
+    let pending = f.read(store::USER_TABS).expect("tabs are available from the import journal");
+    f.write(store::PRACTICE, "changed after the first attempt").unwrap();
+    std::fs::remove_dir(&blocked).unwrap();
+
+    import(&f, &[], NOW);
+    assert_eq!(std::fs::read_to_string(f.path(store::USER_TABS).unwrap()).unwrap(), pending);
+    assert_eq!(f.read(store::PRACTICE).as_deref(), Some("changed after the first attempt"));
+
+    std::fs::remove_file(f.path(store::USER_TABS).unwrap()).unwrap();
+    import(&f, &[fixture()], NOW);
+    assert!(f.read(store::USER_TABS).is_none(), "a completed migration stays complete");
+    std::fs::remove_dir_all(data).unwrap();
+}
+
+#[test]
 fn a_damaged_database_never_fails_the_start() {
     let (old, data) = (scratch("damaged"), scratch("damaged-data"));
     let log = std::fs::read(fixture().join("000003.log")).unwrap();

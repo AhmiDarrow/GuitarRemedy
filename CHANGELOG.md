@@ -3,6 +3,12 @@
 All notable changes, grounded in `git log` (repo created 2026-08-21, `e8e497d`).
 On-disk version source of truth: `package.json` · `src-tauri/tauri.conf.json` · `src-tauri/Cargo.toml` (+ lockfiles; all synced by `node scripts/bump-version.mjs`).
 
+## [1.0.2] — 2026-12-03
+
+- Resumes an interrupted transfer of 0.3.x profiles, progress, practice journals, tabs, and tuner settings.
+- Keeps cancelled or superseded song reads from replacing the current conversion.
+- Adds automated coverage for the native app to CI.
+
 ## [1.0.1] — 2026-11-29
 
 - Updated the native app to RemedyUI 1.3.1.
