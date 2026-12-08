@@ -6,14 +6,14 @@
 
 <p align="center">
   <strong>Learn guitar in the Dark Forest.</strong><br />
-  Interactive scales · full tabs · free library · song → tabs · Day 1–365 private lessons
+  Lessons that listen · interactive scales · full tabs · free library · song → tabs · Day 1–365 private lessons
 </p>
 
 <p align="center">
   <a href="#quick-start">Quick start</a> ·
   <a href="#features">Features</a> ·
   <a href="docs/wiki/README.md">Wiki</a> ·
-  <a href="#desktop--updates">Desktop</a> ·
+  <a href="#updates">Updates</a> ·
   <a href="#license">License</a>
 </p>
 
@@ -25,7 +25,7 @@
 
 **Hi I'm Ahmi, hope this helps!**
 
-GuitarRemedy is a local-first guitar school you can actually practice in — not a wall of PDFs. Open a scale on the fretboard, play a free-license song in tab, walk a guided 30‑minute lesson every day for a year, or drop an MP3 and get a candidate tab you can clean up and keep forever.
+GuitarRemedy is a local-first guitar school you can actually practice in — not a wall of PDFs. Open a scale on the fretboard, play a public-domain song in tab, walk a guided lesson every day for a year and let the app listen to how it went, or drop an MP3 and get a candidate tab you can clean up and keep forever.
 
 | | |
 |---|---|
@@ -44,12 +44,12 @@ GuitarRemedy is a local-first guitar school you can actually practice in — not
 
 | Surface | What you get |
 |---------|----------------|
-| **Practice** | Interactive fretboard · scales & modes · degrees · lefty · Tone.js play-along |
+| **Practice** | Interactive fretboard · scales & modes · degrees · lefty · play-along · tuner · metronome |
 | **Library** | Scales, chords, riffs, 23 public-domain songs written out note by note · search & filters · **Your tabs** |
-| **Learn** | **365** private-lesson days — warm-up → teach → guided → jam → cool-down |
+| **Learn** | **365** private-lesson days — warm-up → teach → guided → jam → cool-down · **Let me hear you play** |
 | **Upload** | Audio → MIDI → tabs · MIDI / MusicXML solid · GP best-effort · editor · export |
 | **Wiki** | In-app guitar & music theory encyclopedia (also under `docs/wiki/`) |
-| **About** | Ahmi blurb · GitHub · Releases · Patreon · Check for updates (desktop) |
+| **About** | Ahmi blurb · GitHub · Releases · Patreon · Check for updates |
 
 ### Song → tabs (honest path)
 

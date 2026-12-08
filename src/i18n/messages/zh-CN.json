@@ -1003,7 +1003,6 @@
   "{n} minutes in the last 7 days": "最近 7 天共 {n} 分钟",
   "Update downloaded. It installs when you finish what you are doing.": "更新已下载。你完成当前操作后就会安装。",
   "The update could not finish ({detail}). The download page is opening so you can install it yourself.": "更新未能完成（{detail}）。正在打开下载页面，方便你手动安装。",
-  "Interactive scales, full tabs, a free open library, song → tabs, and a Day 1–365 path — everything stays on your device.": "互动音阶、完整的谱、免费开放曲库、歌曲 → 谱，以及第 1–365 天路径 — 全部留在你的设备上。",
   "Try the target twice without reading the steps. Choose the answer that fits today. Every answer saves your practice; only “Ready to move on” completes the lesson. The app never grades you. “Let me hear you play” can check your notes; the answer is still yours.": "不看步骤，把目标试两遍。选一个符合今天的答案。每个答案都会保存你的练习；只有「可以继续了」会完成这一课。应用从不给你打分。「弹给我听听」可以检查你弹的音；答案仍然由你决定。",
   "Press Listen first, then press Quiet room.": "先点聆听，再点安静的房间。",
   "Press Listen to tune": "点聆听来调音",
@@ -1058,5 +1057,7 @@
   "How note names appear on the fretboard, in the tuner and when the app listens. Lesson text and tabs keep letter names.": "音名在指板上、调音器里以及应用聆听时怎么显示。课程文字和谱仍用字母音名。",
   "Chasing a perfect take instead of an honest keepable one.": "追一条完美的录音，而不是一条诚实、能留下的。",
   "Octave": "八度",
-  "Press again to delete": "再按一次删除"
+  "Press again to delete": "再按一次删除",
+  "Lessons that listen to you play, interactive scales, full tabs, a free open library, song → tabs, and a Day 1–365 path — everything stays on your device.": "会听你弹的课程、互动音阶、完整的谱、免费开放曲库、歌曲 → 谱，以及第 1–365 天路径 — 全部留在你的设备上。",
+  "Listens": "会听"
 }

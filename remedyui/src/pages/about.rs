@@ -57,7 +57,7 @@ pub fn build(cx: &Cx, _route: &Route) -> El {
     };
 
     // The hero.
-    let chips = ["Scales", "Tabs", "365 path", "Song → tabs", "MIT"].into_iter().fold(
+    let chips = ["Listens", "Scales", "Tabs", "365 path", "Song → tabs", "MIT"].into_iter().fold(
         w::wrap(ui).gap(u * 1.5),
         |row, label| {
             row.child(
@@ -87,7 +87,7 @@ pub fn build(cx: &Cx, _route: &Route) -> El {
         .child(
             muted(
                 ui,
-                tr.tx("Interactive scales, full tabs, a free open library, song → tabs, and a Day 1–365 path — everything stays on your device."),
+                tr.tx("Lessons that listen to you play, interactive scales, full tabs, a free open library, song → tabs, and a Day 1–365 path — everything stays on your device."),
             )
             .layout(|l| l.max_width = Length::Px(448.0)),
         )

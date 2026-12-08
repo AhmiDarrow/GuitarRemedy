@@ -1003,7 +1003,6 @@
   "{n} minutes in the last 7 days": "直近7日間で{n}分",
   "Update downloaded. It installs when you finish what you are doing.": "アップデートをダウンロードしました。今の作業が終わるとインストールされます。",
   "The update could not finish ({detail}). The download page is opening so you can install it yourself.": "アップデートを完了できませんでした（{detail}）。手動でインストールできるようダウンロードページを開きます。",
-  "Interactive scales, full tabs, a free open library, song → tabs, and a Day 1–365 path — everything stays on your device.": "操作できるスケール、完全なタブ、無料の公開ライブラリ、曲 → タブ、そして1–365日の道。すべてはお使いの端末に残ります。",
   "Try the target twice without reading the steps. Choose the answer that fits today. Every answer saves your practice; only “Ready to move on” completes the lesson. The app never grades you. “Let me hear you play” can check your notes; the answer is still yours.": "ステップを読まずに、目標を2回やってみましょう。今日に合う答えを選んでください。どの答えも練習を保存します。レッスンが完了するのは「先へ進める」だけです。アプリが採点することはありません。「演奏を聴かせてください」で音を確かめられますが、答えを決めるのは自分です。",
   "Press Listen first, then press Quiet room.": "先に「聴く」を押し、それから「静かな部屋」を押してください。",
   "Press Listen to tune": "「聴く」を押してチューニング",
@@ -1058,5 +1057,7 @@
   "How note names appear on the fretboard, in the tuner and when the app listens. Lesson text and tabs keep letter names.": "指板、チューナー、アプリが聴くときの音名の出し方です。レッスンの文章とタブは、音名のアルファベットのままです。",
   "Chasing a perfect take instead of an honest keepable one.": "残せる素直なテイクより、完璧な1回を追っています。",
   "Octave": "オクターブ",
-  "Press again to delete": "もう一度押すと削除します"
+  "Press again to delete": "もう一度押すと削除します",
+  "Lessons that listen to you play, interactive scales, full tabs, a free open library, song → tabs, and a Day 1–365 path — everything stays on your device.": "あなたの演奏を聴くレッスン、操作できるスケール、完全なタブ、無料の公開ライブラリ、曲 → タブ、そして1–365日の道。すべてはお使いの端末に残ります。",
+  "Listens": "聴く"
 }

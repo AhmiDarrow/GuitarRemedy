@@ -272,7 +272,7 @@ Pictures `gr-learn-wiki-*` and `gr-learn-wiki-article-*` (major-scale) beside `w
 | Error line, calibration note | match | |
 | Arc gauge: track, gradient arc (opacity by confidence), ticks at ±10/20/40 and 0, level glow, needle (lime in tune), in-tune ring | match | drawn on a canvas; no blur glow on the needle; ring does not pulse |
 | Note in large type (spelled), octave, cents "+1.2 ¢ · 110.0 Hz" coloured sharp/flat/in tune, status line | match | |
-| Status texts: Start mic to tune / Play a sustained note… / Stay quiet — sampling room… / In tune / Sharp — ease tension / Flat — tighten up | match | |
+| Status texts: Press Listen to tune / Play a sustained note… / Stay quiet — sampling room… / In tune / Sharp — ease tension / Flat — tighten up | differs | 2.0.0 names the button: "Press Listen to tune" |
 | Display cents ease toward the reading (0.22 a frame), in tune within 5 ¢ with a pitch or lock | match | 16 ms frame loop while listening or easing |
 | Strobe: header "Strobe", idle / locked / phase ±n%, bands drifting with phase + cents, frozen in tune, named "Tuner strobe display" | match | wraps on two bands, so the pattern never jumps (the web wrapped on the width) |
 | Meters Signal / Clarity / Lock 0–100 | match | |

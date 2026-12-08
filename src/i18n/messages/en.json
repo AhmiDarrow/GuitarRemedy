@@ -1003,7 +1003,6 @@
   "{n} minutes in the last 7 days": "{n} minutes in the last 7 days",
   "Update downloaded. It installs when you finish what you are doing.": "Update downloaded. It installs when you finish what you are doing.",
   "The update could not finish ({detail}). The download page is opening so you can install it yourself.": "The update could not finish ({detail}). The download page is opening so you can install it yourself.",
-  "Interactive scales, full tabs, a free open library, song → tabs, and a Day 1–365 path — everything stays on your device.": "Interactive scales, full tabs, a free open library, song → tabs, and a Day 1–365 path — everything stays on your device.",
   "Try the target twice without reading the steps. Choose the answer that fits today. Every answer saves your practice; only “Ready to move on” completes the lesson. The app never grades you. “Let me hear you play” can check your notes; the answer is still yours.": "Try the target twice without reading the steps. Choose the answer that fits today. Every answer saves your practice; only “Ready to move on” completes the lesson. The app never grades you. “Let me hear you play” can check your notes; the answer is still yours.",
   "Press Listen first, then press Quiet room.": "Press Listen first, then press Quiet room.",
   "Press Listen to tune": "Press Listen to tune",
@@ -1058,5 +1057,7 @@
   "How note names appear on the fretboard, in the tuner and when the app listens. Lesson text and tabs keep letter names.": "How note names appear on the fretboard, in the tuner and when the app listens. Lesson text and tabs keep letter names.",
   "Chasing a perfect take instead of an honest keepable one.": "Chasing a perfect take instead of an honest keepable one.",
   "Octave": "Octave",
-  "Press again to delete": "Press again to delete"
+  "Press again to delete": "Press again to delete",
+  "Lessons that listen to you play, interactive scales, full tabs, a free open library, song → tabs, and a Day 1–365 path — everything stays on your device.": "Lessons that listen to you play, interactive scales, full tabs, a free open library, song → tabs, and a Day 1–365 path — everything stays on your device.",
+  "Listens": "Listens"
 }

@@ -1003,7 +1003,6 @@
   "{n} minutes in the last 7 days": "{n} minuti negli ultimi 7 giorni",
   "Update downloaded. It installs when you finish what you are doing.": "Aggiornamento scaricato. Si installa quando finisci quello che stai facendo.",
   "The update could not finish ({detail}). The download page is opening so you can install it yourself.": "L’aggiornamento non è stato completato ({detail}). Si apre la pagina di download per installarlo a mano.",
-  "Interactive scales, full tabs, a free open library, song → tabs, and a Day 1–365 path — everything stays on your device.": "Scale interattive, tab complete, una libreria aperta e libera, canzone → tab e un percorso dal giorno 1 al 365 — tutto resta sul tuo dispositivo.",
   "Try the target twice without reading the steps. Choose the answer that fits today. Every answer saves your practice; only “Ready to move on” completes the lesson. The app never grades you. “Let me hear you play” can check your notes; the answer is still yours.": "Prova il bersaglio due volte senza leggere i passi. Scegli la risposta che vale oggi. Ogni risposta salva la pratica; solo “Pronto ad andare avanti” completa la lezione. L'app non ti giudica mai. “Fammi sentire come suoni” può controllare le tue note; la risposta resta tua.",
   "Press Listen first, then press Quiet room.": "Tocca prima Ascolta, poi Stanza silenziosa.",
   "Press Listen to tune": "Tocca Ascolta per accordare",
@@ -1058,5 +1057,7 @@
   "How note names appear on the fretboard, in the tuner and when the app listens. Lesson text and tabs keep letter names.": "Come appaiono i nomi delle note sulla tastiera, nell'accordatore e quando l'app ascolta. Il testo delle lezioni e le tab tengono le lettere.",
   "Chasing a perfect take instead of an honest keepable one.": "Inseguire una take perfetta invece di una onesta che puoi tenere.",
   "Octave": "Ottava",
-  "Press again to delete": "Tocca di nuovo per eliminare"
+  "Press again to delete": "Tocca di nuovo per eliminare",
+  "Lessons that listen to you play, interactive scales, full tabs, a free open library, song → tabs, and a Day 1–365 path — everything stays on your device.": "Lezioni che ti ascoltano suonare, scale interattive, tab complete, una libreria aperta e libera, canzone → tab e un percorso dal giorno 1 al 365 — tutto resta sul tuo dispositivo.",
+  "Listens": "Ascolta"
 }

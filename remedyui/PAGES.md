@@ -108,7 +108,8 @@ wide content (a neck, a tab) in a `scroll_x` column. Overlays use the engine's `
 
 ## Work in progress and updates
 
-Updates install silently and restart the app, but never while work is in progress. The
+An update installs when the player presses Install and restarts the app, but never while
+work is in progress. The
 practice timer and the audio session count by themselves. Anything else your page does that a
 restart would lose or cut off, hold it: `cx.hold("microphone", true)` when the tuner starts
 listening and `cx.hold("microphone", false)` when it stops; the same for a song conversion

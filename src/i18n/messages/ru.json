@@ -1003,7 +1003,6 @@
   "{n} minutes in the last 7 days": "Минут за последние 7 дней: {n}",
   "Update downloaded. It installs when you finish what you are doing.": "Обновление загружено. Оно установится, когда ты закончишь то, что делаешь.",
   "The update could not finish ({detail}). The download page is opening so you can install it yourself.": "Не удалось завершить обновление ({detail}). Открывается страница загрузки, чтобы установить его вручную.",
-  "Interactive scales, full tabs, a free open library, song → tabs, and a Day 1–365 path — everything stays on your device.": "Живые гаммы, полные табы, свободная библиотека, песня → табы и путь на дни 1–365 — всё остаётся на твоём устройстве.",
   "Try the target twice without reading the steps. Choose the answer that fits today. Every answer saves your practice; only “Ready to move on” completes the lesson. The app never grades you. “Let me hear you play” can check your notes; the answer is still yours.": "Попробуй цель дважды, не читая шаги. Выбери ответ, который подходит сегодня. Любой ответ сохраняет практику. Урок завершает только «Готов идти дальше». Приложение никогда не ставит оценок. «Сыграй, я послушаю» может проверить твои ноты, но ответ всё равно за тобой.",
   "Press Listen first, then press Quiet room.": "Сначала нажми «Слушать», потом «Тихая комната».",
   "Press Listen to tune": "Нажми «Слушать», чтобы настроить",
@@ -1058,5 +1057,7 @@
   "How note names appear on the fretboard, in the tuner and when the app listens. Lesson text and tabs keep letter names.": "Как называются ноты на грифе, в тюнере и когда приложение слушает. В тексте уроков и табах остаются буквы.",
   "Chasing a perfect take instead of an honest keepable one.": "Гонишься за идеальным дублем вместо честного, который уже можно оставить.",
   "Octave": "Октава",
-  "Press again to delete": "Нажми ещё раз, чтобы удалить"
+  "Press again to delete": "Нажми ещё раз, чтобы удалить",
+  "Lessons that listen to you play, interactive scales, full tabs, a free open library, song → tabs, and a Day 1–365 path — everything stays on your device.": "Уроки, которые слушают, как ты играешь, живые гаммы, полные табы, свободная библиотека, песня → табы и путь на дни 1–365 — всё остаётся на твоём устройстве.",
+  "Listens": "Слушает"
 }

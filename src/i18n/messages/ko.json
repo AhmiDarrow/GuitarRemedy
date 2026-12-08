@@ -1003,7 +1003,6 @@
   "{n} minutes in the last 7 days": "최근 7일간 {n}분",
   "Update downloaded. It installs when you finish what you are doing.": "업데이트를 내려받았어요. 지금 하는 일을 마치면 설치돼요.",
   "The update could not finish ({detail}). The download page is opening so you can install it yourself.": "업데이트를 끝내지 못했어요({detail}). 직접 설치할 수 있게 다운로드 페이지를 열게요.",
-  "Interactive scales, full tabs, a free open library, song → tabs, and a Day 1–365 path — everything stays on your device.": "인터랙티브 스케일, 전체 탭, 무료 공개 라이브러리, 곡 → 탭, 그리고 1–365일 길 — 모두 내 기기에 남아요.",
   "Try the target twice without reading the steps. Choose the answer that fits today. Every answer saves your practice; only “Ready to move on” completes the lesson. The app never grades you. “Let me hear you play” can check your notes; the answer is still yours.": "단계를 읽지 않고 목표를 두 번 해 봐요. 오늘에 맞는 답을 골라요. 어떤 답이든 연습은 저장되고, “넘어갈 준비 됐어요”만 레슨을 완료해요. 앱은 절대 채점하지 않아요. “연주를 들려줘요”로 음을 확인할 수 있지만, 답은 여전히 내가 골라요.",
   "Press Listen first, then press Quiet room.": "먼저 듣기를 누른 다음 조용한 방을 눌러요.",
   "Press Listen to tune": "듣기를 눌러 조율해요",
@@ -1058,5 +1057,7 @@
   "How note names appear on the fretboard, in the tuner and when the app listens. Lesson text and tabs keep letter names.": "지판과 튜너, 그리고 앱이 들을 때 음이름이 보이는 방식이에요. 레슨 글과 탭은 알파벳 음이름을 유지해요.",
   "Chasing a perfect take instead of an honest keepable one.": "남길 만한 테이크 대신 완벽한 테이크만 쫓고 있어요.",
   "Octave": "옥타브",
-  "Press again to delete": "한 번 더 누르면 삭제돼요"
+  "Press again to delete": "한 번 더 누르면 삭제돼요",
+  "Lessons that listen to you play, interactive scales, full tabs, a free open library, song → tabs, and a Day 1–365 path — everything stays on your device.": "연주를 들어 주는 레슨, 인터랙티브 스케일, 전체 탭, 무료 공개 라이브러리, 곡 → 탭, 그리고 1–365일 길 — 모두 내 기기에 남아요.",
+  "Listens": "들어 줘요"
 }
