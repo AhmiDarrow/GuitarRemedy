@@ -250,7 +250,7 @@ fn arrive_coach(tr: Tr, day: u32) -> String {
         &[
             tr.tx("Sit tall, shoulders soft. Guitar on the leg that feels natural. Take one slow breath before you touch a string."),
             tr.tx("Check tuning quickly if you can — in-tune practice trains your ear without trying."),
-            tr.tx("Phone face-down (except for the metronome). This half-hour is just you and the neck."),
+            tr.tx("Phone face-down (except for the metronome). This time is just you and the neck."),
         ],
         day,
     )
@@ -293,7 +293,7 @@ fn mistake_list(tr: Tr, phase: LessonPhase, day: u32) -> Vec<String> {
         LessonPhase::Repertoire => [
             "Restarting from the top after every mistake (practice mid-song recoveries).",
             "Only practicing the fun section; transitions need reps too.",
-            "Chasing a perfect take instead of a honest keepable one.",
+            "Chasing a perfect take instead of an honest keepable one.",
         ],
     };
     let list: Vec<String> = list.iter().map(|s| tr.tx(s)).collect();

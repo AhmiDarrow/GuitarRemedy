@@ -87,7 +87,7 @@ pub fn build(cx: &Cx, _route: &Route) -> El {
         .child(
             muted(
                 ui,
-                tr.tx("Interactive scales, full tabs, a free open library, song → tabs, and a Day 1–365 path — local-first on Windows and the web."),
+                tr.tx("Interactive scales, full tabs, a free open library, song → tabs, and a Day 1–365 path — everything stays on your device."),
             )
             .layout(|l| l.max_width = Length::Px(448.0)),
         )

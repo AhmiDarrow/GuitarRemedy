@@ -267,7 +267,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'ch-a',
-      'sg-go-tell-aunt-rhody'
     ],
     masteryCheck: 'Play two full A–D–E loops with steady time. Do it twice so it was not a lucky fluke.',
   },
@@ -471,7 +470,7 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     theoryBite: 'Travis-style seeds start with thumb independence. A steady bass makes sparse treble sound pro. Keep shoulders soft; clean and slow today becomes easy later.',
     drills: [
-      'Thumb on open A only for one minute — stop and fix buzz before you add speed',
+      'Thumb on the open A string for one minute — stop and fix buzz before you add speed',
       'Add index on the B string on the &s — name what you hear on the clean reps',
       'Run the pattern over an Am shape for 8 bars — shoulders down, thumb behind the neck'
     ],
@@ -496,7 +495,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Shake out both hands every 30 seconds before tension sneaks in'
     ],
     libraryIds: [
-      'sg-this-old-man'
     ],
     masteryCheck: 'Sound two clean treble strings under a light fret-1 barre ten times.',
   },
@@ -516,7 +514,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Don’t write it down — trust your ears — shoulders down, thumb behind the neck'
     ],
     libraryIds: [
-      'sg-she-ll-be-coming-round-the-mount'
     ],
     masteryCheck: 'Match a hummed 3-note idea on the guitar twice in a row.',
   },
@@ -556,7 +553,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Full stop rests for one bar in every four — shoulders down, thumb behind the neck'
     ],
     libraryIds: [
-      'sg-camptown-races'
     ],
     masteryCheck: 'Play 8 bars where mutes and rings are obviously on purpose.',
   },
@@ -618,7 +614,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'ch-am',
-      'sg-go-tell-aunt-rhody'
     ],
     masteryCheck: 'Name your weakest chord and show ten cleaner frets of it than your usual rush job.',
   },
@@ -1084,7 +1079,7 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Hear G7 pull to C',
       'Add Am before Dm for vi–ii–V–I'
     ],
-    theoryBite: 'Ii–V–I is the backbone of countless standards. Small vocabulary, huge repertoire unlock. Right hand stays boring and steady so the fretting hand can be accurate.',
+    theoryBite: 'ii–V–I is the backbone of countless standards. Small vocabulary, huge repertoire unlock. Right hand stays boring and steady so the fretting hand can be accurate.',
     drills: [
       'Dm–G7–C at ballad tempo — let G7 pull toward C — fretting hand early, strum arm never freezes',
       'Loop Am–Dm–G7–C four times with steady time — string-audit once if anything thuds',
@@ -1309,7 +1304,7 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     theoryBite: 'Speed is a side effect of clean reps. Half notes teach your hand the shape; quarters prove it stuck.',
     drills: [
-      'DM→D in half notes for 2 minutes — fretting hand early, strum arm never freezes',
+      'Dm→D in half notes for 2 minutes — fretting hand early, strum arm never freezes',
       'Quarters only when 9 of 10 changes ring clean — string-audit once if anything thuds',
       'If dead notes return, drop back a rung — tempo only rises after three clean cycles'
     ],
@@ -1317,7 +1312,7 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'pr-145',
       'pr-1645'
     ],
-    masteryCheck: 'Hold DM→D changes at 60 BPM with every string ringing clean.',
+    masteryCheck: 'Hold Dm→D changes at 60 BPM with every string ringing clean.',
   },
   61: {
 
@@ -1689,7 +1684,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Resolve to the root after each pass so the ear gets a period'
     ],
     libraryIds: [
-      'rf-minor-slide-lick-study'
     ],
     masteryCheck: 'Complete one full sequence pass in 3s and one in 4s without derailing time.',
   },
@@ -1753,7 +1747,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Descend the scale on a new string path once cleanly'
     ],
     libraryIds: [
-      'rf-a-blues-turnaround-study'
     ],
     masteryCheck: 'Travel between two neck areas using a deliberate hinge note twice.',
   },
@@ -1837,7 +1830,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Static Dm groove improv 1 minute — leave a rest so the phrase can breathe'
     ],
     libraryIds: [
-      'rf-natural-harmonics-study'
     ],
     masteryCheck: 'Play a lick that clearly shows dorian’s raised 6 against a minor chord.',
   },
@@ -1957,7 +1949,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Build a motif from one leap, then fill with steps'
     ],
     libraryIds: [
-      'rf-natural-harmonics-study'
     ],
     masteryCheck: 'Play a motif built from a leap, repeated with variation three times.',
   },
@@ -2059,7 +2050,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'sc-major',
-      'rf-palm-mute-chug-study'
     ],
     masteryCheck: 'An 8-bar C major pent story that resolves home and leaves space.',
   },
@@ -2080,7 +2070,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Close your eyes and find them again — land on the root every four bars'
     ],
     libraryIds: [
-      'rf-drop-d-power-study'
     ],
     masteryCheck: 'Find D on three strings without hunting, and connect two with steps.',
   },
@@ -2095,13 +2084,12 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     theoryBite: 'Imitation is how every player builds vocabulary. Copy it, then give it your fingerprint. Put a pulse under the shape — maps become music when time is honest.',
     drills: [
-      'Learn a 4-note library motif note-for-note — land on the root every four bars',
+      'Learn a 4-note motif from a tune in the Library note-for-note — land on the root every four bars',
       'Play the same idea with twice the rests — leave bigger holes',
       'Move the same phrase to a new string set without changing the rhythm',
       'End with your own rhythm version — land on the root every four bars'
     ],
     libraryIds: [
-      'rf-minor-slide-lick-study'
     ],
     masteryCheck: 'Show the copied motif, a rhythm variant, and your own version in one take.',
   },
@@ -2164,7 +2152,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Add a tiny variation on the repeat — land on the root every four bars'
     ],
     libraryIds: [
-      'rf-a-blues-turnaround-study'
     ],
     masteryCheck: 'A 1- or 2-bar riff you can repeat from memory five times.',
   },
@@ -2206,7 +2193,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Land the final phrase squarely on the root — land on the root every four bars'
     ],
     libraryIds: [
-      'rf-jazz-chromatic-approach-study'
     ],
     masteryCheck: '8-bar story with 2 chromatic approach notes that still resolves cleanly home.',
   },
@@ -2333,7 +2319,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Solo 8 bars: long tones on beats 1 and 3 — land on the root every four bars'
     ],
     libraryIds: [
-      'rf-funk-chicka-study'
     ],
     masteryCheck: 'Three long chord tones over the funk vamp, each resolving a chromatic approach.',
   },
@@ -2376,7 +2361,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'End by playing the root with a harmonic ring — land on the root every four bars'
     ],
     libraryIds: [
-      'rf-natural-harmonics-study'
     ],
     masteryCheck: 'Match a fretted E to its harmonic and locate it on two strings.',
   },
@@ -2475,15 +2459,14 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     theoryBite: 'Riffs and long tones are partners. The chug holds time; your notes tell the story over it. Put a pulse under the shape — maps become music when time is honest.',
     drills: [
-      'Chug the riff loop, hold the root across 4 beats',
+      'Loop a low-string riff, hold the root across 4 beats',
       'Then hold the fifth, feel it lift — even tone matters more than covering frets',
       'Alternate root and fifth every phrase — leave a rest so the phrase can breathe',
       'Write one 4-bar phrase with two long tones — land on the root every four bars'
     ],
     libraryIds: [
-      'rf-palm-mute-chug-study'
     ],
-    masteryCheck: 'Two long tones over the chug riff that both land on chord tones.',
+    masteryCheck: 'Two long tones over a low-string riff loop that both land on chord tones.',
   },
   117: {
 
@@ -2502,7 +2485,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Record and check the shift didn\'t stop the flow — land on the root every four bars'
     ],
     libraryIds: [
-      'rf-drop-d-power-study'
     ],
     masteryCheck: 'The same 8-bar story played across two positions with a seamless shift.',
   },
@@ -2523,7 +2505,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Time yourself on the checkpoint and try to beat last week kindly'
     ],
     libraryIds: [
-      'rf-minor-slide-lick-study'
     ],
     masteryCheck: 'Locate G on five strings in 30 seconds and land a phrase on it.',
   },
@@ -2610,7 +2591,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'pr-1645',
-      'rf-jazz-chromatic-approach-study'
     ],
     masteryCheck: 'Play 16 bars where you can point to any 1 e & a slot and land a muted click there on command.',
   },
@@ -2676,7 +2656,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Alternate 2 bars muted / 2 bars open at steady tempo'
     ],
     libraryIds: [
-      'rf-palm-mute-chug-study',
       'rf-power'
     ],
     masteryCheck: 'Play 16 bars alternating muted chug and open hits without tempo drift or left-hand squeeze.',
@@ -2786,7 +2765,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Shift from on-top to slightly behind the click for 8 bars'
     ],
     libraryIds: [
-      'rf-funk-chicka-study'
     ],
     masteryCheck: 'Play a 16-bar funk vamp with continuous 16th ghosts and clear pitched hits on chosen slots only.',
   },
@@ -2808,7 +2786,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'sg-amazing-grace',
-      'sg-danny-boy-londonderry-air'
     ],
     masteryCheck: 'Play 16 slow bars with at most one chord change every two bars, steady pulse, and audible dynamic shape.',
   },
@@ -2896,7 +2873,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'pr-145',
-      'rf-palm-mute-chug-study'
     ],
     masteryCheck: 'Label on / behind / ahead for 8 bars each without losing the form of a simple vamp.',
   },
@@ -2918,7 +2894,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'pr-12bar',
-      'rf-drop-d-power-study'
     ],
     masteryCheck: 'An 8-bar dynamic wave (up then down) without speeding up or collapsing the groove.',
   },
@@ -2940,7 +2915,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'pr-1645',
-      'rf-minor-slide-lick-study'
     ],
     masteryCheck: 'Loop 8 cycles of a 5-beat groove you can count aloud while playing.',
   },
@@ -3009,7 +2983,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     libraryIds: [
       'rf-power',
       'pr-145',
-      'rf-a-blues-turnaround-study'
     ],
     masteryCheck: '16 bars of straight eighth drive with a clean palm-mute / open contrast.',
   },
@@ -3053,7 +3026,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'pr-1645',
-      'rf-jazz-chromatic-approach-study'
     ],
     masteryCheck: '8 bars behind the beat that snap back to center for the chorus.',
   },
@@ -3188,7 +3160,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'pr-andalu',
-      'rf-funk-chicka-study'
     ],
     masteryCheck: 'Two takes with one kept, and a written reason for the choice.',
   },
@@ -3232,7 +3203,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'pr-145',
-      'rf-natural-harmonics-study'
     ],
     masteryCheck: '32 bars that swell and settle at one steady tempo, ending on a held chord.',
   },
@@ -3344,7 +3314,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'pr-145',
-      'rf-palm-mute-chug-study'
     ],
     masteryCheck: 'An audible-click 16-bar take with one marked timing fix applied.',
   },
@@ -3366,7 +3335,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'pr-12bar',
-      'rf-drop-d-power-study'
     ],
     masteryCheck: 'On / behind / ahead mapped to a verse-chorus story at one steady tempo.',
   },
@@ -3388,7 +3356,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'pr-1645',
-      'rf-minor-slide-lick-study'
     ],
     masteryCheck: 'The same riff with accent and swell, groove intact the whole time.',
   },
@@ -3500,7 +3467,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'pr-1645',
-      'rf-jazz-chromatic-approach-study'
     ],
     masteryCheck: 'A 16-bar dynamic-arc take with the week\'s pattern and a steady tempo.',
   },
@@ -3634,7 +3600,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'pr-andalu',
-      'rf-funk-chicka-study'
     ],
     masteryCheck: 'A 1-bar cell riff with one deliberate variation that reads as a hook.',
   },
@@ -3678,7 +3643,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'pr-145',
-      'rf-natural-harmonics-study'
     ],
     masteryCheck: 'Harmonics placed behind the beat that bloom and resolve on the downbeat.',
   },
@@ -3790,7 +3754,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'pr-145',
-      'rf-palm-mute-chug-study'
     ],
     masteryCheck: 'A complete rock arrangement with distinct energy per section and a clear ending.',
   },
@@ -3812,7 +3775,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'pr-12bar',
-      'rf-drop-d-power-study'
     ],
     masteryCheck: 'A 32-bar take using comp, groove, and dynamics, with a written next step.',
   },
@@ -3834,7 +3796,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'pr-1645',
-      'rf-minor-slide-lick-study'
     ],
     masteryCheck: 'A solo phrase using placement — behind on bends, ahead on runs, center on changes.',
   },
@@ -3900,7 +3861,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'pr-145',
-      'rf-a-blues-turnaround-study'
     ],
     masteryCheck: '4 clean passes of the 12-bar groove with marked changes and one swell per chorus.',
   },
@@ -3942,7 +3902,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Hold the bend 2 beats in tune, then release — end the phrase on a chord tone when you can'
     ],
     libraryIds: [
-      'rf-minor-slide-lick-study'
     ],
     masteryCheck: 'Bend a whole step and land on the exact pitch you played a second earlier.',
   },
@@ -3984,7 +3943,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       '8 bars using at most one slide per bar — end the phrase on a chord tone when you can'
     ],
     libraryIds: [
-      'rf-minor-slide-lick-study'
     ],
     masteryCheck: 'Play an 8-bar phrase where every slide lands on a chosen beat and target fret.',
   },
@@ -4006,7 +3964,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'rf-travis-pick-sketch-in-c',
-      'sg-wild-mountain-thyme'
     ],
     masteryCheck: 'Loop a pick-hammer-pull cell for 8 bars in time with audible evenness.',
   },
@@ -4049,7 +4006,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'rf-blues-sh',
-      'sg-house-of-the-rising-sun'
     ],
     masteryCheck: 'Show one phrase you can both hum and play with matching rhythm.',
   },
@@ -4070,8 +4026,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Resolve the last note to a chord root or third — end the phrase on a chord tone when you can'
     ],
     libraryIds: [
-      'sg-joshua-fit-the-battle-of-jericho',
-      'sg-buffalo-gals'
     ],
     masteryCheck: 'Present one motif in three rhythms and one sequence without losing recognizability.',
   },
@@ -4108,7 +4062,7 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     theoryBite: 'Octave melodies read as huge and simple. Mute the string between the octave frets to avoid clashing noise.',
     drills: [
-      'Build an octave shape on D/G or G/e strings; mute middle',
+      'Build an octave shape on A/G, D/B or G/e strings; mute middle',
       'Play a 3-note melody in octaves slowly — half volume on the answer phrase',
       'Alternate single-note and octave statements — silence counts as part of the lick',
       '8 bars ending with an octave hook — end the phrase on a chord tone when you can'
@@ -4136,7 +4090,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'rf-am-arpeggio-cascade',
-      'sg-sailor-s-hornpipe'
     ],
     masteryCheck: 'Play a 12-bar lead sketch with an obvious soft-loud-soft arc.',
   },
@@ -4157,8 +4110,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Listen back and celebrate the air — end the phrase on a chord tone when you can'
     ],
     libraryIds: [
-      'rf-natural-harmonics-study',
-      'sg-shenandoah'
     ],
     masteryCheck: 'Deliver a 12-bar soloette that\'s roughly 50% silence and still feels intentional.',
   },
@@ -4181,7 +4132,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     libraryIds: [
       'pr-12bar',
       'rf-blues-sh',
-      'rf-a-blues-turnaround-study'
     ],
     masteryCheck: 'Play one 12-bar chorus with two audible call-response pairs and clear IV/V awareness.',
   },
@@ -4203,7 +4153,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'rf-caged-c',
-      'sg-down-by-the-riverside'
     ],
     masteryCheck: 'Solo 8 bars in a clearly major color over a G progression without defaulting to blues box clichés the whole time.',
   },
@@ -4225,7 +4174,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'rf-d-folk-pattern-study',
-      'sg-the-parting-glass'
     ],
     masteryCheck: 'Play a 24-bar solo sketch with an obvious arc and a related ending motif.',
   },
@@ -4247,7 +4195,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'rf-c-bass-walk-study',
-      'sg-the-streets-of-laredo'
     ],
     masteryCheck: 'Climb a 4-note cell three times in rhythm and resolve to the root.',
   },
@@ -4333,7 +4280,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'End with a variation on the last note to close the phrase'
     ],
     libraryIds: [
-      'sg-careless-love',
       'sg-auld-lang-syne'
     ],
     masteryCheck: 'A 4-note song motif played as your own idea, repeated with one variation.',
@@ -4377,7 +4323,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Keep the target note ringing through the release'
     ],
     libraryIds: [
-      'rf-minor-slide-lick-study'
     ],
     masteryCheck: 'Land a pre-bend release clean, then trade bend vs release across two phrases.',
   },
@@ -4399,7 +4344,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'rf-spanish-e-phrygian-study',
-      'sg-wayfaring-stranger'
     ],
     masteryCheck: 'A cell that climbs three steps and descends three steps, resolving cleanly.',
   },
@@ -4473,22 +4417,20 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     title: 'Motif From a PD Song (2)',
     durationMin: 30,
     goals: [
-      'Use a ragtime motif from a public-domain tune',
+      'Use a short motif from a tune you know',
       'Keep the syncopation intact',
       'Land the motif\'s rhythm cleanly'
     ],
     theoryBite: 'Ragtime motifs live on syncopation. The rhythm IS the character — keep it or it\'s a different song. Leave space; one clear target note beats a blur of almosts.',
     drills: [
-      'Learn the rag motif\'s rhythm first, clapping it — end the phrase on a chord tone when you can',
+      'Learn the motif\'s rhythm first, clapping it — end the phrase on a chord tone when you can',
       'Add the notes once the rhythm is solid — half volume on the answer phrase',
       'Play it three times, accent the offbeats — silence counts as part of the lick',
       'Quote the lick inside a simple vamp so it feels like music'
     ],
     libraryIds: [
-      'sg-maple-leaf-rag-motif-joplin-publ',
-      'sg-home-on-the-range'
     ],
-    masteryCheck: 'A syncopated rag motif quoted cleanly with the offbeats intact.',
+    masteryCheck: 'A syncopated motif quoted cleanly with the offbeats intact.',
   },
   208: {
 
@@ -4529,7 +4471,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Four bars of pre-bend phrasing — bend is ready before the hit'
     ],
     libraryIds: [
-      'rf-minor-slide-lick-study'
     ],
     masteryCheck: 'A phrase where a pre-bend release arrives in tune on the beat.',
   },
@@ -4550,8 +4491,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Three full climbs, one breath, resolve — end the phrase on a chord tone when you can'
     ],
     libraryIds: [
-      'rf-funk-chicka-study',
-      'sg-arkansas-traveler'
     ],
     masteryCheck: 'A cell that climbs across two string sets without breaking the rhythm.',
   },
@@ -4637,8 +4576,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Pick the version that feels most like your voice'
     ],
     libraryIds: [
-      'sg-joshua-fit-the-battle-of-jericho',
-      'sg-buffalo-gals'
     ],
     masteryCheck: 'The same motif in two moods, one of them clearly yours.',
   },
@@ -4681,7 +4618,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Three phrases, all ending in releases, no fresh bends'
     ],
     libraryIds: [
-      'rf-minor-slide-lick-study'
     ],
     masteryCheck: 'Three phrases, each ending with an in-time release.',
   },
@@ -4702,7 +4638,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Two climbs, target, breath, repeat — end the phrase on a chord tone when you can'
     ],
     libraryIds: [
-      'rf-palm-mute-chug-study',
       'sg-aura-lee'
     ],
     masteryCheck: 'A chromatic-tinted sequence that lands on a clear long tone.',
@@ -4790,7 +4725,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'sg-greensleeves',
-      'sg-barbara-allen'
     ],
     masteryCheck: 'A brief recognizable quote inside a vamp that returns to your own line.',
   },
@@ -4811,8 +4745,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Record it and listen for how clean the recovery was'
     ],
     libraryIds: [
-      'rf-a-blues-turnaround-study',
-      'sg-simple-gifts'
     ],
     masteryCheck: 'A full lead take with one recovered mistake and no stopping.',
   },
@@ -4833,7 +4765,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Repeat the gesture inside a real musical phrase — end the phrase on a chord tone when you can'
     ],
     libraryIds: [
-      'rf-minor-slide-lick-study'
     ],
     masteryCheck: 'A bend-to-slide gesture that stays continuous and lands on a chord tone.',
   },
@@ -4854,8 +4785,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Pick one rhythm and climb four steps with it — end the phrase on a chord tone when you can'
     ],
     libraryIds: [
-      'rf-jazz-chromatic-approach-study',
-      'sg-the-parting-glass'
     ],
     masteryCheck: 'The same cell climbed in a new rhythm, recognizable and in time.',
   },
@@ -4942,7 +4871,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'sg-silent-night',
-      'sg-sailor-s-hornpipe'
     ],
     masteryCheck: 'A four-bar development where the motif is recognizable in every bar.',
   },
@@ -4964,7 +4892,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'rf-g-caged-run-study',
-      'sg-turkey-in-the-straw'
     ],
     masteryCheck: 'A four-bar phrase with an audible start-peak-land shape.',
   },
@@ -4985,7 +4912,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Try the pair on two different strings, same feel'
     ],
     libraryIds: [
-      'rf-minor-slide-lick-study'
     ],
     masteryCheck: 'Four bars of in-time bend-release pairs, both notes in tune.',
   },
@@ -5094,7 +5020,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'sg-red-river-valley',
-      'sg-wild-mountain-thyme'
     ],
     masteryCheck: 'A four-bar call-and-response built from one motif.',
   },
@@ -5116,7 +5041,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'rf-c-bass-walk-study',
-      'sg-joshua-fit-the-battle-of-jericho'
     ],
     masteryCheck: 'A full-form solo with root landings at the turnarounds and one idea per section.',
   },
@@ -5137,7 +5061,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Two phrase entrances in a row — both clean, no rushed pickup'
     ],
     libraryIds: [
-      'rf-minor-slide-lick-study'
     ],
     masteryCheck: 'A phrase that opens on a pre-bend release, sounding planned and in tune.',
   },
@@ -5158,8 +5081,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Three full climbs, ending home on the root — end the phrase on a chord tone when you can'
     ],
     libraryIds: [
-      'rf-drop-d-power-study',
-      'sg-i-ve-been-working-on-the-railroa'
     ],
     masteryCheck: 'The same cell climbed in two neck positions, connected without a stop.',
   },
@@ -5245,7 +5166,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Two full passes, drone never wavering — end the phrase on a chord tone when you can'
     ],
     libraryIds: [
-      'sg-i-ve-been-working-on-the-railroa',
       'sg-canon-in-d-pachelbel-theme-publi'
     ],
     masteryCheck: 'A motif played over a steady drone with the drone never wavering.',
@@ -5268,7 +5188,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'rf-spanish-e-phrygian-study',
-      'sg-wild-mountain-thyme'
     ],
     masteryCheck: 'A modal solo that keeps one color and resolves to its root.',
   },
@@ -5289,7 +5208,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Release and repeat, same control each time — end the phrase on a chord tone when you can'
     ],
     libraryIds: [
-      'rf-minor-slide-lick-study'
     ],
     masteryCheck: 'A bent note held with even vibrato for four beats.',
   },
@@ -5311,7 +5229,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'rf-travis-pick-sketch-in-c',
-      'sg-house-of-the-rising-sun'
     ],
     masteryCheck: 'A four-step sequence over one chord that resolves to a chord tone.',
   },
@@ -5397,7 +5314,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Play the full four-bar phrase twice, connected — end the phrase on a chord tone when you can'
     ],
     libraryIds: [
-      'sg-wayfaring-stranger',
       'sg-drunken-sailor'
     ],
     masteryCheck: 'A two-motif phrase joined by one passing note, played cleanly twice.',
@@ -5419,8 +5335,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'String all three into one solo, telling one story'
     ],
     libraryIds: [
-      'rf-funk-chicka-study',
-      'sg-shenandoah'
     ],
     masteryCheck: 'A solo that chains bend, slide, and rest into one flowing voice.',
   },
@@ -5441,7 +5355,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Keep the version where the bend lands most naturally'
     ],
     libraryIds: [
-      'rf-minor-slide-lick-study'
     ],
     masteryCheck: 'A phrase with one well-placed bend that sounds chosen, not automatic.',
   },
@@ -5462,8 +5375,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Resolve to the new scale\'s root, hear the color — end the phrase on a chord tone when you can'
     ],
     libraryIds: [
-      'rf-natural-harmonics-study',
-      'sg-down-by-the-riverside'
     ],
     masteryCheck: 'A clean three-step sequence inside a scale you rarely play.',
   },
@@ -5549,8 +5460,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'One full pass through all three, then a keeper take'
     ],
     libraryIds: [
-      'sg-arkansas-traveler',
-      'sg-william-tell-motif-rossini-publi'
     ],
     masteryCheck: 'A complete solo built on one motif, opening and closing with it.',
   },
@@ -5571,7 +5480,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Write one keep and one fix for the next session — end the phrase on a chord tone when you can'
     ],
     libraryIds: [
-      'rf-palm-mute-chug-study',
       'sg-joy-to-the-world'
     ],
     masteryCheck: 'A keeper lead take that shows the week\'s tools in one honest pass.',
@@ -5593,7 +5501,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Alternate bend and pre-bend across four phrases — end the phrase on a chord tone when you can'
     ],
     libraryIds: [
-      'rf-minor-slide-lick-study'
     ],
     masteryCheck: 'A bend-vocabulary solo that sounds like a sung melody.',
   },
@@ -5614,7 +5521,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Two full climbs with a rest between them — end the phrase on a chord tone when you can'
     ],
     libraryIds: [
-      'rf-minor-slide-lick-study',
       'sg-greensleeves'
     ],
     masteryCheck: 'A 4-bar solo with one intentional sequence that resolves to silence.',
@@ -5704,7 +5610,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Record both and keep the clearer promise — keep going if you flub; mark it and finish'
     ],
     libraryIds: [
-      'sg-house-of-the-rising-sun',
       'sg-jingle-bells',
       'pr-andalu'
     ],
@@ -5773,8 +5678,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Play verse–bridge–verse to test contrast — keep going if you flub; mark it and finish'
     ],
     libraryIds: [
-      'sg-buffalo-gals',
-      'sg-she-ll-be-coming-round-the-mount',
       'pr-12bar'
     ],
     masteryCheck: 'Play the bridge eight times clean, then record one take you would keep.',
@@ -5796,8 +5699,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Record ending only — listen for ragged last hits'
     ],
     libraryIds: [
-      'sg-sailor-s-hornpipe',
-      'sg-shenandoah',
       'pr-1645'
     ],
     masteryCheck: 'Nail the ending button, then record one take you would keep.',
@@ -5820,7 +5721,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'sg-canon-in-d-pachelbel-theme-publi',
-      'sg-simple-gifts',
       'pr-andalu'
     ],
     masteryCheck: 'Make every transition glue, then record one take you would keep.',
@@ -5842,8 +5742,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Reject tempos that require shoulder tension — keep going if you flub; mark it and finish'
     ],
     libraryIds: [
-      'sg-william-tell-motif-rossini-publi',
-      'sg-down-by-the-riverside',
       'pr-6251'
     ],
     masteryCheck: 'Hold an honest tempo start to finish, then record one take you would keep.',
@@ -5865,8 +5763,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Make sure tempo stays flat when volume rises — keep going if you flub; mark it and finish'
     ],
     libraryIds: [
-      'sg-morning-mood-motif-grieg-public-',
-      'sg-the-parting-glass',
       'pr-145'
     ],
     masteryCheck: 'Play the dynamics map, then record one take you would keep.',
@@ -5889,7 +5785,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'sg-ode',
-      'sg-the-streets-of-laredo',
       'pr-12bar'
     ],
     masteryCheck: 'Play the whole form from memory without stopping, then record one take you would keep.',
@@ -5912,7 +5807,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'sg-oh-susanna',
-      'sg-swing-low-sweet-chariot',
       'pr-1645'
     ],
     masteryCheck: 'Practice recovering from a slip mid-song, then record one take you would keep.',
@@ -5935,7 +5829,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'sg-jingle-bells',
-      'sg-danny-boy-londonderry-air',
       'pr-andalu'
     ],
     masteryCheck: 'Play from a clean chart, then record one take you would keep.',
@@ -5980,8 +5873,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Log where you pulled away from the duet pocket — keep going if you flub; mark it and finish'
     ],
     libraryIds: [
-      'sg-this-old-man',
-      'sg-turkey-in-the-straw',
       'pr-145'
     ],
     masteryCheck: 'Duet with the recording in time, then record one take you would keep.',
@@ -6003,7 +5894,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'If collapse, return to thumb-only — keep going if you flub; mark it and finish'
     ],
     libraryIds: [
-      'sg-she-ll-be-coming-round-the-mount',
       'sg-twinkle',
       'rf-travis-pick-sketch-in-c'
     ],
@@ -6026,7 +5916,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       '16-bar run with pattern recognizability intact — keep going if you flub; mark it and finish'
     ],
     libraryIds: [
-      'sg-shenandoah',
       'sg-amazing-grace',
       'pr-1645'
     ],
@@ -6049,9 +5938,7 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Play the break under tempo until every note lands — flub, mark it, finish the form'
     ],
     libraryIds: [
-      'sg-simple-gifts',
       'sg-when-the-saints-go-marching-in',
-      'rf-minor-slide-lick-study'
     ],
     masteryCheck: 'Write and play the lead break, then record one take you would keep.',
   },
@@ -6072,7 +5959,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Record to check you\'re not talking over the call'
     ],
     libraryIds: [
-      'sg-down-by-the-riverside',
       'sg-mary-had-a-little-lamb',
       'pr-6251'
     ],
@@ -6095,7 +5981,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Note capo fret on chart in large digits — keep going if you flub; mark it and finish'
     ],
     libraryIds: [
-      'sg-the-parting-glass',
       'sg-london-bridge',
       'pr-145'
     ],
@@ -6118,7 +6003,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Time the mini-set roughly with a phone timer — note overruns'
     ],
     libraryIds: [
-      'sg-the-streets-of-laredo',
       'sg-happy-birthday',
       'pr-12bar'
     ],
@@ -6141,8 +6025,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Log stamina minutes without tension — keep going if you flub; mark it and finish'
     ],
     libraryIds: [
-      'sg-swing-low-sweet-chariot',
-      'sg-scarborough-fair',
       'pr-1645'
     ],
     masteryCheck: 'Play the full set without dropping, then record one take you would keep.',
@@ -6164,8 +6046,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'End with one medium take to contrast control — keep going if you flub; mark it and finish'
     ],
     libraryIds: [
-      'sg-danny-boy-londonderry-air',
-      'sg-home-on-the-range',
       'pr-andalu'
     ],
     masteryCheck: 'Play a quiet practice pass, then record one take you would keep.',
@@ -6188,7 +6068,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'sg-joy-to-the-world',
-      'sg-barbara-allen',
       'pr-6251'
     ],
     masteryCheck: 'Save one take worth keeping and write a single keep/fix note.',
@@ -6210,8 +6089,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Avoid the multi-issue spiral — fix one complaint per listen'
     ],
     libraryIds: [
-      'sg-turkey-in-the-straw',
-      'sg-wild-mountain-thyme',
       'pr-145'
     ],
     masteryCheck: 'Produce a kind keep sentence and one pencil fix, then apply the fix in a loop.',
@@ -6257,7 +6134,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'sg-brahms-lullaby',
-      'sg-house-of-the-rising-sun',
       'pr-1645'
     ],
     masteryCheck: 'Play with performance stance, then record one take you would keep.',
@@ -6279,7 +6155,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Film one clean start of the section for review — keep going if you flub; mark it and finish'
     ],
     libraryIds: [
-      'sg-the-entertainer-motif-joplin-pub',
       'sg-aura-lee',
       'pr-andalu'
     ],
@@ -6302,7 +6177,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Record the ending only until the last bar is solid'
     ],
     libraryIds: [
-      'sg-st-louis-blues-motif-handy-1914-',
       'sg-auld-lang-syne',
       'pr-6251'
     ],
@@ -6326,7 +6200,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'sg-drums',
-      'sg-buffalo-gals',
       'pr-145'
     ],
     masteryCheck: 'Stitch the medley cleanly, then record one take you would keep.',
@@ -6348,8 +6221,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Choose the style that serves lyrics/melody best today'
     ],
     libraryIds: [
-      'sg-camptown-races',
-      'sg-sailor-s-hornpipe',
       'pr-12bar'
     ],
     masteryCheck: 'Play it in the new style, then record one take you would keep.',
@@ -6371,7 +6242,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Note which articulations survived — keep going if you flub; mark it and finish'
     ],
     libraryIds: [
-      'sg-skip-to-my-lou',
       'sg-drums',
       'pr-1645'
     ],
@@ -6395,9 +6265,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'sg-fr-re-jacques',
-      'sg-camptown-races',
-      'rf-funk-chicka-study',
-      'rf-palm-mute-chug-study'
     ],
     masteryCheck: 'Clean up the mute noise, then record one take you would keep.',
   },
@@ -6418,8 +6285,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Remove lyrics; keep the dynamic shape — keep going if you flub; mark it and finish'
     ],
     libraryIds: [
-      'sg-go-tell-aunt-rhody',
-      'sg-skip-to-my-lou',
       'pr-6251'
     ],
     masteryCheck: 'Hit the lyric cues, then record one take you would keep.',
@@ -6443,7 +6308,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     libraryIds: [
       'sg-greensleeves',
       'sg-fr-re-jacques',
-      'rf-minor-slide-lick-study'
     ],
     masteryCheck: 'Lead with a count-in, then record one take you would keep.',
   },
@@ -6465,7 +6329,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'sg-red-river-valley',
-      'sg-go-tell-aunt-rhody',
       'pr-12bar'
     ],
     masteryCheck: 'Place the fermatas and holds, then record one take you would keep.',
@@ -6487,7 +6350,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'If collapse happens, less slow-down, more control'
     ],
     libraryIds: [
-      'sg-wayfaring-stranger',
       'sg-greensleeves',
       'pr-1645'
     ],
@@ -6510,7 +6372,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Return to normal without speeding the click sense'
     ],
     libraryIds: [
-      'sg-black-is-the-color',
       'sg-red-river-valley',
       'pr-andalu'
     ],
@@ -6533,8 +6394,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Great for final verse drama if song allows — keep going if you flub; mark it and finish'
     ],
     libraryIds: [
-      'sg-molly-malone',
-      'sg-wayfaring-stranger',
       'pr-6251'
     ],
     masteryCheck: 'Try the half-time feel, then record one take you would keep.',
@@ -6556,9 +6415,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Adopt simplification if consistency jumps — keep going if you flub; mark it and finish'
     ],
     libraryIds: [
-      'sg-careless-love',
-      'sg-black-is-the-color',
-      'rf-natural-harmonics-study'
     ],
     masteryCheck: 'Play the simplified harmony, then record one take you would keep.',
   },
@@ -6579,9 +6435,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Ornaments must survive performance tempo — keep going if you flub; mark it and finish'
     ],
     libraryIds: [
-      'sg-joshua-fit-the-battle-of-jericho',
-      'sg-molly-malone',
-      'rf-natural-harmonics-study'
     ],
     masteryCheck: 'Play the enriched harmony, then record one take you would keep.',
   },
@@ -6603,7 +6456,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'sg-silent-night',
-      'sg-careless-love',
       'pr-1645'
     ],
     masteryCheck: 'Play the bass motion arrangement, then record one take you would keep.',
@@ -6625,10 +6477,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Remove perc if form timing suffers — keep going if you flub; mark it and finish'
     ],
     libraryIds: [
-      'sg-i-ve-been-working-on-the-railroa',
-      'sg-joshua-fit-the-battle-of-jericho',
-      'rf-funk-chicka-study',
-      'rf-palm-mute-chug-study'
     ],
     masteryCheck: 'Add the percussion colors, then record one take you would keep.',
   },
@@ -6649,9 +6497,7 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Capture one idea that might transfer to standard'
     ],
     libraryIds: [
-      'sg-arkansas-traveler',
       'sg-silent-night',
-      'rf-natural-harmonics-study'
     ],
     masteryCheck: 'Try the open tuning taste, then record one take you would keep.',
   },
@@ -6673,8 +6519,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'sg-f-r-elise-motif-beethoven-public',
-      'sg-i-ve-been-working-on-the-railroa',
-      'rf-drop-d-power-study',
       'rf-power'
     ],
     masteryCheck: 'Try the drop D power color, then record one take you would keep.',
@@ -6696,8 +6540,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Apply to one song section slowly — keep going if you flub; mark it and finish'
     ],
     libraryIds: [
-      'sg-blue-danube-motif-strauss-public',
-      'sg-arkansas-traveler',
       'rf-travis-pick-sketch-in-c'
     ],
     masteryCheck: 'Play the Travis pattern pass, then record one take you would keep.',
@@ -6719,7 +6561,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Smile-test: record 30 seconds and keep only if it feels kind'
     ],
     libraryIds: [
-      'sg-maple-leaf-rag-motif-joplin-publ',
       'sg-ode',
       'rf-d-folk-pattern-study'
     ],
@@ -6813,7 +6654,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'sg-mary-had-a-little-lamb',
-      'sg-this-old-man',
       'pr-12bar'
     ],
     masteryCheck: 'Play at folk storytelling pace, then record one take you would keep.',
@@ -6836,7 +6676,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'sg-london-bridge',
-      'sg-she-ll-be-coming-round-the-mount',
       'rf-d-folk-pattern-study'
     ],
     masteryCheck: 'Lead the campfire loop, then record one take you would keep.',
@@ -6859,8 +6698,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'sg-happy-birthday',
-      'sg-shenandoah',
-      'rf-minor-slide-lick-study'
     ],
     masteryCheck: 'Play the solo performance shape, then record one take you would keep.',
   },
@@ -6881,8 +6718,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'One keep take with the click — stop when form is honest'
     ],
     libraryIds: [
-      'sg-scarborough-fair',
-      'sg-simple-gifts',
       'pr-6251'
     ],
     masteryCheck: 'Play the metronome-polished pass, then record one take you would keep.',
@@ -6904,8 +6739,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Aim human, not sloppy — small timing lean is fine; rushing is not'
     ],
     libraryIds: [
-      'sg-home-on-the-range',
-      'sg-down-by-the-riverside',
       'pr-145'
     ],
     masteryCheck: 'Play the humanized pass off the metronome, then record one take you would keep.',
@@ -6927,8 +6760,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Debrief: what ritual helps next time? — keep going if you flub; mark it and finish'
     ],
     libraryIds: [
-      'sg-barbara-allen',
-      'sg-the-parting-glass',
       'pr-12bar'
     ],
     masteryCheck: 'Run the nerves simulation, then record one take you would keep.',
@@ -6950,8 +6781,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Log BPM and capo for each song so tomorrow starts faster'
     ],
     libraryIds: [
-      'sg-wild-mountain-thyme',
-      'sg-the-streets-of-laredo',
       'pr-1645'
     ],
     masteryCheck: 'Start the second song cleanly, then record one take you would keep.',
@@ -6974,7 +6803,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'sg-drunken-sailor',
-      'sg-swing-low-sweet-chariot',
       'pr-andalu'
     ],
     masteryCheck: 'Start the third song cleanly, then record one take you would keep.',
@@ -6996,8 +6824,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Note what feels easier than month one — keep going if you flub; mark it and finish'
     ],
     libraryIds: [
-      'sg-house-of-the-rising-sun',
-      'sg-danny-boy-londonderry-air',
       'pr-6251'
     ],
     masteryCheck: 'Swap vehicles, then record one take you would keep.',
@@ -7043,7 +6869,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'sg-auld-lang-syne',
-      'sg-turkey-in-the-straw',
       'pr-12bar'
     ],
     masteryCheck: 'Use the new-song intake method, then record one take you would keep.',
@@ -7065,7 +6890,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Mark phrase breaths on the chart where you actually inhale'
     ],
     libraryIds: [
-      'sg-buffalo-gals',
       'sg-twinkle',
       'pr-1645'
     ],
@@ -7088,7 +6912,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Reintegrate the chunk into full sections at a kind tempo'
     ],
     libraryIds: [
-      'sg-sailor-s-hornpipe',
       'sg-amazing-grace',
       'pr-andalu'
     ],
@@ -7134,7 +6957,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Identify which hand caused yesterday\'s errors — keep going if you flub; mark it and finish'
     ],
     libraryIds: [
-      'sg-william-tell-motif-rossini-publi',
       'sg-mary-had-a-little-lamb',
       'pr-145'
     ],
@@ -7157,7 +6979,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Return to guitar and play once slowly — keep going if you flub; mark it and finish'
     ],
     libraryIds: [
-      'sg-morning-mood-motif-grieg-public-',
       'sg-london-bridge',
       'pr-12bar'
     ],
@@ -7204,7 +7025,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'sg-oh-susanna',
-      'sg-scarborough-fair',
       'pr-andalu'
     ],
     masteryCheck: 'Review the audio take, then record one take you would keep.',
@@ -7227,7 +7047,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'sg-jingle-bells',
-      'sg-home-on-the-range',
       'pr-6251'
     ],
     masteryCheck: 'Share with a peer if you like, then record one take you would keep.',
@@ -7250,7 +7069,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'sg-row-row-row-your-boat',
-      'sg-barbara-allen',
       'pr-145'
     ],
     masteryCheck: 'Teach a section aloud, then record one take you would keep.',
@@ -7272,8 +7090,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Consistency score beats complexity score — keep going if you flub; mark it and finish'
     ],
     libraryIds: [
-      'sg-this-old-man',
-      'sg-wild-mountain-thyme',
       'pr-12bar'
     ],
     masteryCheck: 'Play the simplified version 5 clean times, then record one take you would keep.',
@@ -7295,7 +7111,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Abort ornaments if time wobbles — plain notes win on show week'
     ],
     libraryIds: [
-      'sg-she-ll-be-coming-round-the-mount',
       'sg-drunken-sailor',
       'pr-1645'
     ],
@@ -7318,9 +7133,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Keep lick slower than surrounding ego — keep going if you flub; mark it and finish'
     ],
     libraryIds: [
-      'sg-shenandoah',
-      'sg-house-of-the-rising-sun',
-      'rf-minor-slide-lick-study'
     ],
     masteryCheck: 'Place the signature lick, then record one take you would keep.',
   },
@@ -7341,7 +7153,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Feel how chorus hits harder after air — keep going if you flub; mark it and finish'
     ],
     libraryIds: [
-      'sg-simple-gifts',
       'sg-aura-lee',
       'pr-6251'
     ],
@@ -7364,7 +7175,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'If noise creeps, freeze longer before counting — keep going if you flub; mark it and finish'
     ],
     libraryIds: [
-      'sg-down-by-the-riverside',
       'sg-auld-lang-syne',
       'pr-145'
     ],
@@ -7387,8 +7197,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Video the stillness once after the last hit — no string noise'
     ],
     libraryIds: [
-      'sg-the-parting-glass',
-      'sg-buffalo-gals',
       'pr-12bar'
     ],
     masteryCheck: 'Practice the cold ending, then record one take you would keep.',
@@ -7410,8 +7218,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Notate the tag ending on your chart before playing'
     ],
     libraryIds: [
-      'sg-the-streets-of-laredo',
-      'sg-sailor-s-hornpipe',
       'pr-1645'
     ],
     masteryCheck: 'Practice the tag ending, then record one take you would keep.',
@@ -7433,7 +7239,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Mark optional on chart so you can skip live — keep going if you flub; mark it and finish'
     ],
     libraryIds: [
-      'sg-swing-low-sweet-chariot',
       'sg-drums',
       'pr-andalu'
     ],
@@ -7456,8 +7261,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Abort if intonation or tempo fails — keep going if you flub; mark it and finish'
     ],
     libraryIds: [
-      'sg-danny-boy-londonderry-air',
-      'sg-camptown-races',
       'pr-6251'
     ],
     masteryCheck: 'Play the modulation walkup, then record one take you would keep.',
@@ -7480,7 +7283,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'sg-joy-to-the-world',
-      'sg-skip-to-my-lou',
       'pr-12bar',
       'rf-blues-sh'
     ],
@@ -7503,9 +7305,7 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Make the contrast obvious enough a friend would notice cold'
     ],
     libraryIds: [
-      'sg-turkey-in-the-straw',
       'sg-fr-re-jacques',
-      'rf-minor-slide-lick-study'
     ],
     masteryCheck: 'Play the breakdown section, then record one take you would keep.',
   },
@@ -7527,7 +7327,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'sg-minuet-in-g-bach-public-domain',
-      'sg-go-tell-aunt-rhody',
       'pr-1645'
     ],
     masteryCheck: 'Play the final chorus plus, then record one take you would keep.',
@@ -7572,7 +7371,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Then song A end → bridge → song B start — keep going if you flub; mark it and finish'
     ],
     libraryIds: [
-      'sg-the-entertainer-motif-joplin-pub',
       'sg-red-river-valley',
       'pr-6251'
     ],
@@ -7595,8 +7393,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Close journal — avoid endless planning — keep going if you flub; mark it and finish'
     ],
     libraryIds: [
-      'sg-st-louis-blues-motif-handy-1914-',
-      'sg-wayfaring-stranger',
       'pr-145'
     ],
     masteryCheck: 'Journal the repertoire wins, then record one take you would keep.',
@@ -7619,7 +7415,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'sg-drums',
-      'sg-black-is-the-color',
       'pr-12bar'
     ],
     masteryCheck: 'Decide the goal tempo, then record one take you would keep.',
@@ -7641,8 +7436,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Log the ending BPM you can play cleanly today — keep going if you flub; mark it and finish'
     ],
     libraryIds: [
-      'sg-camptown-races',
-      'sg-molly-malone',
       'pr-1645'
     ],
     masteryCheck: 'Stay loyal to the practice tempo, then record one take you would keep.',
@@ -7664,8 +7457,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'After the take, note whether it felt kind — not only correct'
     ],
     libraryIds: [
-      'sg-skip-to-my-lou',
-      'sg-careless-love',
       'pr-andalu'
     ],
     masteryCheck: 'Try the performance tempo with courage, then record one take you would keep.',
@@ -7688,7 +7479,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'sg-fr-re-jacques',
-      'sg-joshua-fit-the-battle-of-jericho',
       'pr-6251'
     ],
     masteryCheck: 'Accept the error budget, then record one take you would keep.',
@@ -7710,7 +7500,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Use the smile-and-breathe reset in the next full run on purpose'
     ],
     libraryIds: [
-      'sg-go-tell-aunt-rhody',
       'sg-silent-night',
       'pr-145'
     ],
@@ -7734,7 +7523,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'sg-greensleeves',
-      'sg-i-ve-been-working-on-the-railroa',
       'pr-12bar'
     ],
     masteryCheck: 'Play the minimal stage plot, then record one take you would keep.',
@@ -7757,7 +7545,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'sg-red-river-valley',
-      'sg-arkansas-traveler',
       'pr-1645'
     ],
     masteryCheck: 'Run the gear check ritual, then record one take you would keep.',
@@ -7779,7 +7566,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Never accept \'close enough\' before a keep take — keep going if you flub; mark it and finish'
     ],
     libraryIds: [
-      'sg-wayfaring-stranger',
       'sg-ode',
       'pr-andalu'
     ],
@@ -7802,7 +7588,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Adjust the set if you are over time budget — cut kindly'
     ],
     libraryIds: [
-      'sg-black-is-the-color',
       'sg-oh-susanna',
       'pr-6251'
     ],
@@ -7825,7 +7610,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Avoid undecided hovering endings — keep going if you flub; mark it and finish'
     ],
     libraryIds: [
-      'sg-molly-malone',
       'sg-jingle-bells',
       'pr-145'
     ],
@@ -7848,7 +7632,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Notes on transition friction only — keep going if you flub; mark it and finish'
     ],
     libraryIds: [
-      'sg-careless-love',
       'sg-row-row-row-your-boat',
       'pr-12bar'
     ],
@@ -7871,8 +7654,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Log total focused minutes for this session — keep going if you flub; mark it and finish'
     ],
     libraryIds: [
-      'sg-joshua-fit-the-battle-of-jericho',
-      'sg-this-old-man',
       'pr-1645'
     ],
     masteryCheck: 'Play a three-song mini-set with intentional order and surviving stamina.',
@@ -7895,7 +7676,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'sg-silent-night',
-      'sg-she-ll-be-coming-round-the-mount',
       'pr-andalu'
     ],
     masteryCheck: 'Play a full run with notes, then record one take you would keep.',
@@ -7917,8 +7697,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Don\'t shame rough spots — schedule loops for them tomorrow'
     ],
     libraryIds: [
-      'sg-i-ve-been-working-on-the-railroa',
-      'sg-shenandoah',
       'pr-6251'
     ],
     masteryCheck: 'Finish a no-chart run using recovery, then mark only true danger spots.',
@@ -7940,8 +7718,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Celebrate finishing energy more than perfect note scores'
     ],
     libraryIds: [
-      'sg-arkansas-traveler',
-      'sg-simple-gifts',
       'pr-145'
     ],
     masteryCheck: 'Complete a dress-rehearsal take under performance rules at committed tempo.',
@@ -7964,7 +7740,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'sg-f-r-elise-motif-beethoven-public',
-      'sg-down-by-the-riverside',
       'pr-12bar'
     ],
     masteryCheck: 'Do the pre-show light pass, then record one take you would keep.',
@@ -7986,8 +7761,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Pick lowest section for extra loops — keep going if you flub; mark it and finish'
     ],
     libraryIds: [
-      'sg-blue-danube-motif-strauss-public',
-      'sg-the-parting-glass',
       'pr-1645'
     ],
     masteryCheck: 'Play the sections cleanly, then record one take you would keep.',
@@ -8009,8 +7782,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
       'Full song once to verify seams hold — keep going if you flub; mark it and finish'
     ],
     libraryIds: [
-      'sg-maple-leaf-rag-motif-joplin-publ',
-      'sg-the-streets-of-laredo',
       'pr-andalu'
     ],
     masteryCheck: 'Play the transitions cleanly, then record one take you would keep.',
@@ -8033,7 +7804,6 @@ const DEEP_LESSONS: Record<number, DeepLessonSeed> = {
     ],
     libraryIds: [
       'sg-twinkle',
-      'sg-swing-low-sweet-chariot',
       'pr-6251'
     ],
     masteryCheck: 'Complete a full story run with recovery rules and kind written notes after.',

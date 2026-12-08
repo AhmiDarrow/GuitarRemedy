@@ -320,7 +320,10 @@ pub fn chord_pitch_classes(root_pc: i32, chord_id: &str) -> Vec<i32> {
 /// Chord-symbol quality text → chord id.
 pub fn resolve_chord_id(quality: &str) -> &'static str {
     let quality = if quality.is_empty() { "maj" } else { quality };
-    let q = quality.trim().to_lowercase();
+    // A capital M alone means major ("M7"); lower-casing would make it minor.
+    let raw = quality.trim();
+    let major_m = raw.starts_with('M') && !matches!(raw.chars().nth(1), Some('a' | 'i' | 'A' | 'I'));
+    let q = if major_m { format!("maj{}", &raw[1..]) } else { raw.to_owned() }.to_lowercase();
     match q.as_str() {
         "" | "maj" | "major" | "△" => return "maj",
         "m" | "min" | "minor" | "-" => return "min",
@@ -341,6 +344,12 @@ pub fn resolve_chord_id(quality: &str) -> &'static str {
         _ => {}
     }
     // Prefix match for symbols like "maj7#11" or "m7b9", in this order.
+    if let Some(rest) = q.strip_prefix("major").or_else(|| q.strip_prefix("maj")) {
+        return if ["7", "9", "11", "13"].iter().any(|n| rest.starts_with(n)) { "maj7" } else { "maj" };
+    }
+    if q.starts_with("11") || q.starts_with("13") {
+        return "7";
+    }
     const PREFIXES: [(&[&str], &str); 13] = [
         (&["maj7", "major7"], "maj7"),
         (&["m7b5", "min7b5", "ø"], "m7b5"),
@@ -859,5 +868,9 @@ pub fn interval_name(semitones: i32) -> &'static str {
         "Minor 7th",
         "Major 7th",
     ];
+    // Twelve semitones up is an octave, not a unison.
+    if semitones != 0 && semitones % 12 == 0 {
+        return "Octave";
+    }
     NAMES[pitch_class(semitones) as usize]
 }

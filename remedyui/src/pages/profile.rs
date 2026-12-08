@@ -31,6 +31,7 @@ pub fn build(cx: &Cx, _route: &Route) -> El {
         if n.is_empty() { tr.tx("Player") } else { n }
     };
 
+    let day = cx.clone();
     let hero = card(ui)
         .child(eyebrow(ui, tr.tx("You")))
         .child(w::heading(ui, 1, name).data_text())
@@ -50,7 +51,7 @@ pub fn build(cx: &Cx, _route: &Route) -> El {
         .gap(u * 3.0)
         .fill_width()
         .child(stat(ui, tr.tx("Streak"), move || {
-            tr.fx("{n}d", &[("n", s.app.with(|a| a.streak).to_string())])
+            tr.fx("{n}d", &[("n", s.app.with(|a| a.streak_on(&day.today())).to_string())])
         }))
         .child(stat(ui, tr.tx("Day"), move || current().to_string()))
         .child(stat(ui, tr.tx("Done"), move || completed().to_string()))

@@ -15,6 +15,7 @@ import {
   NOTE_NAMES,
   STANDARD_TUNING,
   chordPitchClasses,
+  degreeOf,
   frettingForPcs,
   getScale,
   intervalName,
@@ -247,6 +248,38 @@ function chordSymbolToShapeKey(chord: string): string | null {
   return OPEN_CHORD_SHAPES[chord] ? chord : null
 }
 
+/** Pitch classes in order from the root, as a scale or chord is spelled. */
+function fromRoot(pcs: number[], rootPc: number): number[] {
+  return [...pcs].sort((a, b) => ((a - rootPc + 12) % 12) - ((b - rootPc + 12) % 12))
+}
+
+const FLAT_NAMES = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'] as const
+
+/** A note's name as the scale or chord spells it: a flat on a flat degree (b2, b3, b5, b6, b7). */
+function spellPc(pc: number, flatDegree: boolean): string {
+  return flatDegree ? FLAT_NAMES[pc] : pcToName(pc)
+}
+
+/** Chord tones from the root; b3, b5 and b7 (and b9) are spelled as flats. */
+function spellChord(pcs: number[], rootPc: number): string {
+  return fromRoot(pcs, rootPc)
+    .map((pc) => spellPc(pc, [1, 3, 6, 10].includes((pc - rootPc + 12) % 12)))
+    .join(' · ')
+}
+
+/**
+ * Whether a lesson names a key ("… in G", "over G") or a scale root ("G major pentatonic")
+ * other than `root`.
+ */
+export function namesAnotherRoot(title: string, text: string, root: string): boolean {
+  const named = [
+    ...title.matchAll(/\b(?:[Ii]n|[Oo]ver) ([A-G][#b]?)\b/g),
+    // Pentatonics only: a mode lesson may rightly name its parent major scale.
+    ...text.matchAll(/\b([a-g][#b]?) (?:major|minor) (?:pentatonic|pent)\b/g),
+  ].map((m) => m[1].charAt(0).toUpperCase() + m[1].slice(1))
+  return named.length > 0 && !named.includes(root)
+}
+
 /** Resolve a diagram spec into drawable dots + claimed pitch classes. */
 export function resolveLessonDiagram(spec: LessonDiagramSpec): ResolvedLessonDiagram {
   const openLabels = [...OPEN_LABELS_LOW_TO_HIGH]
@@ -293,7 +326,8 @@ export function resolveLessonDiagram(spec: LessonDiagramSpec): ResolvedLessonDia
       break
     }
     case 'interval': {
-      const st = ((spec.semitones ?? 7) % 12 + 12) % 12
+      const asked = spec.semitones ?? 7
+      const st = asked === 12 ? 12 : ((asked % 12) + 12) % 12
       const root = spec.root ?? 'C'
       const rootPc = noteToPc(root)
       const otherPc = (rootPc + st) % 12
@@ -327,8 +361,9 @@ export function resolveLessonDiagram(spec: LessonDiagramSpec): ResolvedLessonDia
         const parsed = parseChordSymbol(shapeKey) ?? parseChordSymbol(chordRaw)
         if (parsed) {
           const expect = chordPitchClasses(parsed.root, parsed.chordId).slice().sort((a, b) => a - b)
-          notes.push(`${shapeKey}: pitch classes ${claimedPcs.map(pcToName).join(' · ')}`)
-          notes.push(`Theory chord tones: ${expect.map(pcToName).join(' · ')}`)
+          const from = noteToPc(parsed.root)
+          notes.push(`${shapeKey}: pitch classes ${spellChord(claimedPcs, from)}`)
+          notes.push(`Theory chord tones: ${spellChord(expect, from)}`)
         } else {
           notes.push(`${shapeKey} open shape (standard tuning)`)
         }
@@ -353,7 +388,7 @@ export function resolveLessonDiagram(spec: LessonDiagramSpec): ResolvedLessonDia
               }
             })
           notes.push(`${chordRaw}: engine fretting (standard tuning, frets 0–${frets})`)
-          notes.push(`Tones: ${claimedPcs.map(pcToName).join(' · ')}`)
+          notes.push(`Tones: ${spellChord(claimedPcs, rootPc)}`)
         } else {
           notes.push(`Unknown chord “${chordRaw}” — no diagram dots.`)
         }
@@ -363,16 +398,23 @@ export function resolveLessonDiagram(spec: LessonDiagramSpec): ResolvedLessonDia
     case 'power_chord': {
       const root = spec.root ?? 'E'
       const rootPc = noteToPc(root)
-      // Root on A string (theory string 1) movable power: root + 2 frets on D = fifth
-      const rootFret = (rootPc - noteToPc('A') + 12) % 12
-      const fifthFret = rootFret + 2
+      // The root on the low E or the A string, whichever is nearer the nut; the fifth is two
+      // frets up on the next string.
+      const onE = (rootPc - noteToPc('E') + 12) % 12
+      const onA = (rootPc - noteToPc('A') + 12) % 12
+      const rootString = onE <= onA ? 0 : 1
+      const rootFret = Math.min(onE, onA)
       dots = [
-        { string: 1, fret: rootFret, label: 'R', isRoot: true },
-        { string: 2, fret: fifthFret, label: '5' },
+        { string: rootString, fret: rootFret, label: 'R', isRoot: true },
+        { string: rootString + 1, fret: rootFret + 2, label: '5' },
       ]
       claimedPcs = [rootPc, (rootPc + 7) % 12].sort((a, b) => a - b)
       notes.push(`Power chord ${root}5 = root + perfect fifth (no 3rd → not major/minor).`)
-      notes.push('Shape moves as a block; keep one-finger barre or 1+3 fingering.')
+      notes.push(
+        rootFret === 0
+          ? 'The root is the open string; one finger holds the fifth.'
+          : 'The shape moves as a block: first finger on the root, third finger on the fifth.',
+      )
       break
     }
     case 'scale_tones': {
@@ -400,7 +442,11 @@ export function resolveLessonDiagram(spec: LessonDiagramSpec): ResolvedLessonDia
           })
         }
       }
-      notes.push(`${root} ${scale.name}: ${claimedPcs.map(pcToName).join(' · ')}`)
+      notes.push(
+        `${root} ${scale.name}: ${fromRoot(claimedPcs, rootPc)
+          .map((pc) => spellPc(pc, degreeOf(pc, rootPc, scale)?.startsWith('b') ?? false))
+          .join(' · ')}`,
+      )
       notes.push(`Degrees: ${scale.degrees.join(' ')}`)
       break
     }
@@ -418,7 +464,12 @@ export function resolveLessonDiagram(spec: LessonDiagramSpec): ResolvedLessonDia
       ]
       for (const f of forms) {
         const fret = (rootPc - f.open + 12) % 12
-        notes.push(`${f.name}: root near fret ${fret === 0 ? 'open / 12' : fret}`)
+        const shape = f.name.charAt(0)
+        notes.push(
+          fret === 0
+            ? `${f.name}: the open ${shape} chord shape itself`
+            : `${f.name}: the open ${shape} chord shape moved up ${fret} fret${fret === 1 ? '' : 's'}`,
+        )
       }
       claimedPcs = [rootPc]
       dots = []
@@ -578,8 +629,25 @@ function chordAppearsInChordList(key: string, lessonNorm: string): boolean {
   return false
 }
 
+/** Note names that are not chords: string names ("the A, D and G strings") and bass walks ("bass G-A-B-C"). */
+const NOTE_NAME = '[A-Ga-g][#b]?'
+const STRING_NAMES_RE = new RegExp(
+  `\\b${NOTE_NAME}(?:(?:\\s*[,/]\\s*(?:(?:and|or)\\s+)?|\\s+(?:and|or)\\s+)${NOTE_NAME})*\\s+strings?\\b`,
+  'g',
+)
+const BASS_WALK_RE = new RegExp(`\\bbass\\s+(?:line\\s+|notes?\\s+)?${NOTE_NAME}(?:\\s*-\\s*${NOTE_NAME})+\\b`, 'gi')
+
+export function stripNoteNameLists(text: string): string {
+  return text.replace(/[–—]/g, '-').replace(STRING_NAMES_RE, ' ').replace(BASS_WALK_RE, ' ')
+}
+
+/**
+ * `lessonText` must keep its case: the A and B7 rules need a capital letter, so "a shape" and the
+ * scale degree "b7" are not chords.
+ */
 export function lessonTeachesOpenChord(symbol: string, lessonText: string): boolean {
-  const n = normalizeLessonMatchText(lessonText)
+  const raw = stripNoteNameLists(lessonText)
+  const n = normalizeLessonMatchText(raw)
   const sym = symbol.trim()
   const key = sym.toLowerCase()
 
@@ -640,7 +708,7 @@ export function lessonTeachesOpenChord(symbol: string, lessonText: string): bool
   if (key === 'a7') return /\ba7\b/.test(n)
   if (key === 'e7') return /\be7\b/.test(n)
   if (key === 'c7') return /\bc7\b/.test(n)
-  if (key === 'b7') return /\bb7\b/.test(n)
+  if (key === 'b7') return /\bB7\b/.test(raw)
 
   // Open majors — require shape language, not a letter inside "notes E G B"
   // Never match bare "a chord" / "e chord" as English "a chord" (any chord).
@@ -663,12 +731,11 @@ export function lessonTeachesOpenChord(symbol: string, lessonText: string): bool
   }
   if (key === 'a') {
     return (
-      /\ba major\b/.test(n) ||
-      /(^|[^a-z])open a\b/.test(n) ||
-      /(^|[^a-z])a maj\b/.test(n) ||
-      /(?<![a-z0-9/#])a shape\b/.test(n) ||
-      /(^|[^a-z])open a chord\b/.test(n) ||
-      /(^|[^a-z])a major chord\b/.test(n) ||
+      // Capital A only: "a major root", "a shape", "open a 4-bar phrase" are English.
+      /\bA major\b/.test(raw) ||
+      /(^|[^A-Za-z])[Oo]pen A\b/.test(raw) ||
+      /(^|[^A-Za-z])A maj\b/.test(raw) ||
+      /(?<![A-Za-z0-9/#])A shape\b/.test(raw) ||
       /\ba-d-e\b/.test(n) ||
       /\ba d e\b/.test(n) ||
       /(^|[^a-z])a\s*&\s*e\b/.test(n) ||
@@ -676,8 +743,6 @@ export function lessonTeachesOpenChord(symbol: string, lessonText: string): bool
       /\b[de]\s*[|→>]+\s*a\b/.test(n) ||
       /\b(d|e|em|am|g)\s*(?:[|→>,/-]+|\s+to\s+)\s*a\b/.test(n) ||
       /\ba\s*(?:[|→>,/-]+|\s+to\s+)\s*(d|e|em|am|g)\b/.test(n) ||
-      /\bform (an? )?open a\b/.test(n) ||
-      /\bbuild open a\b/.test(n) ||
       chordAppearsInChordList('a', n)
     )
   }
@@ -794,7 +859,7 @@ export function libraryDiagramMatchesLesson(libraryId: string, lessonText: strin
     'ch-b7': 'B7',
   }
   const chordSym = chordLib[libraryId]
-  if (chordSym) return lessonTeachesOpenChord(chordSym, n)
+  if (chordSym) return lessonTeachesOpenChord(chordSym, lessonText)
 
   const scaleRules: Record<string, RegExp> = {
     'sc-pent-min': /minor pent|pentatonic minor|pent box|box 1|a minor pent/,
@@ -829,9 +894,8 @@ export function diagramsForLesson(input: {
   libraryIds?: string[]
 }): LessonDiagramSpec[] {
   // Teaching copy only — never join libraryIds (ids like ch-a7 self-match).
-  const text = [input.title, ...input.goals, ...input.drills, input.theoryBite]
-    .join(' ')
-    .toLowerCase()
+  const rawText = [input.title, ...input.goals, ...input.drills, input.theoryBite].join(' ')
+  const text = rawText.toLowerCase()
   const out: LessonDiagramSpec[] = []
   const add = (spec: LessonDiagramSpec) => {
     out.push(spec)
@@ -841,7 +905,8 @@ export function diagramsForLesson(input: {
   for (const lid of input.libraryIds ?? []) {
     const base = LIBRARY_DIAGRAMS[lid]
     if (!base) continue
-    if (!libraryDiagramMatchesLesson(lid, text)) continue
+    if (!libraryDiagramMatchesLesson(lid, rawText)) continue
+    if (base.kind === 'scale_tones' && base.root && namesAnotherRoot(input.title, text, base.root)) continue
     add({
       ...base,
       id: `day${input.day}-lib-${lid}`,
@@ -894,12 +959,13 @@ export function diagramsForLesson(input: {
     { chord: 'C7', title: 'Open C7' },
   ]
   for (const hit of chordHits) {
-    if (!lessonTeachesOpenChord(hit.chord, text)) continue
+    if (!lessonTeachesOpenChord(hit.chord, rawText)) continue
     add({
       id: `day${input.day}-chord-${hit.chord}`,
       kind: 'chord_shape',
       title: hit.title,
-      caption: `${hit.chord} open shape · standard tuning.`,
+      // The F shape is a full barre, not an open shape.
+      caption: hit.chord === 'F' ? undefined : `${hit.chord} open shape · standard tuning.`,
       chord: hit.chord,
       frets: 5,
     })
@@ -925,7 +991,11 @@ export function diagramsForLesson(input: {
       id: `day${input.day}-power`,
       kind: 'power_chord',
       title: `Power chord ${rootNote}5`,
-      caption: 'Root + fifth only — movable shape.',
+      // E5 and A5 sit on an open string: they do not move as a block.
+      caption:
+        rootNote === 'E' || rootNote === 'A'
+          ? `${rootNote}5 open shape · standard tuning.`
+          : 'Root + fifth only — movable shape.',
       root: rootNote,
       frets: 12,
     })
@@ -949,6 +1019,8 @@ export function diagramsForLesson(input: {
   ]
   for (const hit of scaleHits) {
     if (!hit.re.test(text)) continue
+    // A lesson that names its own key or root gets no neck in another one.
+    if (namesAnotherRoot(input.title, text, hit.root)) continue
     // Basics phase: only allow scale necks when the day is clearly a scale/lead-map lesson
     if (input.phase === 'basics' || input.day < 76) {
       const teachesScale =
@@ -979,27 +1051,52 @@ export function diagramsForLesson(input: {
       frets: input.phase === 'scales' || input.phase === 'lead' ? 12 : 5,
     })
   }
+  // Two necks of the same seven notes (A natural minor beside D Dorian): keep only the one the
+  // title names; the other is a comparison in words, and its root would be the wrong one.
+  const titleLower = input.title.toLowerCase()
+  const namedInTitle = (s: LessonDiagramSpec) =>
+    scaleHits.some((h) => h.scaleId === s.scaleId && h.re.test(titleLower))
+  const pcKey = (s: LessonDiagramSpec) =>
+    s.kind === 'scale_tones' && s.root && s.scaleId
+      ? [...scalePitchClasses(s.root, s.scaleId)].sort((a, b) => a - b).join(',')
+      : ''
+  for (let i = out.length - 1; i >= 0; i--) {
+    const s = out[i]
+    const key = pcKey(s)
+    if (!key || namedInTitle(s)) continue
+    if (out.some((o) => o !== s && o.root !== s.root && pcKey(o) === key && namedInTitle(o))) out.splice(i, 1)
+  }
 
   // --- Intervals ---
-  if (/interval|semitone|whole step|half step|octave|perfect fifth|third/.test(text)) {
-    let st = 7
-    if (/half step|semitone|minor 2/.test(text)) st = 1
-    else if (/whole step|major 2/.test(text)) st = 2
-    else if (/minor 3|b3/.test(text)) st = 3
-    else if (/major 3/.test(text)) st = 4
+  // "Third" the interval, not the third finger, string or song.
+  const thirds = /\bthirds?\b(?! (?:finger|string|song|chord|fret|time|bar|beat))|\b3rds?\b/.test(text)
+  const minorThird = /minor 3|minor third|flat[- ]3|flat third|\bb3\b/.test(text)
+  const majorThird = /major 3|major third/.test(text)
+  if (/interval|semitone|whole[- ]step|half[- ]step|octave|perfect fifth/.test(text) || thirds) {
+    // Only an interval the lesson names exactly. A day about thirds of chords ("Targeting 3rds"),
+    // both thirds at once, or "intervals" at large get no picture: one drawn from E would be a guess.
+    const thirdsDay = /\bthirds?\b|\b3rds?\b/.test(titleLower)
+    let st = 0
+    if ((thirdsDay && !minorThird && !majorThird) || (minorThird && majorThird)) st = 0
+    else if (/half[- ]step|semitone|minor 2/.test(text)) st = 1
+    else if (/whole[- ]step|major 2/.test(text)) st = 2
+    else if (minorThird) st = 3
+    else if (majorThird) st = 4
     else if (/fourth|perfect 4/.test(text)) st = 5
     else if (/tritone|#4|b5/.test(text)) st = 6
     else if (/fifth|perfect 5/.test(text)) st = 7
     else if (/octave/.test(text)) st = 12
-    add({
-      id: `day${input.day}-interval-${st}`,
-      kind: 'interval',
-      title: intervalName(st % 12 === 0 && st > 0 ? 0 : st),
-      caption: 'Measured on one string — each fret is one semitone.',
-      root: 'E',
-      semitones: st === 12 ? 12 : st,
-      frets: 12,
-    })
+    if (st > 0) {
+      add({
+        id: `day${input.day}-interval-${st}`,
+        kind: 'interval',
+        title: intervalName(st),
+        caption: 'Measured on one string — each fret is one semitone.',
+        root: 'E',
+        semitones: st,
+        frets: 12,
+      })
+    }
   }
 
   // --- Rhythm ---
@@ -1014,7 +1111,8 @@ export function diagramsForLesson(input: {
   }
 
   // --- CAGED ---
-  if (/caged|barre|movable shape|cage /.test(text)) {
+  // Not on plain barre days: a C-major CAGED map says nothing about an F or Bm barre.
+  if (/caged|movable shape|cage /.test(text)) {
     add({
       id: `day${input.day}-caged`,
       kind: 'caged_map',

@@ -330,7 +330,7 @@ impl Tuner {
     /// `calibrateNoiseFloor(1)`: a second of the room sets the noise gate.
     fn calibrate(&self) {
         if !self.live.get_untracked().unwrap_or(false) {
-            self.error.set(Some(self.cx.tr.tx("Start the mic first, then calibrate in a quiet room.")));
+            self.error.set(Some(self.cx.tr.tx("Press Listen first, then press Quiet room.")));
             return;
         }
         put(self.calibrating, true);
@@ -626,7 +626,7 @@ pub fn panel(cx: &Cx) -> El {
             if ts.live.get() {
                 if ts.calibrating.get() { tr.tx("Stay quiet — sampling room…") } else { tr.tx("Play a sustained note…") }
             } else {
-                tr.tx("Start mic to tune")
+                tr.tx("Press Listen to tune")
             }
         } else if ts.in_tune() {
             tr.tx("In tune")

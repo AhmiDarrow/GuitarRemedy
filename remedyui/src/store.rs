@@ -33,12 +33,27 @@ impl Files {
         serde_json::from_str(&text).ok()
     }
 
+    /// Copies a file that no longer reads to `<key>.damaged.json`, before it is written over.
+    pub fn keep_damaged(&self, key: &str) {
+        if let (Some(from), Some(dir)) = (self.path(key), self.0.as_ref()) {
+            let _ = std::fs::copy(from, dir.join(format!("{key}.damaged.json")));
+        }
+    }
+
     pub fn write(&self, key: &str, text: &str) -> std::io::Result<()> {
         let no_dir = || std::io::Error::new(std::io::ErrorKind::NotFound, "no data folder");
         let dir = self.0.as_ref().ok_or_else(no_dir)?;
         std::fs::create_dir_all(dir)?;
         let temp = dir.join(format!("{key}.json.tmp"));
-        std::fs::write(&temp, text)?;
+        {
+            use std::io::Write as _;
+            let mut file = std::fs::File::create(&temp)?;
+            file.write_all(text.as_bytes())?;
+            // On the disk before it takes the old file's place: a power cut keeps one of the two.
+            if key == APP || key == USER_TABS {
+                file.sync_all()?;
+            }
+        }
         std::fs::rename(&temp, dir.join(format!("{key}.json"))).inspect_err(|_| {
             let _ = std::fs::remove_file(&temp);
         })

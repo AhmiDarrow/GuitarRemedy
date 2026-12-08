@@ -300,7 +300,11 @@ impl Lib {
 
     /// `setSearchParams`: a new address for the same page, its state kept.
     fn go(&self, path: &str) {
-        self.keep();
+        // Pushing the address already shown does nothing, and what was kept would wait for a
+        // later, unrelated visit.
+        if remedy_ui::router::Route::parse(path) != self.cx.router.route_untracked() {
+            self.keep();
+        }
         self.cx.go(path);
     }
 
@@ -415,7 +419,9 @@ impl Lib {
             self.msg.set(Some(tr.tx("Not a valid .grtab.json file.")));
             return;
         };
-        let id = if tab.id.starts_with("user-") {
+        // A file whose id is already here comes in beside that tab, not over it.
+        let taken = self.cx.s.tabs.with_untracked(|t| t.tabs.iter().any(|x| x.id == tab.id)).unwrap_or(false);
+        let id = if tab.id.starts_with("user-") && !taken {
             tab.id.clone()
         } else {
             format!("user-import-{}", radix36(self.cx.now_ms() as u64))
@@ -534,7 +540,10 @@ pub fn build(cx: &Cx, route: &Route) -> El {
         dialog.filters = vec![(tr.tx("Import .grtab"), vec!["json".to_owned()])];
         let l = l1.clone();
         l1.cx.app.file_dialog(None, dialog, move |paths| {
-            if let Some(p) = paths.first() {
+            // The page may have gone while the dialog was open.
+            if let Some(p) = paths.first()
+                && l.msg.get_untracked().is_ok()
+            {
                 l.import(p);
             }
         });
@@ -847,12 +856,24 @@ fn detail(lib: &Lib, entry: Option<Entry>, editing: bool, mine: bool) -> El {
         w::tooltip(&midi, tr.tx("MIDI with embedded tempo (rebuilds from score if needed)"));
         actions = actions.child(midi);
         let (l, id) = (lib.clone(), tab.id.clone());
+        let armed = Signal::new(false);
+        let armed2 = armed;
         actions = actions.child(
-            icon_action(ui, || Icon::Trash, move || tr.tx("Delete"), || false, move || {
-                l.cx.s.tabs.update(|t| t.remove_tab(&id));
-                l.selected.set(None);
-                l.msg.set(Some(l.cx.tr.tx("Removed from Your tabs.")));
-            })
+            icon_action(
+                ui,
+                || Icon::Trash,
+                move || if armed.get() { tr.tx("Press again to delete") } else { tr.tx("Delete") },
+                || false,
+                move || {
+                    // The first press arms it: a tab is not gone on one slip of the finger.
+                    if !armed2.get_untracked().unwrap_or(false) {
+                        return armed2.set(true);
+                    }
+                    l.cx.s.tabs.update(|t| t.remove_tab(&id));
+                    l.selected.set(None);
+                    l.msg.set(Some(l.cx.tr.tx("Removed from Your tabs.")));
+                },
+            )
             .style(Style::new().foreground(ColorRole::Danger)),
         );
     }
@@ -910,6 +931,12 @@ fn detail(lib: &Lib, entry: Option<Entry>, editing: bool, mine: bool) -> El {
         let tuning = s.app.with_untracked(|a| a.tuning()).unwrap_or(STANDARD_TUNING);
         let score = tab_song_to_score(song, &tuning);
         out = out.child(tab_view(cx, &score, TabViewProps { title: Some(shown_tab.title.clone()), stop_token, ..Default::default() }));
+        // The lessons and the ear are written for standard tuning.
+        if tuning == STANDARD_TUNING
+            && let Some(listen) = crate::widgets::listen::for_tab(cx, &entry.item.id)
+        {
+            out = out.child(listen);
+        }
     } else if playable {
         let what = match entry.item.kind {
             LibraryKind::Progression => tr.tx("to hear this progression."),

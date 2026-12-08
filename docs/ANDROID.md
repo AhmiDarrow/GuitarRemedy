@@ -1,5 +1,7 @@
 # GuitarRemedy — Android (Capacitor)
 
+> Legacy 0.3.x path. The shipped app is `remedyui/`; see [`remedyui/README.md`](../remedyui/README.md).
+
 Mobile-responsive **web / PWA** is the default. Capacitor wraps the same `dist/` build for a native Android shell when you want Play-style packaging or file-picker polish.
 
 ## Prerequisites

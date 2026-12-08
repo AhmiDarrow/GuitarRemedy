@@ -29,7 +29,7 @@ GuitarRemedy is a local-first guitar school you can actually practice in — not
 
 | | |
 |---|---|
-| **Platforms** | Windows (Tauri 2) · Web / PWA · Android (Capacitor scaffold) |
+| **Platforms** | Windows · Android · Linux (native, on RemedyUI) |
 | **Theme** | Dark Forest (mint · lime · void green) |
 | **Data** | On-device progress, favorites, **Your tabs** |
 | **Content** | Public-domain / traditional / original study only |
@@ -38,12 +38,14 @@ GuitarRemedy is a local-first guitar school you can actually practice in — not
 
 ## Features
 
-**New practice workflow:** choose a 10-, 20-, or 30-minute daily plan, carry a timer between lessons and songs, and keep a local practice journal with weekly goals. In tabs, select a numbered phrase, slow it down, count in, and repeat it. See the [practice update notes](docs/PRACTICE-UPGRADE-2026-09-27.md).
+**Let me hear you play:** in a lesson or under a built-in tab, the app can listen through the microphone, one note at a time, and tell you which string rang clear, which was muted and which note was a fret off. A chord is checked string by string. It is optional, nothing is recorded, and nothing leaves the device. [What the teaching rests on](TEACHING-EVIDENCE.md).
+
+**Practice workflow:** choose a 10-, 20-, or 30-minute daily plan, carry a timer between lessons and songs, and keep a local practice journal with weekly goals. In tabs, select a numbered phrase, slow it down, count in, and repeat it. See the [practice update notes](docs/PRACTICE-UPGRADE-2026-09-27.md).
 
 | Surface | What you get |
 |---------|----------------|
 | **Practice** | Interactive fretboard · scales & modes · degrees · lefty · Tone.js play-along |
-| **Library** | Scales, chords, riffs, 60+ free full-length songs · search & filters · **Your tabs** |
+| **Library** | Scales, chords, riffs, 23 public-domain songs written out note by note · search & filters · **Your tabs** |
 | **Learn** | **365** private-lesson days — warm-up → teach → guided → jam → cool-down |
 | **Upload** | Audio → MIDI → tabs · MIDI / MusicXML solid · GP best-effort · editor · export |
 | **Wiki** | In-app guitar & music theory encyclopedia (also under `docs/wiki/`) |
@@ -73,21 +75,16 @@ Third-party licenses: [`docs/THIRD_PARTY.md`](docs/THIRD_PARTY.md) (MIT app · A
 
 ## Quick start
 
-```bash
-npm install
-npm run dev          # http://localhost:5173
-npm test
-npm run build
-```
+Download the latest build for Windows, Android or Linux from
+[Releases](https://github.com/AhmiDarrow/GuitarRemedy/releases/latest).
 
-**Desktop shell (Windows):**
+To build it yourself you need [Rust](https://rustup.rs/) and RemedyUI's `cargo-remedy`:
 
 ```bash
-npm run tauri:dev
-npm run tauri:build
+cd remedyui
+cargo remedy run
+cargo test --release --workspace
 ```
-
-Requires [Rust](https://rustup.rs/) + WebView2.
 
 ---
 
@@ -107,51 +104,28 @@ Topics include notes & intervals, scales & modes, chords & progressions, rhythm,
 ## Project layout
 
 ```
-src/
-  components/   AppShell, Fretboard, TabView, TabEditor, ScalePicker, …
-  pages/        Home, Learn, Library, Practice, Upload, Profile, About, Wiki
-  lib/          theory, audioToMidi, midi, musicxml, guitarpro, breakdown, tabEdit, …
-  data/         library, freeTabs, curriculum 1–365, lessonExpand, wiki
-  store/        app + userTabs (localStorage)
-public/assets/  Dark Forest art (ComfyUI)
-docs/wiki/      Full markdown encyclopedia
-src-tauri/      Tauri 2 · signed updater
-.github/        ci.yml · release-sign.yml
+remedyui/        The app (Rust, RemedyUI)
+  src/           shell, pages, widgets, audio, updates
+  core/          theory, tuner, listening, tabs, song import, stores, lesson data
+  pack/          release checks
+src/i18n/        The eleven language catalogs the app ships
+src/             The 0.3.x web app, kept as the source of those catalogs
+public/assets/   Dark Forest art
+docs/wiki/       Full markdown encyclopedia
+.github/         ci.yml · release-sign.yml
 ```
 
 ---
 
-## Desktop & updates
+## Updates
 
-- **About → Check for updates** (desktop) uses the Tauri updater against GitHub Releases + `latest.json`
-- Signing key lives outside the repo (`~/.tauri/guitarremedy.key`) — see [`docs/AUTOUPDATE.md`](docs/AUTOUPDATE.md)
-- Packaging notes: [`PACKAGING.md`](PACKAGING.md)
-
-```bash
-# one-time: give CI the updater signing key
-gh secret set TAURI_SIGNING_PRIVATE_KEY < %USERPROFILE%\.tauri\guitarremedy.key
-# each release: tag the version from package.json
-git tag v<version> && git push origin v<version>
-```
-
----
-
-## Scripts
-
-| Script | Purpose |
-|--------|---------|
-| `npm run dev` | Vite dev server |
-| `npm test` | Typecheck + Vitest |
-| `npm run build` | Production web build |
-| `npm run test:rust` | Tauri crate tests |
-| `npm run tauri:dev` / `tauri:build` | Desktop shell |
-| `npm run mobile:sync` / `mobile:android` | Capacitor Android (after `cap add`) |
+The app checks GitHub Releases for a newer version and offers it; it installs when you press Install, never over a running timer, sound, microphone, conversion or unsaved tab. Every download is signed and checked before it runs. How a release is made: [`remedyui/README.md`](remedyui/README.md).
 
 ---
 
 ## Stack
 
-React 19 · TypeScript · Vite 6 · Tailwind 4 · Tone.js · Zustand · Tauri 2 · Vitest
+Rust · [RemedyUI](https://github.com/AhmiDarrow/RemedyUI) 3.0.1. The React web app in `src/` was the product up to 0.3.x and is kept for its catalogs and tests.
 
 ---
 

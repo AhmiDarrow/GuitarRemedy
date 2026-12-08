@@ -78,6 +78,8 @@ pub fn build(cx: &Cx, _route: &Route) -> El {
     let size = ui.clone();
     let wide = move || size.window_size().width >= crate::shell::WIDE;
     let w1 = wide.clone();
+    // Asked each time it is shown: the page may stay open past midnight.
+    let (day1, day2) = (cx.clone(), cx.clone());
     let welcome = w::column(ui)
         .gap(u * 2.0)
         .padding(Insets::all(u * 7.0))
@@ -87,7 +89,7 @@ pub fn build(cx: &Cx, _route: &Route) -> El {
         .child(muted(ui, move || tr.fx("Welcome back, {name}", &[("name", name())])))
         .child(
             w::heading(ui, 1, move || {
-                tr.tx(if s.app.with(|a| a.streak) > 0 {
+                tr.tx(if s.app.with(|a| a.streak_on(&day1.today())) > 0 {
                     "A little practice. A little progress."
                 } else {
                     "Your next song starts here."
@@ -155,7 +157,7 @@ pub fn build(cx: &Cx, _route: &Route) -> El {
         .gap(u * 3.0)
         .fill_width()
         .child(stat(ui, tr.tx("Streak"), move || {
-            tr.fx("{n}d", &[("n", s.app.with(|a| a.streak).to_string())])
+            tr.fx("{n}d", &[("n", s.app.with(|a| a.streak_on(&day2.today())).to_string())])
         }))
         .child(stat(ui, tr.tx("Path day"), move || current().to_string()))
         .child(stat(ui, tr.tx("Completed"), move || completed().to_string()))

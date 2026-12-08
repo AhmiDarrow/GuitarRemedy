@@ -1,5 +1,7 @@
 # Auto-update (GitHub Releases)
 
+> Legacy 0.3.x path. The shipped app is `remedyui/`; see [`remedyui/README.md`](../remedyui/README.md).
+
 GuitarRemedy desktop uses the same Tauri 2 updater pattern as SecretSticky / SecretFolder / RemedyPDF.
 
 ## How it works

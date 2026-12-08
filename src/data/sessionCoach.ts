@@ -168,9 +168,9 @@ const SESSION_COACH_JSON = {
   },
   "20": {
     "arrive": "Day 20. Land in the chair. One breath. Here is today's aim: Thumb plays bass on beat 1.",
-    "warmup": "Day 20. Easy blood-flow first. Light preview — Thumb on open A only for one minute — stop and fix buzz before you add speed.",
+    "warmup": "Day 20. Easy blood-flow first. Light preview — Thumb on the open A string for one minute — stop and fix buzz before you add speed.",
     "teach": "This is the bit that unlocks the rest: Travis-style seeds start with thumb independence. A steady bass makes sparse treble sound pro. Keep shoulders soft; clean and slow today... First win to aim at: Thumb plays bass on beat 1. Feel it in the hands before you chase neatness.",
-    "guided": "This is the gym section for day 20 — Simple Fingerstyle Seed — Thumb + i. Start with: Thumb on open A only for one minute — stop and fix buzz before you add speed. Then: Add index on the B string on the &s — name what you hear on the clean reps. Stay kind when it buzzes — adjust and repeat.",
+    "guided": "This is the gym section for day 20 — Simple Fingerstyle Seed — Thumb + i. Start with: Thumb on the open A string for one minute — stop and fix buzz before you add speed. Then: Add index on the B string on the &s — name what you hear on the clean reps. Stay kind when it buzzes — adjust and repeat.",
     "jam": "This is the part you came for. Day 20 jam on Simple Fingerstyle Seed — Thumb + i — Tiny song energy: few notes, steady pulse, done.",
     "cooldown": "Day 20. Ease out so tomorrow's hands forgive you. Win check: Play 8 bars of thumb-bass + index answer without rushing."
   },
@@ -401,7 +401,7 @@ const SESSION_COACH_JSON = {
   "49": {
     "arrive": "Day 49. You are here. That already counts. Intention next: Play Dm–G7–C.",
     "warmup": "Day 49. We wake the specific muscles you will need. Light preview — Dm–G7–C at ballad tempo — let G7 pull toward C — fretting hand early, strum arm never freezes.",
-    "teach": "Let me put this simply: Ii–V–I is the backbone of countless standards. Small vocabulary, huge repertoire unlock. Right hand stays boring and steady so the fretting... First win to aim at: Play Dm–G7–C. Build the shape slow; ring strings one at a time before you strum.",
+    "teach": "Let me put this simply: ii–V–I is the backbone of countless standards. Small vocabulary, huge repertoire unlock. Right hand stays boring and steady so the fretting... First win to aim at: Play Dm–G7–C. Build the shape slow; ring strings one at a time before you strum.",
     "guided": "Reps with intention for day 49 — Jazz Tease — ii–V–I in C. Start with: Dm–G7–C at ballad tempo — let G7 pull toward C — fretting hand early, strum arm never freezes. Then: Loop Am–Dm–G7–C four times with steady time — string-audit once if anything thuds. Change only as fast as both shapes still ring.",
     "jam": "Jam: stop drilling, start saying something. Day 49 jam on Jazz Tease — ii–V–I in C — Campfire loop — miss a change, keep the strum arm moving.",
     "cooldown": "Day 49. Soft landing. Win check: Play four clean ii–V–I cadences in C. Tempo can be slow — clarity is the pass."
@@ -488,11 +488,11 @@ const SESSION_COACH_JSON = {
   },
   "60": {
     "arrive": "Day 60. Check posture, then lock the intention: Find the tempo where DM and D both ring clean.",
-    "warmup": "Day 60. Gentle start, then today's shapes. Light preview — DM→D in half notes for 2 minutes — fretting hand early, strum arm never freezes.",
+    "warmup": "Day 60. Gentle start, then today's shapes. Light preview — Dm→D in half notes for 2 minutes — fretting hand early, strum arm never freezes.",
     "teach": "This is the bit that unlocks the rest: Speed is a side effect of clean reps. Half notes teach your hand the shape; quarters prove it stuck. First win to aim at: Find the tempo where DM and D both ring clean. Build the shape slow; ring strings one at a time before you strum.",
-    "guided": "This is the gym section for day 60 — Change Speed Ladder — Week 5 · Focus DM/D. Start with: DM→D in half notes for 2 minutes — fretting hand early, strum arm never freezes. Then: Quarters only when 9 of 10 changes ring clean — string-audit once if anything thuds. Change only as fast as both shapes still ring.",
+    "guided": "This is the gym section for day 60 — Change Speed Ladder — Week 5 · Focus DM/D. Start with: Dm→D in half notes for 2 minutes — fretting hand early, strum arm never freezes. Then: Quarters only when 9 of 10 changes ring clean — string-audit once if anything thuds. Change only as fast as both shapes still ring.",
     "jam": "This is the part you came for. Day 60 jam on Change Speed Ladder — Week 5 · Focus DM/D — Campfire loop — miss a change, keep the strum arm moving.",
-    "cooldown": "Day 60. Leave the guitar friendlier than you found it. Win check: Hold DM→D changes at 60 BPM with every string ringing clean."
+    "cooldown": "Day 60. Leave the guitar friendlier than you found it. Win check: Hold Dm→D changes at 60 BPM with every string ringing clean."
   },
   "61": {
     "arrive": "Day 61. You are here. That already counts. Intention next: Mute the strings and play the chord rhythm like a drum kit.",
@@ -792,9 +792,9 @@ const SESSION_COACH_JSON = {
   },
   "98": {
     "arrive": "Day 98. Land in the chair. One breath. Here is today's aim: Copy a 4-note motif exactly first.",
-    "warmup": "Day 98. Easy blood-flow first. Light preview — Learn a 4-note library motif note-for-note — land on the root every four bars.",
+    "warmup": "Day 98. Easy blood-flow first. Light preview — Learn a 4-note motif from a tune in the Library note-for-note — land on the root every four bars.",
     "teach": "Before we grind reps: Imitation is how every player builds vocabulary. Copy it, then give it your fingerprint. Put a pulse under the shape — maps become music... First win to aim at: Copy a 4-note motif exactly first. See the shape on the neck, then play it like a phrase — not a barcode.",
-    "guided": "Practice loop time for day 98 — Phrase Gym — Copy → Vary → Own. Start with: Learn a 4-note library motif note-for-note — land on the root every four bars. Then: Play the same idea with twice the rests — leave bigger holes. Pulse under every run; naked notes without time do not count today.",
+    "guided": "Practice loop time for day 98 — Phrase Gym — Copy → Vary → Own. Start with: Learn a 4-note motif from a tune in the Library note-for-note — land on the root every four bars. Then: Play the same idea with twice the rests — leave bigger holes. Pulse under every run; naked notes without time do not count today.",
     "jam": "Music time — put the lesson inside something that grooves. Day 98 jam on Phrase Gym — Copy → Vary → Own — Three-to-five notes max for a minute; rhythm does the talking.",
     "cooldown": "Day 98. Ease out so tomorrow's hands forgive you. Win check: Show the copied motif, a rhythm variant, and your own version in one take."
   },
@@ -936,11 +936,11 @@ const SESSION_COACH_JSON = {
   },
   "116": {
     "arrive": "Day 116. Land in the chair. One breath. Here is today's aim: Play long tones that agree over a palm-mute chug.",
-    "warmup": "Day 116. Easy blood-flow first. Light preview — Chug the riff loop, hold the root across 4 beats.",
+    "warmup": "Day 116. Easy blood-flow first. Light preview — Loop a low-string riff, hold the root across 4 beats.",
     "teach": "This is the bit that unlocks the rest: Riffs and long tones are partners. The chug holds time; your notes tell the story over it. Put a pulse under the shape — maps become music... First win to aim at: Play long tones that agree over a palm-mute chug. See the shape on the neck, then play it like a phrase — not a barcode.",
-    "guided": "This is the gym section for day 116 — Chord-Scale Match Briefing (3). Start with: Chug the riff loop, hold the root across 4 beats. Then: Then hold the fifth, feel it lift — even tone matters more than covering frets. Pulse under every run; naked notes without time do not count today.",
+    "guided": "This is the gym section for day 116 — Chord-Scale Match Briefing (3). Start with: Loop a low-string riff, hold the root across 4 beats. Then: Then hold the fifth, feel it lift — even tone matters more than covering frets. Pulse under every run; naked notes without time do not count today.",
     "jam": "This is the part you came for. Day 116 jam on Chord-Scale Match Briefing (3) — Three-to-five notes max for a minute; rhythm does the talking.",
-    "cooldown": "Day 116. Ease out so tomorrow's hands forgive you. Win check: Two long tones over the chug riff that both land on chord tones."
+    "cooldown": "Day 116. Ease out so tomorrow's hands forgive you. Win check: Two long tones over a low-string riff loop that both land on chord tones."
   },
   "117": {
     "arrive": "Day 117. Arrive: tune if you can, then read the win out loud: Move the story across two positions on the neck.",
@@ -1528,9 +1528,9 @@ const SESSION_COACH_JSON = {
   },
   "190": {
     "arrive": "Day 190. Settle in — shoulders soft, phone down: Fret octave shapes cleanly with muted middle string.",
-    "warmup": "Day 190. Shake out, then touch today's material lightly. Light preview — Build an octave shape on D/G or G/e strings; mute middle.",
+    "warmup": "Day 190. Shake out, then touch today's material lightly. Light preview — Build an octave shape on A/G, D/B or G/e strings; mute middle.",
     "teach": "One clear idea today: Octave melodies read as huge and simple. Mute the string between the octave frets to avoid clashing noise. First win to aim at: Fret octave shapes cleanly with muted middle string. Leave air. One clear idea beats a blur of notes.",
-    "guided": "Slow enough that form stays honest for day 190 — Octave Melodies — Simple & Huge. Start with: Build an octave shape on D/G or G/e strings; mute middle. Then: Play a 3-note melody in octaves slowly — half volume on the answer phrase. If it gets sloppy, halve the note count before you touch the dial.",
+    "guided": "Slow enough that form stays honest for day 190 — Octave Melodies — Simple & Huge. Start with: Build an octave shape on A/G, D/B or G/e strings; mute middle. Then: Play a 3-note melody in octaves slowly — half volume on the answer phrase. If it gets sloppy, halve the note count before you touch the dial.",
     "jam": "Let the hands make a little story. Day 190 jam on Octave Melodies — Simple & Huge — Call, rest, answer. End on a chord tone you can hum.",
     "cooldown": "Day 190. Wind down: one gentle sound, then the win question. Win check: Play an 8-bar octave melody with clear muting and steady time."
   },
@@ -1663,12 +1663,12 @@ const SESSION_COACH_JSON = {
     "cooldown": "Day 206. Ease out so tomorrow's hands forgive you. Win check: An 8-bar loop with a steady thumb bass and a singing finger melody."
   },
   "207": {
-    "arrive": "Day 207. Arrive: tune if you can, then read the win out loud: Use a ragtime motif from a public-domain tune.",
-    "warmup": "Day 207. Warm the hands for what this day actually asks. Light preview — Learn the rag motif's rhythm first, clapping it — end the phrase on a chord tone when you can.",
-    "teach": "Think of it like this: Ragtime motifs live on syncopation. The rhythm IS the character — keep it or it's a different song. Leave space; one clear target note... First win to aim at: Use a ragtime motif from a public-domain tune. Leave air. One clear idea beats a blur of notes.",
-    "guided": "We will work the list in order for day 207 — Motif From a PD Song (2). Start with: Learn the rag motif's rhythm first, clapping it — end the phrase on a chord tone when you can. Then: Add the notes once the rhythm is solid — half volume on the answer phrase. If it gets sloppy, halve the note count before you touch the dial.",
+    "arrive": "Day 207. Arrive: tune if you can, then read the win out loud: Use a short motif from a tune you know.",
+    "warmup": "Day 207. Warm the hands for what this day actually asks. Light preview — Learn the motif's rhythm first, clapping it — end the phrase on a chord tone when you can.",
+    "teach": "Think of it like this: Ragtime motifs live on syncopation. The rhythm IS the character — keep it or it's a different song. Leave space; one clear target note... First win to aim at: Use a short motif from a tune you know. Leave air. One clear idea beats a blur of notes.",
+    "guided": "We will work the list in order for day 207 — Motif From a PD Song (2). Start with: Learn the motif's rhythm first, clapping it — end the phrase on a chord tone when you can. Then: Add the notes once the rhythm is solid — half volume on the answer phrase. If it gets sloppy, halve the note count before you touch the dial.",
     "jam": "Fun pass: same skills, less judgment. Day 207 jam on Motif From a PD Song (2) — Call, rest, answer. End on a chord tone you can hum.",
-    "cooldown": "Day 207. Session close. Win check: A syncopated rag motif quoted cleanly with the offbeats intact."
+    "cooldown": "Day 207. Session close. Win check: A syncopated motif quoted cleanly with the offbeats intact."
   },
   "208": {
     "arrive": "Day 208. Settle in — shoulders soft, phone down: Lead over a two-chord vamp.",

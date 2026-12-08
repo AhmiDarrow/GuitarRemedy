@@ -75,12 +75,17 @@ pub fn shell(cx: &Cx) -> El {
     let wide = move || u2.window_size().width >= WIDE;
     let w2 = wide.clone();
     let c = cx.clone();
+    let scroller = w::scroll(ui).align(Align::Center);
+    let sc = scroller.clone();
     let page = cx.router.view(ui, move |route| {
+        // The router lets go of the scroller on every route change: each page takes it again,
+        // so a new page starts at its top and Back returns to where it was.
+        c.router.remember_scroll(&sc);
         let (c, route) = (c.clone(), route.clone());
         let tr = c.tr;
         region(&c.ui.clone(), move || tr.index(), move |_| pages::page(&c, &route))
     });
-    let scroller = w::scroll(ui).align(Align::Center).child(
+    let scroller = scroller.child(
         w::column(ui)
             .fill_width()
             .layout(|l| l.max_width = Length::Px(1152.0))
@@ -120,7 +125,8 @@ pub fn shell(cx: &Cx) -> El {
 
 fn streak_text(cx: &Cx) -> impl Fn() -> String + 'static {
     let (tr, s) = (cx.tr, cx.s);
-    move || tr.count("shell.streak", f64::from(s.app.with(|a| a.streak)), &[])
+    let c = cx.clone();
+    move || tr.count("shell.streak", f64::from(s.app.with(|a| a.streak_on(&c.today()))), &[])
 }
 
 fn rail(cx: &Cx) -> El {
@@ -173,15 +179,19 @@ fn rail(cx: &Cx) -> El {
 fn header(cx: &Cx) -> El {
     let (ui, tr, s) = (&cx.ui, cx.tr, cx.s);
     let u = ui.theme().spacing.unit;
+    let c_label = cx.clone();
     let streak = w::row(ui)
         .gap(u * 1.5)
         .align(Align::Center)
         .child(w::icon(ui, Icon::Star, ui.theme().type_scale.body))
-        .child(w::text(ui, move || s.app.with(|a| a.streak).to_string()))
+        .child(w::text(ui, {
+            let c = cx.clone();
+            move || s.app.with(|a| a.streak_on(&c.today())).to_string()
+        }))
         .semantics(move || {
             Semantics::new(Role::Status).label(tr.count(
                 "shell.streak",
-                f64::from(s.app.with(|a| a.streak)),
+                f64::from(s.app.with(|a| a.streak_on(&c_label.today()))),
                 &[],
             ))
         });

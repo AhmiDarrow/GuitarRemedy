@@ -223,12 +223,12 @@ pub fn journal(cx: &Cx) -> El {
     });
     let entries = region(
         ui,
-        move || s.practice.with(|p| p.entries.iter().take(10).map(|e| e.id.clone()).collect::<Vec<_>>()),
+        move || s.practice.with(|p| p.entries.iter().take(60).map(|e| e.id.clone()).collect::<Vec<_>>()),
         {
             let c = cx.clone();
             move |_| {
                 let ui = &c.ui;
-                let entries = s.practice.with(|p| p.entries.iter().take(10).cloned().collect::<Vec<_>>());
+                let entries = s.practice.with(|p| p.entries.iter().take(60).cloned().collect::<Vec<_>>());
                 if entries.is_empty() {
                     let c2 = c.clone();
                     return w::wrap(ui)

@@ -940,7 +940,7 @@ fn pages_hand_over_sound_microphone_and_route_state() {
     // Home → tuner, upload, library, Your tabs, the lesson.
     press(&mut r.test, Role::Button, "Tune up first");
     assert_eq!((path(&r), r.cx.route_tool().as_deref()), ("/practice".to_owned(), Some("tuner")));
-    assert!(shows(&r.test, "Start mic to tune"), "the tuner is the tool shown");
+    assert!(shows(&r.test, "Press Listen to tune"), "the tuner is the tool shown");
     home(&mut r);
     press(&mut r.test, Role::Button, "Song → tabs");
     assert_eq!(path(&r), "/upload");

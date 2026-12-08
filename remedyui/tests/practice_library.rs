@@ -373,7 +373,7 @@ fn the_tuner_locks_on_a_tone() {
     r.sound.tone(110.0, 0.3);
     r.cx.go_tool("tuner");
     r.test.frames(3);
-    assert!(shows(&r.test, "Start mic to tune"));
+    assert!(shows(&r.test, "Press Listen to tune"));
     assert!(shows(&r.test, "Standard (EADGBE) · A4=440"));
     resize(&mut r, 1280.0, 2400.0);
     picture(&mut r.test, "gr-practice-tuner-en-1280.png");
@@ -418,8 +418,32 @@ fn the_tuner_locks_on_a_tone() {
     // The app put away: the microphone stops (`visibilitychange`).
     r.cx.left.update(|n| *n += 1);
     r.test.frames(3);
-    assert!(shows(&r.test, "Start mic to tune") && shows(&r.test, "Listen"));
+    assert!(shows(&r.test, "Press Listen to tune") && shows(&r.test, "Listen"));
     assert!(!r.cx.in_progress_untracked());
+}
+
+#[test]
+fn a_lesson_listens_to_the_open_strings() {
+    let mut r = start();
+    r.cx.go("/learn/1");
+    r.test.frames(3);
+    assert!(shows(&r.test, "Let me hear you play."), "{:?}", names(&r.test));
+    r.sound.tone(82.41, 0.3);
+    press(&mut r.test, Role::Button, "Start listening");
+    wait(&mut r.test, "the low E rang", |t| shows_part(t, "That rang clear. Play the open A string (string 5)."));
+    assert!(r.cx.in_progress_untracked(), "a listening microphone holds updates back");
+    // A fret too high on the way to A, then each string in turn.
+    r.sound.tone(116.54, 0.3);
+    wait(&mut r.test, "a wrong note", |t| shows_part(t, "Move one fret toward the headstock."));
+    for (hz, next) in [(110.0, "D string (string 4)"), (146.83, "G string (string 3)"), (196.0, "B string (string 2)"), (246.94, "E string (string 1)")] {
+        r.sound.tone(hz, 0.3);
+        wait(&mut r.test, "the next string", |t| shows_part(t, &format!("Play the open {next}.")));
+    }
+    r.sound.tone(329.63, 0.3);
+    wait(&mut r.test, "the count", |t| shows_part(t, "Clear on the first try: 5 of 6."));
+    assert!(shows_part(&r.test, "Open string 5: the first try was a different note."), "{:?}", names(&r.test));
+    assert!(shows(&r.test, "Listen again"));
+    assert!(!r.cx.in_progress_untracked(), "the microphone is let go");
 }
 
 #[test]
@@ -731,6 +755,9 @@ fn your_tabs_import_edit_export_and_delete() {
     press(&mut r.test, Role::Button, "Your tabs");
     press(&mut r.test, Role::Button, "Test riff");
     press(&mut r.test, Role::Button, "Delete");
+    assert!(shows(&r.test, "Press again to delete"));
+    assert_eq!(r.cx.s.tabs.with_untracked(|t| t.tabs.len()).unwrap(), 1);
+    press(&mut r.test, Role::Button, "Press again to delete");
     assert!(shows(&r.test, "Removed from Your tabs."));
     assert!(shows(&r.test, "No saved converts yet."));
     assert!(r.cx.s.tabs.with_untracked(|t| t.tabs.is_empty()).unwrap());

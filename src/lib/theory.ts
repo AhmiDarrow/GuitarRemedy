@@ -335,7 +335,9 @@ export function chordPitchClasses(root: string | number, chordId: ChordId | stri
 
 /** Map chord-symbol quality text → ChordId (shared by chordNotes + parseChordSymbol). */
 export function resolveChordId(quality: string): ChordId {
-  const q = (quality || 'maj').trim().toLowerCase()
+  // A capital M alone means major ("M7"); lower-casing would make it minor.
+  const raw = (quality || 'maj').trim()
+  const q = (/^M(?![aiAI])/.test(raw) ? `maj${raw.slice(1)}` : raw).toLowerCase()
   if (q === '' || q === 'maj' || q === 'major' || q === '△' || q === 'Δ') return 'maj'
   if (q === 'm' || q === 'min' || q === 'minor' || q === '-') return 'min'
   const map: Record<string, ChordId> = {
@@ -377,7 +379,9 @@ export function resolveChordId(quality: string): ChordId {
   }
   if (map[q]) return map[q]
   // Prefix match for symbols like "maj7#11" → maj7, "m7b9" → min7
-  if (q.startsWith('maj7') || q.startsWith('major7')) return 'maj7'
+  if (/^maj(or)?(7|9|11|13)/.test(q)) return 'maj7'
+  if (q.startsWith('maj')) return 'maj'
+  if (q.startsWith('11') || q.startsWith('13')) return '7'
   if (q.startsWith('m7b5') || q.startsWith('min7b5') || q.startsWith('ø')) return 'm7b5'
   if (q.startsWith('m7') || q.startsWith('min7') || q.startsWith('mi7') || q.startsWith('-7'))
     return 'min7'
@@ -909,5 +913,7 @@ export function intervalName(semitones: number): string {
     'Major 7th',
     'Octave',
   ]
+  // Twelve semitones up is an octave, not a unison.
+  if (semitones !== 0 && semitones % 12 === 0) return 'Octave'
   return names[((semitones % 12) + 12) % 12] ?? `${semitones} st`
 }

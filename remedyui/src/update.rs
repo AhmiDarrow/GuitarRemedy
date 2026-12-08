@@ -104,6 +104,8 @@ struct Inner {
     failures: Cell<u32>,
     /// `--install-update`: press Install once the check finds the release.
     asked: Cell<bool>,
+    /// The failure shown is a check that could not reach the feed, not an install.
+    check_failed: Cell<bool>,
 }
 
 /// The updater. Cheap to clone.
@@ -121,6 +123,7 @@ impl Updater {
             downloaded: RefCell::default(),
             failures: Cell::new(0),
             asked: Cell::new(false),
+            check_failed: Cell::new(false),
         }))
     }
 
@@ -189,7 +192,7 @@ fn check(cx: &Cx, by_hand: bool) {
         return;
     }
     // An automatic check says nothing until it finds something.
-    if by_hand {
+    if by_hand && u.0.release.borrow().is_none() {
         u.0.state.set(UpdateState::Checking);
     }
     let config = u.config();
@@ -198,25 +201,35 @@ fn check(cx: &Cx, by_hand: bool) {
         move || up::check(&config),
         move |found| {
             let u = c.update.clone();
+            // An install started while the check was out: its state stands.
+            let installing =
+                matches!(u.0.state.get_untracked(), Ok(UpdateState::Downloading(_) | UpdateState::Ready));
+            // An update already offered stays offered when a later check finds nothing or fails.
+            let offered = u.0.release.borrow().clone();
             let failures = match found {
                 Ok(Some(release)) => {
                     *u.0.release.borrow_mut() = Some(release.clone());
-                    u.0.state.set(UpdateState::Available(release));
-                    if u.0.asked.replace(false) {
-                        install_now(&c);
+                    if !installing {
+                        u.0.check_failed.set(false);
+                        u.0.state.set(UpdateState::Available(release));
+                        if u.0.asked.replace(false) {
+                            install_now(&c);
+                        }
                     }
                     0
                 }
                 Ok(None) => {
-                    u.0.state.set(if by_hand { UpdateState::UpToDate } else { UpdateState::Idle });
+                    if !installing && offered.is_none() {
+                        u.0.check_failed.set(false);
+                        u.0.state.set(if by_hand { UpdateState::UpToDate } else { UpdateState::Idle });
+                    }
                     0
                 }
                 Err(e) => {
-                    u.0.state.set(if by_hand {
-                        UpdateState::Failed(e.to_string())
-                    } else {
-                        UpdateState::Idle
-                    });
+                    if !installing && offered.is_none() && by_hand {
+                        u.0.check_failed.set(true);
+                        u.0.state.set(UpdateState::Failed(e.to_string()));
+                    }
                     u.0.failures.get() + 1
                 }
             };
@@ -355,6 +368,7 @@ fn install(cx: &Cx, file: &Path, release: &Release) -> Result<(), String> {
 
 /// Says what went wrong, and opens the download page so the update can be done by hand.
 fn fail(cx: &Cx, detail: &str) {
+    cx.update.0.check_failed.set(false);
     cx.update.0.state.set(UpdateState::Failed(detail.to_owned()));
     if cx.update.0.options.installer.is_none() {
         cx.app.open_url(RELEASES, |_| {});
@@ -377,6 +391,9 @@ pub fn describe(cx: &Cx, state: &UpdateState) -> String {
         }
         UpdateState::Downloading(None) => tr.tx("Downloading update…"),
         UpdateState::Ready => tr.tx("Update downloaded. It installs when you finish what you are doing."),
+        UpdateState::Failed(_) if cx.update.0.check_failed.get() => {
+            tr.tx("Could not reach GitHub Releases. Check your network and try again.")
+        }
         UpdateState::Failed(why) => tr.fx(
             "The update could not finish ({detail}). The download page is opening so you can install it yourself.",
             &[("detail", why.clone())],
@@ -400,7 +417,11 @@ pub fn banner(cx: &Cx) -> El {
             words.restart = Some(c.tr.tx("Cancel"));
             let c2 = c.clone();
             let tr = c.tr;
+            let c5 = c.clone();
             words.failure = Rc::new(move |why: &str| {
+                if c5.update.0.check_failed.get() {
+                    return tr.tx("Could not reach GitHub Releases. Check your network and try again.");
+                }
                 tr.fx(
                     "The update could not finish ({detail}). The download page is opening so you can install it yourself.",
                     &[("detail", why.to_owned())],

@@ -210,13 +210,22 @@ fn persist(cx: &Cx) {
         let files = cx.files.clone();
         // What is on disk: a store that differs (a first run's language) is written at once.
         let last = RefCell::new(files.read(key).unwrap_or_default());
+        let damaged = !last.borrow().trim().is_empty() && serde_json::from_str::<serde_json::Value>(&last.borrow()).is_err();
+        let kept = std::cell::Cell::new(false);
         let _ = root.clone().bind(move || {
             let now = text();
             if *last.borrow() == now {
                 return;
             }
+            // A file that is there but did not read as this store is kept aside, once.
+            if !kept.replace(true) && damaged {
+                files.keep_damaged(key);
+            }
             let ok = files.write(key, &now).is_ok();
-            *last.borrow_mut() = now;
+            // A failed write leaves `last` alone, so the next change tries again.
+            if ok {
+                *last.borrow_mut() = now;
+            }
             if let Some(done) = &done {
                 untrack(|| done(ok));
             }

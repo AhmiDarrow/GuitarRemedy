@@ -1,5 +1,5 @@
 import { txKey } from '../i18n/runtime'
-import { FREE_LICENSE_TABS } from './freeTabs'
+import { FREE_LICENSE_TABS, TAB_ODE, TAB_TWINKLE, TAB_YANKEE } from './freeTabs'
 
 export type LibraryKind = 'scale' | 'chord' | 'riff' | 'song' | 'progression'
 export type SkillLevel = 'beginner' | 'intermediate' | 'advanced'
@@ -55,39 +55,20 @@ const openRiffAm: TabSong = {
   timeSig: [4, 4],
   measures: [
     { notes: [{ string: 1, fret: 0, duration: 1 }, { string: 1, fret: 1, duration: 1 }, { string: 1, fret: 3, duration: 1 }, { string: 2, fret: 0, duration: 1 }] },
-    { notes: [{ string: 2, fret: 2, duration: 1 }, { string: 2, fret: 3, duration: 1 }, { string: 3, fret: 0, duration: 1 }, { string: 3, fret: 2, duration: 1 }] },
+    { notes: [{ string: 2, fret: 2, duration: 1 }, { string: 2, fret: 0, duration: 1 }, { string: 3, fret: 0, duration: 1 }, { string: 3, fret: 2, duration: 1 }] },
     { notes: [{ string: 1, fret: 0, duration: 1 }, { string: 1, fret: 1, duration: 1 }, { string: 1, fret: 3, duration: 1 }, { string: 2, fret: 0, duration: 1 }] },
-    { notes: [{ string: 2, fret: 2, duration: 1 }, { string: 2, fret: 3, duration: 1 }, { string: 3, fret: 0, duration: 1 }, { string: 3, fret: 2, duration: 1 }] },
-    { notes: [{ string: 1, fret: 3, duration: 1 }, { string: 1, fret: 1, duration: 1 }, { string: 1, fret: 0, duration: 1 }, { string: 2, fret: 3, duration: 1 }] },
+    { notes: [{ string: 2, fret: 2, duration: 1 }, { string: 2, fret: 0, duration: 1 }, { string: 3, fret: 0, duration: 1 }, { string: 3, fret: 2, duration: 1 }] },
+    { notes: [{ string: 1, fret: 3, duration: 1 }, { string: 1, fret: 1, duration: 1 }, { string: 1, fret: 0, duration: 1 }, { string: 2, fret: 0, duration: 1 }] },
     { notes: [{ string: 2, fret: 2, duration: 1 }, { string: 2, fret: 0, duration: 1 }, { string: 3, fret: 2, duration: 1 }, { string: 3, fret: 0, duration: 1 }] },
     { notes: [{ string: 1, fret: 0, duration: 1 }, { string: 1, fret: 1, duration: 1 }, { string: 1, fret: 3, duration: 1 }, { string: 2, fret: 0, duration: 1 }] },
-    { notes: [{ string: 2, fret: 2, duration: 1 }, { string: 2, fret: 3, duration: 1 }, { string: 3, fret: 0, duration: 2 }] },
+    { notes: [{ string: 2, fret: 2, duration: 1 }, { string: 2, fret: 0, duration: 1 }, { string: 2, fret: 2, duration: 2 }] },
     { notes: [{ string: 1, fret: 0, duration: 1 }, { string: 1, fret: 1, duration: 1 }, { string: 1, fret: 3, duration: 1 }, { string: 2, fret: 0, duration: 1 }] },
-    { notes: [{ string: 2, fret: 2, duration: 1 }, { string: 2, fret: 3, duration: 1 }, { string: 3, fret: 0, duration: 1 }, { string: 3, fret: 2, duration: 1 }] },
-    { notes: [{ string: 1, fret: 3, duration: 1 }, { string: 1, fret: 1, duration: 1 }, { string: 1, fret: 0, duration: 1 }, { string: 2, fret: 3, duration: 1 }] },
-    { notes: [{ string: 2, fret: 0, duration: 2 }, { string: 2, fret: 0, duration: 2 }] },
+    { notes: [{ string: 2, fret: 2, duration: 1 }, { string: 2, fret: 0, duration: 1 }, { string: 3, fret: 0, duration: 1 }, { string: 3, fret: 2, duration: 1 }] },
+    { notes: [{ string: 1, fret: 3, duration: 1 }, { string: 1, fret: 1, duration: 1 }, { string: 1, fret: 0, duration: 1 }, { string: 2, fret: 0, duration: 1 }] },
+    { notes: [{ string: 2, fret: 2, duration: 2 }, { string: 4, fret: 0, duration: 2 }] },
   ],
 }
 
-const twinkle: TabSong = {
-  title: 'Twinkle Twinkle (public domain)',
-  tempo: 100,
-  timeSig: [4, 4],
-  measures: [
-    { notes: [{ string: 0, fret: 0, duration: 1 }, { string: 0, fret: 0, duration: 1 }, { string: 0, fret: 2, duration: 1 }, { string: 0, fret: 2, duration: 1 }] },
-    { notes: [{ string: 0, fret: 3, duration: 1 }, { string: 0, fret: 3, duration: 1 }, { string: 0, fret: 2, duration: 2 }] },
-    { notes: [{ string: 1, fret: 3, duration: 1 }, { string: 1, fret: 3, duration: 1 }, { string: 1, fret: 2, duration: 1 }, { string: 1, fret: 2, duration: 1 }] },
-    { notes: [{ string: 1, fret: 0, duration: 1 }, { string: 1, fret: 0, duration: 1 }, { string: 0, fret: 0, duration: 2 }] },
-    { notes: [{ string: 0, fret: 2, duration: 1 }, { string: 0, fret: 2, duration: 1 }, { string: 1, fret: 3, duration: 1 }, { string: 1, fret: 3, duration: 1 }] },
-    { notes: [{ string: 1, fret: 2, duration: 1 }, { string: 1, fret: 2, duration: 1 }, { string: 1, fret: 0, duration: 2 }] },
-    { notes: [{ string: 0, fret: 2, duration: 1 }, { string: 0, fret: 2, duration: 1 }, { string: 1, fret: 3, duration: 1 }, { string: 1, fret: 3, duration: 1 }] },
-    { notes: [{ string: 1, fret: 2, duration: 1 }, { string: 1, fret: 2, duration: 1 }, { string: 1, fret: 0, duration: 2 }] },
-    { notes: [{ string: 0, fret: 0, duration: 1 }, { string: 0, fret: 0, duration: 1 }, { string: 0, fret: 2, duration: 1 }, { string: 0, fret: 2, duration: 1 }] },
-    { notes: [{ string: 0, fret: 3, duration: 1 }, { string: 0, fret: 3, duration: 1 }, { string: 0, fret: 2, duration: 2 }] },
-    { notes: [{ string: 1, fret: 3, duration: 1 }, { string: 1, fret: 3, duration: 1 }, { string: 1, fret: 2, duration: 1 }, { string: 1, fret: 2, duration: 1 }] },
-    { notes: [{ string: 1, fret: 0, duration: 1 }, { string: 1, fret: 0, duration: 1 }, { string: 0, fret: 0, duration: 2 }] },
-  ],
-}
 
 const smokeOnWaterStyle: TabSong = {
   title: 'Power Riff Study (original)',
@@ -109,47 +90,29 @@ const smokeOnWaterStyle: TabSong = {
   ],
 }
 
-const odeToJoy: TabSong = {
-  title: 'Ode to Joy (public domain)',
-  tempo: 96,
-  timeSig: [4, 4],
-  measures: [
-    { notes: [{ string: 1, fret: 0, duration: 1 }, { string: 1, fret: 0, duration: 1 }, { string: 1, fret: 1, duration: 1 }, { string: 1, fret: 3, duration: 1 }] },
-    { notes: [{ string: 1, fret: 3, duration: 1 }, { string: 1, fret: 1, duration: 1 }, { string: 1, fret: 0, duration: 1 }, { string: 2, fret: 3, duration: 1 }] },
-    { notes: [{ string: 2, fret: 2, duration: 1 }, { string: 2, fret: 2, duration: 1 }, { string: 2, fret: 0, duration: 1 }, { string: 2, fret: 0, duration: 1 }] },
-    { notes: [{ string: 1, fret: 0, duration: 2 }, { string: 1, fret: 0, duration: 2 }] },
-    { notes: [{ string: 1, fret: 0, duration: 1 }, { string: 1, fret: 0, duration: 1 }, { string: 1, fret: 1, duration: 1 }, { string: 1, fret: 3, duration: 1 }] },
-    { notes: [{ string: 1, fret: 3, duration: 1 }, { string: 1, fret: 1, duration: 1 }, { string: 1, fret: 0, duration: 1 }, { string: 2, fret: 3, duration: 1 }] },
-    { notes: [{ string: 2, fret: 2, duration: 1 }, { string: 2, fret: 2, duration: 1 }, { string: 1, fret: 0, duration: 1 }, { string: 2, fret: 2, duration: 1 }] },
-    { notes: [{ string: 2, fret: 0, duration: 2 }, { string: 2, fret: 0, duration: 2 }] },
-    { notes: [{ string: 2, fret: 2, duration: 1 }, { string: 2, fret: 2, duration: 1 }, { string: 1, fret: 0, duration: 1 }, { string: 1, fret: 0, duration: 1 }] },
-    { notes: [{ string: 2, fret: 3, duration: 1 }, { string: 2, fret: 3, duration: 1 }, { string: 2, fret: 2, duration: 2 }] },
-    { notes: [{ string: 1, fret: 0, duration: 1 }, { string: 1, fret: 0, duration: 1 }, { string: 1, fret: 1, duration: 1 }, { string: 1, fret: 3, duration: 1 }] },
-    { notes: [{ string: 1, fret: 3, duration: 1 }, { string: 1, fret: 1, duration: 1 }, { string: 1, fret: 0, duration: 1 }, { string: 2, fret: 3, duration: 1 }] },
-    { notes: [{ string: 2, fret: 2, duration: 1 }, { string: 2, fret: 2, duration: 1 }, { string: 1, fret: 0, duration: 1 }, { string: 2, fret: 2, duration: 1 }] },
-    { notes: [{ string: 2, fret: 0, duration: 2 }, { string: 2, fret: 0, duration: 2 }] },
-  ],
+
+/** One bar of the shuffle on a root at `string`/`fret`: root and fifth, then root and sixth. */
+function shuffleBar(string: number, fret: number): TabMeasure {
+  return {
+    notes: [0, 1, 2, 3].flatMap((beat) => [
+      { string, fret, duration: 0.67, start: beat },
+      { string: string - 1, fret: fret + 2, duration: 0.67, start: beat },
+      { string, fret, duration: 0.33, start: beat + 0.67 },
+      { string: string - 1, fret: fret + 4, duration: 0.33, start: beat + 0.67 },
+    ]),
+  }
 }
+
+const E_BAR = shuffleBar(5, 0)
+const A_BAR = shuffleBar(4, 0)
+const B_BAR = shuffleBar(4, 2)
 
 const bluesShuffle: TabSong = {
   title: 'E Blues Shuffle Outline',
   tempo: 88,
   timeSig: [4, 4],
-  measures: [
-    // 12-bar E blues skeleton
-    { notes: [{ string: 5, fret: 0, duration: 0.66 }, { string: 5, fret: 2, duration: 0.66 }, { string: 5, fret: 0, duration: 0.66 }, { string: 5, fret: 2, duration: 0.66 }, { string: 5, fret: 0, duration: 0.66 }, { string: 5, fret: 2, duration: 0.7 }] },
-    { notes: [{ string: 5, fret: 0, duration: 0.66 }, { string: 5, fret: 2, duration: 0.66 }, { string: 5, fret: 0, duration: 0.66 }, { string: 5, fret: 2, duration: 0.66 }, { string: 5, fret: 0, duration: 0.66 }, { string: 5, fret: 2, duration: 0.7 }] },
-    { notes: [{ string: 5, fret: 0, duration: 0.66 }, { string: 5, fret: 2, duration: 0.66 }, { string: 5, fret: 0, duration: 0.66 }, { string: 5, fret: 2, duration: 0.66 }, { string: 5, fret: 0, duration: 0.66 }, { string: 5, fret: 2, duration: 0.7 }] },
-    { notes: [{ string: 5, fret: 0, duration: 0.66 }, { string: 5, fret: 2, duration: 0.66 }, { string: 5, fret: 0, duration: 0.66 }, { string: 5, fret: 2, duration: 0.66 }, { string: 5, fret: 0, duration: 0.66 }, { string: 5, fret: 2, duration: 0.7 }] },
-    { notes: [{ string: 5, fret: 5, duration: 0.66 }, { string: 5, fret: 7, duration: 0.66 }, { string: 5, fret: 5, duration: 0.66 }, { string: 5, fret: 7, duration: 0.66 }, { string: 5, fret: 5, duration: 0.66 }, { string: 5, fret: 7, duration: 0.7 }] },
-    { notes: [{ string: 5, fret: 5, duration: 0.66 }, { string: 5, fret: 7, duration: 0.66 }, { string: 5, fret: 5, duration: 0.66 }, { string: 5, fret: 7, duration: 0.66 }, { string: 5, fret: 5, duration: 0.66 }, { string: 5, fret: 7, duration: 0.7 }] },
-    { notes: [{ string: 5, fret: 0, duration: 0.66 }, { string: 5, fret: 2, duration: 0.66 }, { string: 5, fret: 0, duration: 0.66 }, { string: 5, fret: 2, duration: 0.66 }, { string: 5, fret: 0, duration: 0.66 }, { string: 5, fret: 2, duration: 0.7 }] },
-    { notes: [{ string: 5, fret: 0, duration: 0.66 }, { string: 5, fret: 2, duration: 0.66 }, { string: 5, fret: 0, duration: 0.66 }, { string: 5, fret: 2, duration: 0.66 }, { string: 5, fret: 0, duration: 0.66 }, { string: 5, fret: 2, duration: 0.7 }] },
-    { notes: [{ string: 5, fret: 7, duration: 0.66 }, { string: 5, fret: 9, duration: 0.66 }, { string: 5, fret: 7, duration: 0.66 }, { string: 5, fret: 9, duration: 0.66 }, { string: 5, fret: 7, duration: 0.66 }, { string: 5, fret: 9, duration: 0.7 }] },
-    { notes: [{ string: 5, fret: 5, duration: 0.66 }, { string: 5, fret: 7, duration: 0.66 }, { string: 5, fret: 5, duration: 0.66 }, { string: 5, fret: 7, duration: 0.66 }, { string: 5, fret: 5, duration: 0.66 }, { string: 5, fret: 7, duration: 0.7 }] },
-    { notes: [{ string: 5, fret: 0, duration: 0.66 }, { string: 5, fret: 2, duration: 0.66 }, { string: 5, fret: 0, duration: 0.66 }, { string: 4, fret: 2, duration: 0.66 }, { string: 4, fret: 0, duration: 0.66 }, { string: 5, fret: 2, duration: 0.7 }] },
-    { notes: [{ string: 5, fret: 0, duration: 1 }, { string: 5, fret: 2, duration: 1 }, { string: 5, fret: 0, duration: 2 }] },
-  ],
+  // 12-bar blues in E.
+  measures: [E_BAR, E_BAR, E_BAR, E_BAR, A_BAR, A_BAR, E_BAR, E_BAR, B_BAR, A_BAR, E_BAR, B_BAR],
 }
 
 /** Canonical snake_case scale ids (matches theory.ScaleId). */
@@ -334,7 +297,7 @@ export const LIBRARY: LibraryItem[] = [
     tags: ['progression', 'blues'],
     description: 'A7–D7–E7 form — shuffle or straight eighths.',
     theoryId: 'A7',
-    chords: ['A7', 'D7', 'E7'],
+    chords: ['A7', 'A7', 'A7', 'A7', 'D7', 'D7', 'A7', 'A7', 'E7', 'D7', 'A7', 'E7'],
     openLicense: true,
   },
   {
@@ -373,7 +336,7 @@ export const LIBRARY: LibraryItem[] = [
     genre: 'folk',
     tags: ['public-domain', 'melody'],
     description: 'Public-domain melody in simple first-position tab.',
-    tab: twinkle,
+    tab: TAB_TWINKLE,
     openLicense: true,
   },
   {
@@ -381,9 +344,9 @@ export const LIBRARY: LibraryItem[] = [
     title: 'Power Riff Study',
     kind: 'riff',
     skill: 'beginner',
-    key: 'E',
+    key: 'D',
     genre: 'rock',
-    tags: ['riff', 'power-chord'],
+    tags: ['riff'],
     description: 'Original power-note study on the low strings — palm mute optional.',
     tab: smokeOnWaterStyle,
     openLicense: true,
@@ -397,7 +360,7 @@ export const LIBRARY: LibraryItem[] = [
     genre: 'classical',
     tags: ['public-domain', 'melody'],
     description: 'Beethoven theme (public domain) arranged for easy guitar tab.',
-    tab: odeToJoy,
+    tab: TAB_ODE,
     openLicense: true,
   },
   {
@@ -447,29 +410,11 @@ export const LIBRARY: LibraryItem[] = [
     title: 'Yankee Doodle',
     kind: 'song',
     skill: 'beginner',
-    key: 'G',
+    key: 'C',
     genre: 'folk',
     tags: ['public-domain'],
     description: 'Public-domain tune in open position.',
-    tab: {
-      title: 'Yankee Doodle',
-      tempo: 110,
-      timeSig: [4, 4],
-      measures: [
-        {
-          notes: [
-            { string: 2, fret: 0, duration: 0.5 },
-            { string: 2, fret: 0, duration: 0.5 },
-            { string: 2, fret: 2, duration: 0.5 },
-            { string: 1, fret: 0, duration: 0.5 },
-            { string: 1, fret: 1, duration: 0.5 },
-            { string: 1, fret: 0, duration: 0.5 },
-            { string: 2, fret: 2, duration: 0.5 },
-            { string: 2, fret: 0, duration: 0.5 },
-          ],
-        },
-      ],
-    },
+    tab: TAB_YANKEE,
     openLicense: true,
   },
   {
@@ -480,7 +425,7 @@ export const LIBRARY: LibraryItem[] = [
     key: 'C',
     genre: 'practice',
     tags: ['caged', 'arpeggio'],
-    description: 'C major arpeggio outlining the open C form up the neck.',
+    description: 'C major arpeggio across the open C shape.',
     tab: {
       title: 'CAGED C arpeggio',
       tempo: 80,

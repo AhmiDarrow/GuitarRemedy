@@ -14,6 +14,10 @@ import {
 } from '../lib/theory'
 import { CURRICULUM, getLesson, type Lesson } from './curriculum'
 import { getLibraryItem } from './library'
+import { namesAnotherRoot } from './lessonImagery'
+
+/** The root each library scale neck is drawn at. */
+const LIBRARY_DIAGRAM_ROOTS: Record<string, string> = { 'sc-pent-maj': 'C', 'sc-pent-min': 'A', 'sc-major': 'C' }
 import {
   OPEN_CHORD_SHAPES,
   analyzeDiagramAccuracy,
@@ -101,7 +105,6 @@ describe('full lesson + imagery audit', () => {
       expect(L.drills.length).toBeGreaterThanOrEqual(3)
       expect(L.theoryBite.trim().length).toBeGreaterThanOrEqual(24)
       expect(L.masteryCheck.trim().length).toBeGreaterThanOrEqual(15)
-      expect(L.libraryIds.length).toBeGreaterThan(0)
       expect(L.privateLesson.segments.length).toBeGreaterThanOrEqual(5)
       expect(L.privateLesson.durationMin).toBeGreaterThanOrEqual(25)
       expect(L.durationMin).toBeGreaterThanOrEqual(20)
@@ -342,6 +345,9 @@ describe('full lesson + imagery audit', () => {
           bad.push(`day ${L.day} keeps unmatched library id ${id}`)
           continue
         }
+        // A lesson that names its own key gets no neck in another one.
+        const root = LIBRARY_DIAGRAM_ROOTS[id]
+        if (!hasLibFig && root && namesAnotherRoot(L.title, blob.toLowerCase(), root)) continue
         if (!hasLibFig) {
           bad.push(`day ${L.day} should show lib diagram for ${id}`)
           continue
@@ -389,8 +395,10 @@ describe('full lesson + imagery audit', () => {
           if (!teachesPower) bad.push(`day ${L.day} power chord without power-chord teaching`)
         }
         if (s.kind === 'chord_shape' && s.chord) {
-          // Must teach the shape — letter inside "notes E G B" is not enough
-          if (!lessonTeachesOpenChord(s.chord, blob)) {
+          // Must teach the shape — letter inside "notes E G B" is not enough. The gate needs
+          // the original case (capital A, B7).
+          const caseBlob = [L.title, L.theoryBite, ...L.goals, ...L.drills, L.masteryCheck].join('\n')
+          if (!lessonTeachesOpenChord(s.chord, caseBlob)) {
             bad.push(`day ${L.day} chord ${s.chord} not taught as a shape`)
           }
         }

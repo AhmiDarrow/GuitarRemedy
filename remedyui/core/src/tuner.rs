@@ -288,12 +288,14 @@ fn prefer_fundamental(
         return hz;
     }
     let (ci, cj) = (cmnd[i] as f64, cmnd[j] as f64);
-    if cj <= ci * 1.08 && cj < thr + 0.08 {
+    // A clean tone is as periodic at twice its period as at once: only a period that is
+    // visibly imperfect, with a clearly better double, is an octave too high.
+    if ci > 0.03 && cj < ci * 0.5 && cj < thr + 0.08 {
         return sample_rate / tau2;
     }
     let tau3 = tau * 3.0;
     let k = js::round(tau3) as usize;
-    if k < cmnd.len() && tau3 <= tau_max as f64 && (cmnd[k] as f64) < ci * 0.95 && (cmnd[k] as f64) < thr {
+    if ci > 0.03 && k < cmnd.len() && tau3 <= tau_max as f64 && (cmnd[k] as f64) < ci * 0.5 && (cmnd[k] as f64) < thr {
         return sample_rate / tau3;
     }
     hz

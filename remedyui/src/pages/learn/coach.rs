@@ -375,6 +375,9 @@ pub fn reflection(cx: &Cx, source: &'static Lesson, heading: El, on_next: impl F
         c.record_practice();
         if value == Confidence::Ready {
             s.app.update(|a| a.complete_lesson(day));
+        } else if s.app.with_untracked(|a| a.completed_lessons.contains(&day)).unwrap_or(false) {
+            // A lower answer takes an earlier "ready" back.
+            s.app.update(|a| a.uncomplete_lesson(day));
         }
         saved.set(true);
     };
@@ -448,7 +451,11 @@ pub fn reflection(cx: &Cx, source: &'static Lesson, heading: El, on_next: impl F
         .semantics(Semantics::new(Role::Region).label(tr.tx("Try it on your own.")))
         .child(w::column(ui).gap(u).child(eyebrow(ui, tr.tx("When you feel ready"))).child(heading))
         .child(w::text(ui, shown.mastery_check.clone()))
-        .child(muted(ui, tr.tx("Try the target twice without reading the steps. Choose the answer that fits today. Every answer saves your practice; only “Ready to move on” completes the lesson. The app does not listen to or grade your playing.")))
+        .child(muted(ui, if guitar_core::listen::exercises(source).is_empty() {
+            tr.tx("Try the target twice without reading the steps. Choose the answer that fits today. Every answer saves your practice; only “Ready to move on” completes the lesson. The app does not listen to or grade your playing.")
+        } else {
+            tr.tx("Try the target twice without reading the steps. Choose the answer that fits today. Every answer saves your practice; only “Ready to move on” completes the lesson. The app never grades you. “Let me hear you play” can check your notes; the answer is still yours.")
+        }))
         .child(feel)
         .child(note)
         .child(w::wrap(ui).gap(u * 2.0).child(save_button).child(next))

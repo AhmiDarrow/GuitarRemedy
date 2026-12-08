@@ -829,7 +829,9 @@ fn finish(up: &Upload, out: Converted) {
         Ok(b) => {
             p.stage.set(Some(if b.kind == ImportKind::Unknown { ConvertStage::Error } else { ConvertStage::Done }));
             p.drafts.set(out.drafts);
-            let saved = persist(up, &b, Some(&out.name), out.replace.as_deref());
+            // A tab file replaces only one of Your tabs that it came from, never a built-in.
+            let replace = out.replace.as_deref().filter(|id| id.starts_with("user-"));
+            let saved = persist(up, &b, Some(&out.name), replace);
             let ready = Msg::new("Ready · {count} notes").with("count", b.tab_notes.len());
             let base = b.status_message.clone().unwrap_or(ready);
             p.status.set(Some(if saved.is_some() {
@@ -890,7 +892,8 @@ fn save_file(up: &Upload, file: ExportFile, kind: String) {
     up.cx.app.file_dialog(None, dialog, move |paths| {
         let Some(path) = paths.into_iter().next() else { return };
         if let Err(e) = std::fs::write(&path, &file.bytes) {
-            error.set(Some(Msg::new("{detail}").with("detail", e)));
+            // The page may have gone while the dialog was open.
+            let _ = error.try_set(Some(Msg::new("{detail}").with("detail", e)));
         }
     });
 }

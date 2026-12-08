@@ -73,7 +73,7 @@ def main():
         platforms["linux-x86_64"] = entry(program)
     feed = {
         "version": version,
-        "notes": f"GuitarRemedy {version}: rebuilt as a native app.",
+        "notes": f"GuitarRemedy {version}",
         "pub_date": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "url": page,
         "platforms": platforms,

@@ -46,9 +46,15 @@ pub fn panel(cx: &Cx) -> El {
     let a1 = audio.clone();
     let running = move || a1.metronome_running();
     let (c, a2) = (cx.clone(), audio.clone());
+    // Set for a restart on changed settings: the count-in was already heard.
+    let again = Rc::new(Cell::new(false));
+    let again2 = again.clone();
     let start = Rc::new(move || {
         c.record_practice();
-        let cfg = s.app.with_untracked(config).unwrap_or(guitar_core::metronome::DEFAULT_METRONOME);
+        let mut cfg = s.app.with_untracked(config).unwrap_or(guitar_core::metronome::DEFAULT_METRONOME);
+        if again.replace(false) {
+            cfg.count_in_bars = 0;
+        }
         let on_beat = move |info: guitar_core::metronome::BeatInfo| {
             pulse.set(info.bar_beat);
             kind.set(info.kind);
@@ -267,6 +273,7 @@ pub fn panel(cx: &Cx) -> El {
     let panel = panel.bind(move || {
         let cfg = s.app.with(config);
         if last.replace(Some(cfg)).is_some_and(|old| old != cfg) && untrack(&r4) {
+            again2.set(true);
             untrack(|| st());
         }
     });

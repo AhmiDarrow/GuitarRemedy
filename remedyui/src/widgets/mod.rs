@@ -1,6 +1,7 @@
 //! Widgets several pages share (`src/components`).
 
 pub mod fretboard;
+pub mod listen;
 pub mod practice_plan;
 pub mod scale_picker;
 pub mod tab_editor;
@@ -47,7 +48,7 @@ pub fn note_spelling_picker(cx: &Cx) -> El {
         ))
         .child(muted(
             &cx.ui,
-            tr.tx("How pitch names appear on the fretboard and tuner. Lessons and tabs keep letter names."),
+            tr.tx("How note names appear on the fretboard, in the tuner and when the app listens. Lesson text and tabs keep letter names."),
         ))
 }
 

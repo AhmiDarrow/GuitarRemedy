@@ -114,7 +114,8 @@ fn seg_label(tr: Tr, id: &str) -> String {
     }
 }
 
-/// Opens another day and makes it the current one (`go`).
+/// Opens another day and makes it the current one (`go`), as the path always has: where you
+/// are reading is where Home takes you back to.
 fn go(cx: &Cx, day: u32) {
     cx.s.app.update(|a| a.set_current_day(day));
     cx.go(&format!("/learn/{day}"));
@@ -260,6 +261,9 @@ fn content(cx: &Cx, day: u32) -> El {
         ));
     }
 
+    if let Some(listen) = crate::widgets::listen::check(cx, source) {
+        article = article.child(listen);
+    }
     article = article.child(reflection);
     article = article.child(full_session(cx, day, pl, to_check));
 

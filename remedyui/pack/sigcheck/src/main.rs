@@ -4,7 +4,8 @@
 //! for both updaters, with the public key GuitarRemedy 0.3.x ships:
 //! - Tauri 0.3.x: base64 key text, base64 signature, legacy signatures allowed;
 //!   `version` semver, `pub_date` RFC 3339, `platforms["windows-x86_64-nsis"]` or `["windows-x86_64"]`.
-//! - GuitarRemedy 1.x: the key's base64 line, prehashed signatures only, plus `sha256` and `size`.
+//! - GuitarRemedy 1.x and 2.x: the key's base64 line, prehashed signatures only, plus `sha256`
+//!   and `size`; 2.x also wants the signature's trusted comment to name the version.
 
 use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD;
@@ -12,7 +13,9 @@ use minisign_verify::{PublicKey, Signature};
 use sha2::Digest as _;
 use std::path::Path;
 
-const PLATFORMS: [&str; 4] = ["windows-x86_64-nsis", "windows-x86_64", "android-aarch64", "android-armv7"];
+/// Every platform a release has shipped: one missing here leaves its installs without updates.
+const PLATFORMS: [&str; 5] =
+    ["windows-x86_64-nsis", "windows-x86_64", "android-aarch64", "android-armv7", "linux-x86_64"];
 
 fn text_of_base64(s: &str) -> Result<String, String> {
     let bytes = STANDARD.decode(s.trim()).map_err(|e| format!("base64: {e}"))?;
@@ -87,6 +90,12 @@ fn run(conf: &Path, feed: &Path, dir: &Path) -> Result<usize, String> {
             return Err(bad(format!("signature is not {name}.sig")));
         }
         keys.verify(&data, &sig).map_err(bad)?;
+        // 2.x refuses a signature that does not say which version it signed (`version:<v>`, or
+        // the signed file's name, which holds it).
+        let comment = Signature::decode(&sig).map_err(|e| bad(e.to_string()))?.trusted_comment().to_owned();
+        if !comment.contains(version.trim_start_matches('v')) {
+            return Err(bad(format!("the trusted comment does not name {version}: {comment}")));
+        }
         let sha: String = sha2::Sha256::digest(&data).iter().map(|b| format!("{b:02x}")).collect();
         if e["sha256"].as_str() != Some(sha.as_str()) {
             return Err(bad("sha256 does not match".into()));

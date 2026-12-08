@@ -34,7 +34,7 @@ One `latest.json` serves both apps (`pack/latest_json.py`):
 | Reader | Reads |
 |---|---|
 | 0.3.x (Tauri 2 updater plugin 2.10) | `version` (semver, newer than its own), `pub_date` (RFC 3339), `platforms["windows-x86_64-nsis"]` then `platforms["windows-x86_64"]`: `url`, `signature` = base64 of the `.sig` text |
-| 1.x (this app) | `version`, its platform's `url`, `signature`, `sha256`, `size` (`windows-x86_64`, `linux-x86_64`, `android-aarch64`, `android-armv7`) |
+| 1.x and 2.x (this app) | `version`, its platform's `url`, `signature`, `sha256`, `size` (`windows-x86_64`, `linux-x86_64`, `android-aarch64`, `android-armv7`). 2.x also needs the signature to name the version: the signer's trusted comment carries the file name, which holds it |
 
 0.3.x asks first too (its About page's update button), then runs the downloaded `.exe` as
 `<setup> /P /R /UPDATE /ARGS` (passive mode) and exits. The new Setup is an Inno Setup
@@ -59,8 +59,11 @@ not cover.
    and, in WSL, `python3 pack/e2e_update_linux.py <old> <new>`.
 5. Create a **draft** release `v<version>` and upload `GuitarRemedy_<version>_x64-setup.exe`,
    `GuitarRemedy_<version>_x64-portable.zip` and `GuitarRemedy_<version>_universal.apk`
-   from `target/remedy/dist`, with the notes from `docs/RELEASE-<version>.md`. A Linux program
-   from WSL, if built, goes on the draft too: it is signed and listed like the others.
+   from `target/remedy/dist`, with the notes from `docs/RELEASE-<version>.md`, and the Linux
+   program `GuitarRemedy_<version>_linux-x86_64` built in WSL (`cargo remedy package --target
+   linux`): 1.0.2 shipped one, and a feed without `linux-x86_64` leaves those installs with
+   no update. Merge the release commit to `main` and push first: the signing workflow reads
+   the version from `main`.
 6. Sign it: `gh workflow run release-sign.yml -f tag=v<version>`. On a hosted runner,
    `.github/workflows/release-sign.yml` signs each package with the update key (the repo
    secret `TAURI_SIGNING_PRIVATE_KEY`: the key GuitarRemedy 0.3.x was released with, which

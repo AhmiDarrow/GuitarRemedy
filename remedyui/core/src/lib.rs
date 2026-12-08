@@ -11,6 +11,7 @@ pub mod data;
 pub mod guitarpro;
 pub mod js;
 pub mod lesson_store;
+pub mod listen;
 pub mod metronome;
 pub mod midi;
 mod msg;

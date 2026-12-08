@@ -292,12 +292,14 @@ function preferFundamental(
   const i = Math.round(tau)
   const j = Math.round(tau2)
   if (j >= cmnd.length || i >= cmnd.length) return hz
-  if (cmnd[j] <= cmnd[i] * 1.08 && cmnd[j] < thr + 0.08) {
+  // A clean tone is as periodic at twice its period as at once: only a period that is
+  // visibly imperfect, with a clearly better double, is an octave too high.
+  if (cmnd[i] > 0.03 && cmnd[j] < cmnd[i] * 0.5 && cmnd[j] < thr + 0.08) {
     return sampleRate / tau2
   }
   const tau3 = tau * 3
   const k = Math.round(tau3)
-  if (k < cmnd.length && tau3 <= tauMax && cmnd[k] < cmnd[i] * 0.95 && cmnd[k] < thr) {
+  if (cmnd[i] > 0.03 && k < cmnd.length && tau3 <= tauMax && cmnd[k] < cmnd[i] * 0.5 && cmnd[k] < thr) {
     return sampleRate / tau3
   }
   return hz

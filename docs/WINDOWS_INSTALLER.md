@@ -1,5 +1,7 @@
 # GuitarRemedy — Windows installer polish
 
+> Legacy 0.3.x path. The shipped app is `remedyui/`; see [`remedyui/README.md`](../remedyui/README.md).
+
 Desktop shell is **Tauri 2**. Release CI builds **NSIS** (`.exe` setup) + **MSI** and publishes updater metadata (`latest.json`) on GitHub Releases.
 
 ## What users install

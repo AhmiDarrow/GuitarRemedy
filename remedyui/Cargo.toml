@@ -4,7 +4,7 @@ resolver = "3"
 
 [package]
 name = "guitar-remedy"
-version = "1.0.2"
+version = "2.0.0"
 description = "GuitarRemedy on RemedyUI: a local-first guitar school with guided lessons, tuner, metronome, tabs and song import"
 authors = ["AhmiDarrow"]
 license = "MIT"
@@ -23,9 +23,9 @@ path = "src/main.rs"
 
 [dependencies]
 guitar-remedy-core = { path = "core" }
-remedy-ui = { git = "https://github.com/AhmiDarrow/RemedyUI.git", rev = "91a63ef825cf326bcdc768739f54efbb655ac869", features = ["playback", "music", "image", "update", "data"] }
+remedy-ui = { git = "https://github.com/AhmiDarrow/RemedyUI.git", rev = "99bfc1485e02a820cddc5ad3afe97f1b5b92252e", features = ["playback", "music", "image", "update", "data"] }
 # Remedy's own four families, which the Font setting offers (`src/fonts.rs`).
-remedy-ui-fonts = { git = "https://github.com/AhmiDarrow/RemedyUI.git", rev = "91a63ef825cf326bcdc768739f54efbb655ac869", features = ["remedy-sans", "ahmi-print", "ahmi-pixel"] }
+remedy-ui-fonts = { git = "https://github.com/AhmiDarrow/RemedyUI.git", rev = "99bfc1485e02a820cddc5ad3afe97f1b5b92252e", features = ["remedy-sans", "ahmi-print", "ahmi-pixel"] }
 leveldb-core = "0.1"
 miniz_oxide = "0.8"
 serde = { version = "1", features = ["derive"] }
@@ -35,7 +35,7 @@ serde_json = { version = "1", features = ["float_roundtrip", "preserve_order"] }
 miniz_oxide = "0.8"
 
 [dev-dependencies]
-remedy-ui = { git = "https://github.com/AhmiDarrow/RemedyUI.git", rev = "91a63ef825cf326bcdc768739f54efbb655ac869", features = ["playback", "music", "image", "update", "data", "headless", "devtools"] }
+remedy-ui = { git = "https://github.com/AhmiDarrow/RemedyUI.git", rev = "99bfc1485e02a820cddc5ad3afe97f1b5b92252e", features = ["playback", "music", "image", "update", "data", "headless", "devtools"] }
 base64 = "0.22"
 minisign = "=0.10.0"
 

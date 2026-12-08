@@ -222,6 +222,18 @@ impl AppState {
         self.current_day = self.current_day.max(day.saturating_add(1)).min(365);
     }
 
+    /// Takes a completion back (a self-check saved lower than "ready").
+    pub fn uncomplete_lesson(&mut self, day: u32) {
+        self.completed_lessons.retain(|d| *d != day);
+    }
+
+    /// The streak as it stands today: over once a day went by without practice.
+    pub fn streak_on(&self, today: &str) -> u32 {
+        let last = self.last_practice_date.as_deref();
+        let alive = last == Some(today) || (last.is_some() && self.last_practice_date == add_days(today, -1));
+        if alive { self.streak } else { 0 }
+    }
+
     pub fn set_current_day(&mut self, day: u32) {
         self.current_day = day.clamp(1, 365);
     }

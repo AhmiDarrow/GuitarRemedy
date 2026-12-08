@@ -78,7 +78,7 @@ const PHASE_HOOKS: Record<LessonPhase, string[]> = {
 const ARRIVE_LINES = [
   'Sit tall, shoulders soft. Guitar on the leg that feels natural. Take one slow breath before you touch a string.',
   'Check tuning quickly if you can — in-tune practice trains your ear without trying.',
-  'Phone face-down (except for the metronome). This half-hour is just you and the neck.',
+  'Phone face-down (except for the metronome). This time is just you and the neck.',
 ]
 
 function pick<T>(arr: T[], day: number, salt = 0): T {
@@ -318,7 +318,7 @@ function mistakesFor(phase: LessonPhase, day: number): string[] {
     repertoire: [
       'Restarting from the top after every mistake (practice mid-song recoveries).',
       'Only practicing the fun section; transitions need reps too.',
-      'Chasing a perfect take instead of a honest keepable one.',
+      'Chasing a perfect take instead of an honest keepable one.',
     ],
   }
   const list = common[phase]

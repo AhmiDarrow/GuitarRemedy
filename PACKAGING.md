@@ -1,5 +1,7 @@
 # GuitarRemedy packaging
 
+> Legacy 0.3.x path. The shipped app is `remedyui/`; see [`remedyui/README.md`](remedyui/README.md).
+
 ## Web / PWA (primary)
 
 ```bash

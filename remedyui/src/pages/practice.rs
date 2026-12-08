@@ -253,6 +253,7 @@ impl Lab {
                 });
             }
             Err(e) => {
+                self.audio.release(Owner::Scale);
                 self.playing.set(false);
                 self.error.set(Some(cx.tr.tx(&e)));
             }
