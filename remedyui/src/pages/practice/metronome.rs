@@ -126,7 +126,8 @@ pub fn panel(cx: &Cx) -> El {
     // The beat lights: one per beat of the bar, the sounding one wider and lit.
     let r2 = running.clone();
     let lights = w::canvas(ui, move |p| {
-        let beats = s.app.with(|a| a.time_signature_beats.clamp(2, 8));
+        // The bar that clicks: a meter the panel does not offer (an older save's 8) plays 4/4.
+        let beats = s.app.with(|a| config(a).beats_per_bar);
         let (on, now, k, count) = (r2(), pulse.get(), kind.get(), counting.get());
         let mut x = 0.0;
         for i in 0..beats {
@@ -206,7 +207,7 @@ pub fn panel(cx: &Cx) -> El {
         tr.tx("Time"),
         meters,
         move || {
-            let b = s.app.with(|a| a.time_signature_beats.clamp(2, 8));
+            let b = s.app.with(|a| config(a).beats_per_bar);
             BEATS.iter().position(|x| *x == b).unwrap_or(2)
         },
         move |i| s.app.update(|a| a.set_time_signature_beats(f64::from(BEATS[i.min(BEATS.len() - 1)]))),

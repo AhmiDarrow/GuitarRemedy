@@ -59,6 +59,8 @@ pub struct Cx {
     pub update: crate::update::Updater,
     /// Work in progress pages declared with [`Cx::hold`].
     holds: Signal<Vec<&'static str>>,
+    /// Bumped when the local date changes while the app is open ([`Cx::watch_day`]).
+    day: Signal<u64>,
     clock: Clock,
 }
 
@@ -86,8 +88,25 @@ impl Cx {
             left: Signal::new(0),
             update,
             holds: Signal::new(Vec::new()),
+            day: Signal::new(0),
             clock,
         }
+    }
+
+    /// Keeps [`Cx::today`] current: what reads it (the streak, the week in the journal,
+    /// reviews due) follows midnight while the app stays open. Call once.
+    pub fn watch_day(&self) {
+        fn next(cx: Cx, last: String) {
+            let ui = cx.ui.clone();
+            ui.after(std::time::Duration::from_secs(30), move || {
+                let today = local_date(cx.now_ms(), cx.ui.local_time().utc_offset);
+                if today != last {
+                    let _ = cx.day.try_update(|n| *n += 1);
+                }
+                next(cx, today);
+            });
+        }
+        next(self.clone(), local_date(self.now_ms(), self.ui.local_time().utc_offset));
     }
 
     // ---- work in progress ----------------------------------------------------------------
@@ -120,8 +139,10 @@ impl Cx {
         (self.clock)()
     }
 
-    /// Today on the local calendar, `YYYY-MM-DD` (`localDate()`).
+    /// Today on the local calendar, `YYYY-MM-DD` (`localDate()`). Tracked: read in a
+    /// closure, it runs again when the date changes.
     pub fn today(&self) -> String {
+        let _ = self.day.get();
         let offset = self.ui.local_time().utc_offset;
         local_date(self.now_ms(), offset)
     }
@@ -201,6 +222,66 @@ fn civil(days: i64) -> (i64, i64, i64) {
     (yoe + era * 400 + i64::from(month <= 2), month, day)
 }
 
+/// Milliseconds since 1970 of an ISO time (`2026-12-08T16:53:03.123Z`, or with `+hh:mm`).
+/// `None` when it is not one, or names no zone (then it is already a local time).
+pub fn iso_ms(iso: &str) -> Option<f64> {
+    let iso = iso.trim();
+    let num = |a: usize, b: usize| iso.get(a..b).filter(|t| t.bytes().all(|c| c.is_ascii_digit()))?.parse::<i64>().ok();
+    if iso.len() < 16 || iso.as_bytes()[4] != b'-' || iso.as_bytes()[7] != b'-' || iso.as_bytes()[13] != b':' {
+        return None;
+    }
+    if !matches!(iso.as_bytes()[10], b'T' | b't' | b' ') {
+        return None;
+    }
+    let (y, mo, d, h, mi) = (num(0, 4)?, num(5, 7)?, num(8, 10)?, num(11, 13)?, num(14, 16)?);
+    if !(1..=12).contains(&mo) || !(1..=31).contains(&d) || h > 23 || mi > 59 {
+        return None;
+    }
+    let mut rest = &iso[16..];
+    let mut secs = 0.0;
+    if let Some(r) = rest.strip_prefix(':') {
+        let end = r.find(|c: char| !(c.is_ascii_digit() || c == '.')).unwrap_or(r.len());
+        secs = r[..end].parse::<f64>().ok().filter(|s| (0.0..61.0).contains(s))?;
+        rest = &r[end..];
+    }
+    let offset_min = match rest {
+        "Z" | "z" => 0,
+        _ if rest.len() == 6 && matches!(rest.as_bytes()[0], b'+' | b'-') && rest.as_bytes()[3] == b':' => {
+            let (oh, om) = (rest.get(1..3)?.parse::<i64>().ok()?, rest.get(4..6)?.parse::<i64>().ok()?);
+            let m = oh * 60 + om;
+            if rest.starts_with('-') { -m } else { m }
+        }
+        _ => return None,
+    };
+    let days = days_from_civil(y, mo, d);
+    let minutes = days * 1440 + h * 60 + mi - offset_min;
+    Some(minutes as f64 * 60_000.0 + secs * 1000.0)
+}
+
+/// `YYYY-MM-DD` and `HH:MM` of an ISO time on the local clock (`utc_offset` seconds east
+/// of UTC). A time with no zone is shown as written.
+pub fn local_stamp(iso: &str, utc_offset: i32) -> Option<(String, String)> {
+    let local = |ms: f64| {
+        let secs = (ms / 1000.0).floor() as i64 + i64::from(utc_offset);
+        let (y, m, d) = civil(secs.div_euclid(86_400));
+        let s = secs.rem_euclid(86_400);
+        (format_date(y, m, d), format!("{:02}:{:02}", s / 3600, s / 60 % 60))
+    };
+    if let Some(ms) = iso_ms(iso) {
+        return Some(local(ms));
+    }
+    let iso = iso.trim();
+    Some((iso.get(..10)?.to_owned(), iso.get(11..16)?.to_owned()))
+}
+
+fn days_from_civil(year: i64, month: i64, day: i64) -> i64 {
+    let year = if month <= 2 { year - 1 } else { year };
+    let era = year.div_euclid(400);
+    let of_era = year - era * 400;
+    let of_year = (153 * ((month + 9) % 12) + 2) / 5 + day - 1;
+    era * 146_097 + of_era * 365 + of_era / 4 - of_era / 100 + of_year - 719_468
+}
+
 pub fn iso_time(ms: f64) -> String {
     let ms = ms.max(0.0) as i64;
     let (secs, milli) = (ms.div_euclid(1000), ms.rem_euclid(1000));
@@ -241,5 +322,24 @@ mod tests {
         assert_ne!(a, b);
         assert_eq!(a.len(), 36);
         assert_eq!(&a[14..15], "4");
+    }
+
+    #[test]
+    fn iso_times_read_back_and_show_on_the_local_clock() {
+        for ms in [0.0, 1_764_288_000_123.0, 1_765_212_783_000.0, 951_782_400_000.0] {
+            assert_eq!(iso_ms(&iso_time(ms)), Some(ms), "{}", iso_time(ms));
+        }
+        assert_eq!(iso_ms("2025-11-28T01:00:00+01:00"), Some(1_764_288_000_000.0));
+        assert_eq!(iso_ms("2025-11-28T00:00Z"), Some(1_764_288_000_000.0));
+        assert_eq!(iso_ms("2025-11-28T00:00:00"), None);
+        assert_eq!(iso_ms("not a time at all"), None);
+        // Saved at 02:30 UTC on the 9th: the evening before in Chicago (UTC-6).
+        let at = "2026-12-09T02:30:00.000Z";
+        assert_eq!(local_stamp(at, -6 * 3600), Some(("2026-12-08".into(), "20:30".into())));
+        assert_eq!(local_stamp(at, 0), Some(("2026-12-09".into(), "02:30".into())));
+        assert_eq!(local_stamp(at, 9 * 3600), Some(("2026-12-09".into(), "11:30".into())));
+        // No zone: as written.
+        assert_eq!(local_stamp("2026-12-09T02:30:00", -6 * 3600), Some(("2026-12-09".into(), "02:30".into())));
+        assert_eq!(local_stamp("2026-12", 0), None);
     }
 }
