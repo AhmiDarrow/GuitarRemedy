@@ -1573,7 +1573,7 @@ pub fn refine_detected_notes(notes: &[DetectedNote], o: RefineOpts) -> Vec<Detec
 pub fn blend_tempo_estimates(energy_bpm: f64, note_bpm: f64, max_delta: f64) -> f64 {
     let e = js::round(energy_bpm);
     let n = js::round(note_bpm);
-    if !n.is_finite() || n < 60.0 || n > 180.0 {
+    if !n.is_finite() || !(60.0..=180.0).contains(&n) {
         return e;
     }
     if !e.is_finite() || e < 60.0 {
