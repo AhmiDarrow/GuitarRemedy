@@ -50,7 +50,8 @@ impl Files {
             let mut file = std::fs::File::create(&temp)?;
             file.write_all(text.as_bytes())?;
             // On the disk before it takes the old file's place: a power cut keeps one of the two.
-            if key == APP || key == USER_TABS {
+            // Lesson notes save as they are typed, so they are left to the system.
+            if key != LESSONS {
                 file.sync_all()?;
             }
         }
