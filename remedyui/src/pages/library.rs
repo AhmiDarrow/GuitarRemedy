@@ -204,14 +204,14 @@ fn search(tr: Tr, q: &str, kind: Option<LibraryKind>, skill: Option<SkillLevel>,
         .collect()
 }
 
-/// When a tab was saved, as the list's description says it (`toLocaleString`).
+/// When a tab was saved, on this device's clock, as the list's description says it
+/// (`toLocaleString`).
 fn saved_when(cx: &Cx, tab: &UserTab) -> String {
-    let iso = &tab.created_at;
-    if iso.len() < 16 {
-        return iso.clone();
+    let offset = cx.ui.local_time().utc_offset;
+    match crate::cx::local_stamp(&tab.created_at, offset) {
+        Some((day, time)) => format!("{}, {time}", cx.tr.day_stamp(&day)),
+        None => tab.created_at.clone(),
     }
-    let date = cx.tr.day_stamp(&iso[..10]);
-    format!("{date}, {}", &iso[11..16])
 }
 
 fn user_entries(cx: &Cx, tabs: &[UserTab]) -> Vec<Entry> {

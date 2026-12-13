@@ -189,6 +189,7 @@ pub fn open(app: &App, options: Options, ready: impl FnOnce(&Cx) + 'static) {
         let cx = Cx::new(ui.clone(), handle.clone(), router, tr, s, audio, files, clock, updater);
         persist(&cx);
         follow_settings(&cx);
+        cx.watch_day();
         let c = cx.clone();
         handle.on_leave(move |_| {
             let t = c.now_ms();

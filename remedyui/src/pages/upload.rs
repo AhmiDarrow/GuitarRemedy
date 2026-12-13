@@ -1139,7 +1139,14 @@ fn results(up: &Upload, b: &RemedyBreakdown, on: bool) -> El {
     let map = card(ui)
         .child(eyebrow(
             ui,
-            tr.fx("Scale map — {root} {scale}", &[("root", b.key.root.clone()), ("scale", scale.name.to_owned())]),
+            // In the chosen language and note names, as the fretboard below names them.
+            tr.fx(
+                "Scale map — {root} {scale}",
+                &[
+                    ("root", crate::widgets::spell_note_token(&b.key.root, cx.s.app.with_untracked(|a| a.note_spelling).unwrap_or_default())),
+                    ("scale", crate::present::scale_name(tr, scale.id, scale.name)),
+                ],
+            ),
         ))
         .child(fretboard(cx, FretboardProps::new(scale, root)));
 

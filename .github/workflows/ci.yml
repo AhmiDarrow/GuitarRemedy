@@ -72,7 +72,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: remedyui -> target
       - run: cargo test --locked --workspace
+      # The release checklist's lint gate (remedyui/README.md, "Releasing").
+      - run: cargo clippy --locked --workspace --all-targets -- -D warnings

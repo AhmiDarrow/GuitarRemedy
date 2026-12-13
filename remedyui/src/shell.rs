@@ -629,6 +629,11 @@ fn timer(cx: &Cx) -> El {
     ))
 }
 
+/// How often a running timer banks its time to the journal's file. The clock on screen moves
+/// every second from the start time; banking only bounds what a crash or power cut can take,
+/// and each bank rewrites the whole journal. Leaving the app banks at once.
+const BANK_EVERY_MS: f64 = 15_000.0;
+
 fn arm(cx: Cx, now: Signal<f64>, ticking: Rc<Cell<bool>>) {
     let ui = cx.ui.clone();
     ui.after(Duration::from_secs(1), move || {
@@ -638,7 +643,8 @@ fn arm(cx: Cx, now: Signal<f64>, ticking: Rc<Cell<bool>>) {
             return;
         }
         let t = cx.now_ms();
-        if s.practice.with_untracked(|p| p.running_since.is_some()).unwrap_or(false) {
+        let due = s.practice.with_untracked(|p| p.running_since.is_some_and(|since| t - since >= BANK_EVERY_MS));
+        if due.unwrap_or(false) {
             s.practice.update(|p| p.checkpoint(t));
         }
         now.set(t);
